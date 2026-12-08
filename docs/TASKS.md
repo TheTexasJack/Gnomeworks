@@ -1,6 +1,14 @@
 # Tasks and status
 
-Last updated 2026-11-24, at v0.2.0-draft.101.
+Last updated 2026-12-07, at v0.2.0-draft.101.
+
+## The 1.0 line (Nathan, 2026-12-07)
+
+- [ ] The shipping lane done.  Scope is a draft (five main-island regions); see HANDOFF, "The 1.0 line."
+- [ ] The additional producers set up in the six empty stations.
+- [ ] Present it to Jarrett.
+
+Everything else moves to the future and waits on coordination with Jarrett.
 
 ## Where we are
 

@@ -60,6 +60,19 @@ Jarrett will see the Packing Line at the Dagorhir Thanksgiving on Wednesday 2026
 
 After Thanksgiving: the other three box types.  (The supplies rules, the garage-door roll, and APPROVED and DENIED are built: 1i, 1j, 1k, 1l.)
 
+## The 1.0 line (Nathan, 2026-12-07)
+
+Nathan: "we are already well past what he wants so what we need is a finished product.  If we need to move much over to future, that's fine.  But I think at a minimum, we get the shipping lane done, setup the additional producers and then present it.  The rest really needs coordination with him."
+
+- **For 1.0:** the shipping lane done, the additional producers set up, then present it to Jarrett.
+- **Everything else** moves to the future and waits on coordination with Jarrett.  He is testing The SpaceCow Protocol first (built with ElevenLabs sound effects and music), and then he tells us what he wants for Gnomeworks.
+- **Open, Claudia's drafts waiting on Nathan:**
+    - What "done" covers for the shipping lane.  Claudia's draft: the five main-island regions (Gnomerica, Gnohio, Gnafrica, Slanic, Gno Dao Cradle), with the five islands as later updates.
+    - Producers go in as plain producers for 1.0 (art, price, rate, upgrades, a station).  Their mini-games (Bortho's cog match, the Engineer's valves, and the rest) come later.
+    - Which six fill the six empty stations.  There are seven candidates (see TASKS, Proposal backlog).
+    - Whether producers unlock by price as today, or with regions as DESIGNS.md plans.  With five regions, a region-gated Moonsmith could never unlock.
+- **New tools (2026-12-07):** Creative Claw and ElevenLabs are connected in Claudia's cloud thread: producer art made from the existing crew as reference (Mara's old role), and sound.  Every generation spends credits, so art goes through a draft and Nathan's approval like everything else.
+
 ## Start here next thread (Claudia, 2026-11-24, end of thread)
 
 **Paste the opener from the top of this file** (it carries the GitHub permission).
