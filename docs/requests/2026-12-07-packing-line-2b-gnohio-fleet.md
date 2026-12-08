@@ -1,6 +1,6 @@
 # Work order: Packing Line 2b, Gnohio's truck, driver, fake truck, and elf, and a driver from any unlocked region (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("ok.  Approved.")
 **Model:** Opus 5.5
 
@@ -114,3 +114,12 @@ Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-07, as **v0.2.0-dra
 - **"Next truck" holds.**  I read it as a setting: the region it names is used for every trip until you step it back to Random, so you can open and close the door again and again on one truck.  "Next: elf" is for one trip only, as the order says.
 - Nothing else needed a call: the rear at the doorway, the feet line, and the tag over the hat all fit cleanly on both layouts, Day and Night.
 
+
+## Review (Claudia, 2026-12-07)
+
+Accepted as built.  Pulled draft.103, read the diff, ran the smoke test in the cloud ("All clear," both layouts), and checked the cloud run's own 2b screenshots, Day and Night, beside Gnomerica's pair.
+
+- The fleet list, the even roll from regions with an entry, the elf's region kept with the last shift, and the hand tag rising with a taller driver all match the order.  The saved elf region was a good catch.
+- **Call 1 (truck size): Claude Code's pick stands.**  Same length as Gnomerica's, about 4% taller.  It parks on Gnomerica's spots and reads as its own truck, which fits Nathan's "each truck has small differences."
+- **Call 2 (driver height): Claudia's pick is 1.08.**  At 1.05 the Gnohio driver reads the same size as Gnomerica's on both layouts (he is narrower), so "slightly taller" does not show.  1.08 is a one-number change (`fleet.gnohio.driver.scale`); it rides along in 2c if Nathan approves it there.
+- **Call 3 ("Next truck" stays set until stepped back to Random): Claude Code's pick stands.**  It makes testing one truck over and over easy.

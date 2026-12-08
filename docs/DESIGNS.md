@@ -335,6 +335,14 @@ Work orders and drivers are two separate calls.
 5. **The unlock card is the unlock moment for now.**  The Daily Cog takes the job over when it is built, and the expedition comes later.
 6. **Gnohio's tutorial page (the safety sticker rule) shows with the unlock card,** so the new region and its new rule arrive on one screen.
 
+**Safety stickers, the details (Claudia's draft, approved by Nathan 2026-12-07: "Approved.")**  Tapping a closed box already reopens it (1n), so the taps in Gnohio draft 3 live on the supplies menu's tile.
+
+- **The count must be exact.**  Too few or too many scores ❌ "Wrong sticker count"; none at all scores "No safety stickers."  Without an exact count, everyone would put on 10 and never read the slip.
+- **The first one goes on by dragging** the Safety stickers tile onto a closed box.  **Then each tap on that tile adds one** to the box on the bench.  The tile shows how many are on the box now.
+- **A small minus button on the tile peels one off.**
+- **A tap on the box still reopens it,** as before.
+- Gnohio's shipping log lines (road and the two safety sticker packing lines) are approved: [lore/shipping-log-gnohio-v0.1.md](lore/shipping-log-gnohio-v0.1.md).
+
 **The Gnohio build, in small orders (Claudia's draft, 2026-12-07):** 2a, orders, stamps, the slip, the label, and scoring follow the unlocked regions; 2b, Gnohio's truck, driver, fake truck, and elf, a random driver from the unlocked regions, and their placement pass; 2c, safety stickers; 2d, Gnohio's tutorial page with the unlock card, and Gnohio's shipping log lines; 2e, the real unlock (5 good shifts open Gnohio).
 
 **Good shift (Nathan, 2026-11-23, liked; count still a draft):** a shift where every row on the card scores ✔, so an approved glitter fake spoils it (Claudia's ruling on 1q call 3, approved by Nathan 2026-11-23).  TNP trips count neither way.  Claudia's draft: 5 good shifts open Gnohio (counted in the save, number in `js/config.js`).  The tutorial's first page explains it.

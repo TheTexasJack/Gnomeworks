@@ -1,6 +1,6 @@
 # Shipping log lines: Gnohio (v0.1, Claudia's draft, 2026-12-07)
 
-**Status:** Draft, waiting on Nathan.  Once approved, these lines join [shipping-log-v0.1.md](shipping-log-v0.1.md) and go into `CONFIG.shipping.log` in work order 2d.
+**Status:** Approved by Nathan, 2026-12-07 ("Approved.").  These lines join [shipping-log-v0.1.md](shipping-log-v0.1.md) and go into `CONFIG.shipping.log`: the two packing lines in work order 2c, the road lines in 2d.
 
 Same rules as the main doc: plain, short sentences so Elana can read them, and flavor only.  Gnohio facts come from the gazetteer (v0.27) and Alex's region notes: rivers, farms, small bridges, River's Belt and its lucky brick, the riverboats and the Postmaster's Bell, the treants' forbidden grove, Fort Gnomehagen, the Museum of the World's Largest Piece of Confetti, every road leading downhill to a sandwich shop, apple blossoms, fishing, Multi-eared Qurn, Ulmabeans, Moomoos, Oinkers, Bawkers, and the Tickhop, Potamice, and Bloomlet.
 
