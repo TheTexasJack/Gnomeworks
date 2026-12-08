@@ -1,6 +1,6 @@
 # Handoff
 
-For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, end-of-thread notes 2026-11-24; game version **v0.2.0-draft.102**.  Read this, then [TASKS.md](TASKS.md), then whatever doc the work needs.
+For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, end-of-thread notes 2026-11-24; game version **v0.2.0-draft.103**.  Read this, then [TASKS.md](TASKS.md), then whatever doc the work needs.
 
 ## Opening a new chat thread (Nathan, 2026-11-23)
 
@@ -54,6 +54,7 @@ Jarrett will see the Packing Line at the Dagorhir Thanksgiving on Wednesday 2026
 19. **1q.2 (done, draft.99):** at Night the shelf shows Nathan's painted night shelf, with no code dim.
 20. **1r (done, draft.101):** Nathan's clean map on the wall in the upper frame opens the map viewer (only unlocked regions in color, its own pinch and pan), and the unlock card ("Drivers can now deliver to a new region!", the close-up, and the three postcards in a stack) shows from the debug bar's "Unlock next region."  The save's `regions` is 1 for everyone; nothing in play unlocks a region until the Gnohio build turns on `CONFIG.shipping.regions.liveUnlock`.
 21. **2a (done, draft.102):** with more than one region unlocked (only through the debug bar for now), orders come from every unlocked region, the supplies menu holds every unlocked region's stamp, slips show the town only, the label's region line follows the stamp on the box, and Gnohio scores its own 12 and 3.  Drivers stay Gnomerica's until 2b.
+22. **2b (done, draft.103):** each trip's truck and driver (or fake truck and elf) come from one unlocked region with a fleet entry (`CONFIG.shipping.fleet`), at random; Gnohio's four pictures are placed on both layouts; the debug bar has "Next truck: <region>" and "Next: elf".
 
 **Truck and driver placement is approved on desktop and phone (Nathan, 2026-11-22, tested again 2026-11-23).**  Each new region's truck and driver gets its own placement pass when it is built: later drivers are slightly taller and each truck has small differences.  **The box has the stage:** packing pieces may cover the driver.
 
@@ -84,7 +85,7 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
 - **Decided this thread (all in DESIGNS.md, "The map in the room and region unlocks"):** dark gray fog over locked regions on the stylized v18 map; a driver is random from the unlocked regions and **carries orders for everything unlocked so far** (replaces "one region per truck"); 5 good shifts open Gnohio ("just the first area ... an example of the process"); the unlock card shows three fanned postcards; the wall map is Nathan's clean map in the upper frame.
 - **Next, in order:**
     1. ~~**Finish the Gnohio design talk.**~~  Done 2026-12-07: all six of Claudia's drafts approved by Nathan (DESIGNS.md, "Gnohio").  The unlock card is the unlock moment until the Daily Cog is built.
-    2. **The Gnohio build,** in small orders 2a to 2e (DESIGNS.md, "The Gnohio build").  **2a (orders, stamps, the slip, the label, and scoring follow the unlocked regions) done, draft.102:** [requests/2026-12-07-packing-line-2a-orders-follow-regions.md](requests/2026-12-07-packing-line-2a-orders-follow-regions.md).  Shows only through the debug bar's "Unlock next region" until 2e turns on the real unlock.  Reviewed by Claudia 2026-12-07 (the two phone layout notes go into 2c).  **2b (Gnohio's truck, driver, fake truck, and elf, and a driver from any unlocked region) approved by Nathan 2026-12-07:** [requests/2026-12-07-packing-line-2b-gnohio-fleet.md](requests/2026-12-07-packing-line-2b-gnohio-fleet.md).
+    2. **The Gnohio build,** in small orders 2a to 2e (DESIGNS.md, "The Gnohio build").  **2a (orders, stamps, the slip, the label, and scoring follow the unlocked regions) done, draft.102:** [requests/2026-12-07-packing-line-2a-orders-follow-regions.md](requests/2026-12-07-packing-line-2a-orders-follow-regions.md).  Shows only through the debug bar's "Unlock next region" until 2e turns on the real unlock.  Reviewed by Claudia 2026-12-07 (the two phone layout notes go into 2c).  **2b (Gnohio's truck, driver, fake truck, and elf, and a driver from any unlocked region) done, draft.103, waiting on Nathan's phone test:** [requests/2026-12-07-packing-line-2b-gnohio-fleet.md](requests/2026-12-07-packing-line-2b-gnohio-fleet.md).
     3. **The Daily Cog** after the regions (masthead approved; it introduces new regions, recaps the last shift, carries GRIP vs TNP).  The unlock card does its region job until then.
     4. The parked list in TASKS (Info tab settings on one line each, the keyboard pass, the door's real roll, the phone board filler, and the rest).
 - **Waiting on Nathan:** the hat lip fix before December 1.  The production post-mortem comes when Beta 1 is done.

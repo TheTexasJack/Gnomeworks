@@ -64,7 +64,11 @@
    Ship bookshelf on the wall (CONFIG.shipping.tutorial.book, 1q.1) reopens the pages seen so far; it glows until the
    book is first opened.  The report card that pops up
    on its own at the end of a shift counts as opening the Report Card clipboard, so only the Log glows after a shift.
-   A good shift (every row on the card a check, on a GRIP trip) adds its line to the card and counts in the save. */
+   A good shift (every row on the card a check, on a GRIP trip) adds its line to the card and counts in the save.
+   The fleet (2b): each trip's truck and driver (or fake truck and elf) come from one region, picked evenly from the
+   unlocked regions with an entry in CONFIG.shipping.fleet, whatever regions its orders come from.  A region's entry
+   can carry its own truck size and stop (over the layout's numbers), its driver's height, the fake truck's fit, and
+   the elf's scale; the hand tag rises with a taller driver.  The debug bar can pick the region and force the elf. */
 window.GW = window.GW || {};
 
 GW.ship = (function () {
@@ -86,6 +90,8 @@ GW.ship = (function () {
   var screenEl, screenLines = [], tag, cardView, cardOpen = false, pendingCard = null, shown = null, tickAnim = 0;
   var warnView, warnPanel, warnStay, warnOpen = false, warnGo = null, warnHeard = null, afterCard = null;
   var tnpTrip = false;            // this trip is TNP's: the elf in his fake truck (1m)
+  var fleetId = Object.keys(P.fleet)[0];   // this trip's region (Gnomerica until one is rolled), whose truck and driver come (2b)
+  var forceFleet = null, forceElf = false;   // the debug bar's picks (2b): a region for every trip, the elf next trip
   var boxStamp = null, boxDrag = null, handTag;
   var clips = {}, logView, logMode = null;
   var faces = {}, clipGlows = {}, faceKey = null;   // the clipboards' faces and their news glows (1p)
@@ -161,14 +167,17 @@ GW.ship = (function () {
     buildScreen();
     // The bay is clipped to the doorway, so the truck only shows through the opening, behind the frame.
     bay = U.el('div', 'ship-bay');
-    truck = img('ship-truck', P.truck.img);
+    truck = img('ship-truck', fleet().truck.img);
     bay.appendChild(truck);
     box.appendChild(bay);
     driver = U.el('div', 'ship-driver');
-    driverImg = img('', P.driver.img);
+    driverImg = img('', fleet().driver.img);
     driver.appendChild(driverImg);
-    new Image().src = P.driver.happy.img;       // loaded ahead, so the thumbs up shows at once
-    [P.tnp.truck.img, P.tnp.driver.img, P.tnp.driver.happy.img].forEach(function (src) { new Image().src = src; });   // the elf's trip (1m)
+    // Every fleet picture loads ahead (2b), so a trip's truck and the thumbs up show at once.
+    Object.keys(P.fleet).forEach(function (id) {
+      var F = P.fleet[id];
+      [F.truck.img, F.driver.img, F.driver.happy.img, F.tnp.truck.img, F.tnp.driver.img, F.tnp.driver.happy.img].forEach(function (src) { new Image().src = src; });
+    });
     box.appendChild(driver);
     // Packing (1d): the box and the stack draw in front of the driver (the box has the stage).  The two menu
     // buttons: the conveyor opens the item menu, the computer the supplies menu (1g).  A tap on the open menu's
@@ -320,12 +329,23 @@ GW.ship = (function () {
   // each with its own chance.  A fake is made like any order, so it reads as a normal order from a real town.
   function fakesOn() { return (GW.game.s.shifts || 0) + 1 >= P.fakes.startShift; }
   // TNP trips (1m): rolled as the door opens, from startShift on, never more than maxTnpInRow in a row (saved).
+  // The debug bar's "Next: elf" (2b) makes the next trip TNP's whatever the shift count.
   function rollTnp() {
     var F = P.fakes, s = GW.game.s, row = s.tnpRow || 0;
-    var tnp = fakesOn() && row < F.maxTnpInRow && Math.random() < F.elfChance;
+    var tnp = forceElf || (fakesOn() && row < F.maxTnpInRow && Math.random() < F.elfChance);
+    forceElf = false;
     s.tnpRow = tnp ? row + 1 : 0;
     return tnp;
   }
+  // The fleet (2b): the unlocked regions with a fleet entry, in unlock order (Gnomerica always has one).
+  function fleetRegions() { return unlockedRegions().filter(function (r) { return P.fleet[r.id]; }).map(function (r) { return r.id; }); }
+  // Each trip's region: one of them at random, evenly, or the debug bar's pick while it is set and still unlocked.
+  function rollFleet() {
+    var ids = fleetRegions();
+    if (forceFleet && ids.indexOf(forceFleet) >= 0) return forceFleet;
+    return ids[Math.floor(Math.random() * ids.length)] || GW.DESTINATIONS.regions[0].id;
+  }
+  function fleet() { return P.fleet[fleetId]; }
   function addFakes(list) {
     var F = P.fakes;
     if (!fakesOn()) return;
@@ -910,8 +930,7 @@ GW.ship = (function () {
     screenImg.style.clipPath = polygon(L.computer.screen);
     var t = L.beltTag;
     beltTag.style.left = t[0] + '%'; beltTag.style.top = t[1] + '%'; beltTag.style.width = t[2] + '%';
-    var t2 = L.handTag;
-    handTag.style.left = (t2[0] - t2[2] / 2) + '%'; handTag.style.top = t2[1] + '%'; handTag.style.width = t2[2] + '%';
+    placeHandTag(L);
     endBoxDrag(false);
     if (boxEl) setBoxPlace(boxEl, L.box.x, L.box.y, L.box.h, 0);
     stacked.forEach(function (el, k) {
@@ -957,28 +976,45 @@ GW.ship = (function () {
     return g;
   }
   function setPose(happy) {
-    var D = tnpTrip ? P.tnp.driver : P.driver, H = D.happy;
+    var D = tnpTrip ? fleet().tnp.driver : fleet().driver, H = D.happy;
     driverImg.src = happy ? H.img : D.img;
     driverImg.style.translate = happy ? H.shiftX + '% 0' : '';
   }
-  // Which pair comes through the door (1m): Gnomerica's truck and driver, or the elf in his fake truck.
-  function setKind(tnp) {
+  // Which pair comes through the door (1m): the region's truck and driver (2b: fid = the region), or its elf in
+  // his fake truck.
+  function setKind(tnp, fid) {
     tnpTrip = !!tnp;
-    truck.src = tnpTrip ? P.tnp.truck.img : P.truck.img;
+    if (fid) fleetId = fid;
+    truck.src = tnpTrip ? fleet().tnp.truck.img : fleet().truck.img;
     truck.classList.toggle('is-fake', tnpTrip);
     driver.classList.toggle('is-elf', tnpTrip);
     sizePair(layout());
+    placeHandTag(layout());
     setPose(false);
   }
+  // The trip's real truck on this layout (2b): the layout's numbers, with the region's own place over them.
+  function truckAt(L) {
+    var own = (fleet().truck.place || {})[L === P.layouts.tall ? 'tall' : 'wide'] || {}, t = {};
+    ['h', 'top', 'xFrom', 'xTo'].forEach(function (k) { t[k] = k in own ? own[k] : L.truck[k]; });
+    return t;
+  }
+  // The driver's height on this layout (2b): the layout's, times his region's scale, times the elf's (1m).
+  function driverH(L) { var F = fleet(); return L.driver.h * (F.driver.scale || 1) * (tnpTrip ? F.tnp.driver.scale : 1); }
   // The truck's and driver's sizes: the real pair's numbers, with the fake truck's fit and the elf's scale (1m).
   function sizePair(L) {
-    var f = tnpTrip ? P.tnp.truck.fit : null;
-    truck.style.height = L.truck.h * (f ? f.scale : 1) + '%';
-    truck.style.top = (L.truck.top + (f ? f.dy * L.truck.h / 100 : 0)) + '%';
-    driver.style.height = L.driver.h * (tnpTrip ? P.tnp.driver.scale : 1) + '%';
+    var f = tnpTrip ? fleet().tnp.truck.fit : null, t = truckAt(L);
+    truck.style.height = t.h * (f ? f.scale : 1) + '%';
+    truck.style.top = (t.top + (f ? f.dy * t.h / 100 : 0)) + '%';
+    driver.style.height = driverH(L) + '%';
   }
   // A truck's left edge for the real truck's x (% of the room's width), with the fake truck's sideways fit.
-  function truckX(L, x) { var f = tnpTrip ? P.tnp.truck.fit : null; return x + (f ? f.dx * L.truck.h / 100 / roomRatio(L) : 0); }
+  function truckX(L, x) { var f = tnpTrip ? fleet().tnp.truck.fit : null; return x + (f ? f.dx * truckAt(L).h / 100 / roomRatio(L) : 0); }
+  // The "Hand it to the driver!" tag (1n) over his head: a taller driver or elf (2b) lifts it by his extra height,
+  // so it keeps the same gap above his hat.
+  function placeHandTag(L) {
+    var t2 = L.handTag;
+    handTag.style.left = (t2[0] - t2[2] / 2) + '%'; handTag.style.top = (t2[1] - (driverH(L) - L.driver.h)) + '%'; handTag.style.width = t2[2] + '%';
+  }
   // One row per order.  The box still on the bench counts when it is closed with an item in it (it ships as it is,
   // with its stamp if it has one, 1n); an open or empty box is not packed and does not ship.  The stamp calls come first (1l): a fake is scored
   // by its stamp alone, and a real order DENIED or unstamped never reaches the box checks.
@@ -1042,7 +1078,7 @@ GW.ship = (function () {
       delta += E.sentAway.ours; tnp += E.sentAway.tnp;
       rows = [{ order: null, ok: true, why: [], note: Sc.sentPacking }];
     }
-    return { rows: rows, delta: delta, tnpDelta: tnp, shipped: shipped, perfect: !shipped.length, happy: shipped.length > 0, tnp: true, sentAway: !shipped.length };
+    return { rows: rows, delta: delta, tnpDelta: tnp, shipped: shipped, perfect: !shipped.length, happy: shipped.length > 0, tnp: true, sentAway: !shipped.length, fleet: fleetId };
   }
   // Into the save: each shipped box takes its recorded count off the shelf (never below the display copy; a wrong
   // item still shipped),
@@ -1089,7 +1125,7 @@ GW.ship = (function () {
         line.appendChild(words);
         var elf = div('card-pic');
         elf.style.left = Cd.pic[0] + '%'; elf.style.width = (Cd.pic[1] - Cd.pic[0]) + '%';
-        elf.appendChild(img('card-elf', P.tnp.driver.img));
+        elf.appendChild(img('card-elf', (P.fleet[r.fleet] || fleet()).tnp.driver.img));   // his region's elf (2b)
         line.appendChild(elf);
         line.setAttribute('aria-label', row.note);
         el.appendChild(line);
@@ -1173,7 +1209,7 @@ GW.ship = (function () {
   // made here, once, so reopening shows the same lines.
   function keepShift(r) {
     // unread (1p): the clipboards glow until each is opened once.
-    return { tnp: !!r.tnp, sentAway: !!r.sentAway, good: !!r.good, change: r.change || 0, tnpChange: r.tnpChange || 0, unread: { card: true, log: true }, rows: r.rows.map(function (row) {
+    return { tnp: !!r.tnp, fleet: r.fleet || null, sentAway: !!r.sentAway, good: !!r.good, change: r.change || 0, tnpChange: r.tnpChange || 0, unread: { card: true, log: true }, rows: r.rows.map(function (row) {
       var o = row.order;
       return { town: o ? o.place.name : null, region: o ? o.place.region : null, item: o ? o.item.id : null, qty: o ? o.qty : 0,
         ok: row.ok, why: row.why.slice(), note: row.note || null, fake: !!(o && o.fake), log: o && row.rec ? makeLog(row, r.tnp) : null };
@@ -1229,7 +1265,7 @@ GW.ship = (function () {
     var L = lastShift();
     if (!L) return;
     markRead('card');
-    showCard({ rows: L.rows.map(function (x) { return { order: savedOrder(x), ok: x.ok, why: x.why, note: x.note }; }), change: L.change, tnpChange: L.tnpChange, good: !!L.good });
+    showCard({ rows: L.rows.map(function (x) { return { order: savedOrder(x), ok: x.ok, why: x.why, note: x.note }; }), change: L.change, tnpChange: L.tnpChange, good: !!L.good, fleet: L.fleet });
   }
   // The right clipboard: the Shipping Log, opened on its list.
   function openLog() {
@@ -1796,7 +1832,7 @@ GW.ship = (function () {
     var L = layout(), here = trip === 'here';
     box.classList.toggle('is-open', open);
     hideDoor();
-    placeTruck(here ? L.truck.xTo : L.truck.xFrom);
+    placeTruck(here ? truckAt(L).xTo : truckAt(L).xFrom);
     truck.style.visibility = here ? 'visible' : 'hidden';
     placeDriver(here ? L.driver.at : L.driver.from, here ? 1 : L.driver.fromScale, here);
   }
@@ -1911,7 +1947,7 @@ GW.ship = (function () {
   function arrive() {
     var L = layout();
     stopAnims();
-    setKind(rollTnp());                                  // GRIP or TNP, decided as the door opens (1m)
+    setKind(rollTnp(), rollFleet());                     // GRIP or TNP (1m) and the region (2b), decided as the door opens
     trip = 'arriving'; open = true;
     settle();
     steps([
@@ -1919,8 +1955,9 @@ GW.ship = (function () {
       function () {
         hideDoor();
         truck.style.visibility = 'visible';
-        placeTruck(L.truck.xTo);
-        return play(truck, [{ left: truckX(L, L.truck.xFrom) + '%' }, { left: truckX(L, L.truck.xTo) + '%' }], { duration: T.truckInMs, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        var t = truckAt(L);
+        placeTruck(t.xTo);
+        return play(truck, [{ left: truckX(L, t.xFrom) + '%' }, { left: truckX(L, t.xTo) + '%' }], { duration: T.truckInMs, easing: 'cubic-bezier(.2,.7,.3,1)' });
       },
       function () {
         if (GW.calm()) return;
@@ -1944,12 +1981,13 @@ GW.ship = (function () {
       function () {
         if (!r || !r.happy) return;               // GRIP: a perfect shift; the elf: he got packages (1m)
         setPose(true);
-        return new Promise(function (ok) { setTimeout(ok, P.driver.happyMs); });
+        return new Promise(function (ok) { setTimeout(ok, T.happyMs); });
       },
       function () { return walk(L.driver.at, 1, L.driver.from, L.driver.fromScale, false, true); },
       function () {
-        placeTruck(L.truck.xFrom);
-        return play(truck, [{ left: truckX(L, L.truck.xTo) + '%' }, { left: truckX(L, L.truck.xFrom) + '%' }], { duration: T.truckOutMs, easing: 'cubic-bezier(.6,0,.8,.4)' });
+        var t = truckAt(L);
+        placeTruck(t.xFrom);
+        return play(truck, [{ left: truckX(L, t.xTo) + '%' }, { left: truckX(L, t.xFrom) + '%' }], { duration: T.truckOutMs, easing: 'cubic-bezier(.6,0,.8,.4)' });
       },
       function () { truck.style.visibility = 'hidden'; return new Promise(function (r) { setTimeout(r, T.closeDelayMs); }); },
       function () { return rollDoor(false); },           // then it rolls back down (1k)
@@ -2006,6 +2044,19 @@ GW.ship = (function () {
     testDeal: function () { return makeOrders(); },
     // Test hook (1m): rolls the next trip's kind as the door would (and counts it in the save's tnpRow).
     testRoll: function () { return rollTnp(); },
+    // The fleet (2b): this trip's region, a test roll of the next trip's region, and the unlocked regions with a fleet entry.
+    tripFleet: function () { return fleetId; },
+    testRollFleet: function () { return rollFleet(); },
+    fleetRegions: fleetRegions,
+    // The debug bar's fleet buttons (2b): the region every trip uses (null = random) steps to the next unlocked one
+    // with a fleet entry, then back to random; and the next trip is TNP's.  Each returns the new setting.
+    debugNextFleet: function () {
+      var ids = fleetRegions(), i = ids.indexOf(forceFleet);
+      forceFleet = i + 1 < ids.length ? ids[i + 1] : null;
+      return forceFleet;
+    },
+    debugFleet: function () { return fleetRegions().indexOf(forceFleet) >= 0 ? forceFleet : null; },
+    debugElf: function (on) { if (on !== undefined) forceElf = !!on; return forceElf; },
     holdLeave: holdLeave, warnOpen: function () { return warnOpen; },
     // Tapping Shipping again while a leave waits for the card stays in the room.
     stay: function () { closeWarn(); afterCard = null; },

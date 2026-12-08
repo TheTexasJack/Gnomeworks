@@ -1,6 +1,6 @@
 # Work order: Packing Line 2b, Gnohio's truck, driver, fake truck, and elf, and a driver from any unlocked region (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("ok.  Approved.")
 **Model:** Opus 5.5
 
@@ -65,4 +65,52 @@ Each trip's truck and driver come from one of the unlocked regions, picked at ra
 - The smoke test passes and the screenshots exist.
 
 ## Result (filled in by Claude Code)
+
+Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-07, as **v0.2.0-draft.103**.  **Build time:** about 30 minutes, 21:25 to 21:55 CST, of which about 20 minutes were the smoke test running (two full runs).
+
+**Game copies** (`assets/packing/`, commands in `docs/ASSETS.md`):
+
+- `truck_gnohio` and `truck_fake_gnohio`: both masters cropped to the same rows (box (0, 83, 1448, 966), the real truck's alpha-over-40 rows, which hold the fake's too), then `art.py resize --height 560`.  918x560, 122 and 135 KB.
+- `driver_gnohio_grumpy` (181x400), `driver_gnohio_happy` (200x400), `elf_gnohio_grumpy` (165x400), `elf_gnohio_happy` (187x400): whole canvas at 400 px tall, 35 to 42 KB.
+
+**Config:** `CONFIG.shipping.truck`, `.driver`, and `.tnp` moved into `CONFIG.shipping.fleet.gnomerica`, every number unchanged.  `driver.happyMs` (1300) moved to `trip.happyMs`, since it is the same for every driver.  `fleet.gnohio` holds:
+
+- `truck.place`: wide `{ h: 56.16, top: 20.02 }`, tall `{ h: 29.6, top: 36.87 }`.  `xFrom` and `xTo` come from the layout (Gnomerica's).
+- `driver.scale` 1.05 (of the layout's driver height), `happy.shiftX` 1.25.
+- `tnp.truck.fit` `{ scale: 1, dx: 0, dy: 0 }`, `tnp.driver.scale` 1, `happy.shiftX` 2.41.
+
+`layouts.<layout>.truck` and `.driver` stay Gnomerica's numbers, unchanged.  `CONFIG.shipping.fleetDebug` holds the debug buttons' words.
+
+**How it works:** `arrive()` rolls the trip's region with `rollFleet()` (evenly from the unlocked regions with a fleet entry) along with `rollTnp()`.  The truck, driver, fake truck, and elf all come from that region's entry.  Orders still come from every unlocked region (2a, untouched).  With one region every trip is Gnomerica's.  Regions 3 to 10 have no entry, so they never send a driver.
+
+**Placement pass:**
+
+- **Truck:** the Gnohio truck draws as long as Gnomerica's (the art's length matches), with its rear on Gnomerica's stopping spot and its lowest point on the same floor line (wide 76.18, tall 66.47).  Its shape is a little taller for its length, so it stands about 4% taller.  Same doorway clip.  In the screenshots its rear sits against the doorway the way Gnomerica's does.  The smoke test checks the rear and the bottom match Gnomerica's within 1.2 px on both layouts.
+- **Driver:** on Gnomerica's feet point, 1.05 times his height.  The smoke test checks the feet within 1.2 px and the ratio within 0.01.
+- **Happy poses:** `shiftX` measured from the feet (the middle of the lowest 5 to 10% of the art) at 400 px tall.  The same method gives Gnomerica's -3.33 exactly.  Driver 1.25 (his happy feet sit 2.5 px left of his grumpy feet), elf 2.41 (4.5 px).
+- **Fake truck:** the two masters share a canvas and line up.  **99.2% of the outlines match with no fit** (better than Gnomerica's 98.8%); a search of small scales and shifts found nothing better.
+- **Elf:** at the same height as the Gnohio driver, the elf's hat tip and the driver's hat top sit within 1 px of each other (driver top 4 px, elf top 3 px, of 400), so `scale` 1, the same as Gnomerica's elf.
+- **Tag, glow, drop area:** the glow and the padded drop area were already drawn from the driver's picture, so they follow him.  The "Hand it to the driver!" tag now rises by the driver's extra height (`placeHandTag()`), so it keeps Gnomerica's gap over the taller hat.  The smoke test checks the gap matches within 1.2 px for the Gnohio driver and elf.  Boxes land on the same stack.
+
+**Debug controls (`?debug=1`):** "Next truck: Random" steps to Gnomerica, Gnohio, then back to Random.  "Next: elf" turns on ("Next: elf (on)") and makes the next trip TNP's whatever the shift count, then turns itself off.
+
+**Also changed:** an elf sent packing now saves his region with the last shift (`lastShift.fleet`), so the reopened report card shows the right elf.  Older saves have none and show the current trip's elf, which is Gnomerica's at one region.
+
+**Smoke test:** new `fleetCheck`, both layouts.  regions 1: 40 rolled trips all Gnomerica, a real trip and an elf trip show Gnomerica's pictures.  regions 2: over 40 rolled trips both regions come, and the orders dealt on each region's trips come from both regions.  regions 10: 100 rolls only Gnomerica and Gnohio.  The Gnohio truck and driver, fake truck, and elf at their placements (checks above); a box handed to the Gnohio driver and to the Gnohio elf lands on the stack; the driver goes happy after a perfect (good) shift and the elf after a box.  The debug buttons' labels, the held region, and the one-trip elf.  `elfCheck` reads the new config path.  Result: **All clear**, both layouts.
+
+**Screenshots** (`tools/out/`, the whole room, the same frame size for each layout): `2b-<wide|tall>-<day|night>-<pose>.png`, with pose:
+
+- `gnomerica-grumpy`, `gnomerica-happy`: Gnomerica's parked pair, for comparison.
+- `gnohio-grumpy`, `gnohio-happy`: the Gnohio truck and driver.
+- `gnomerica-elf-grumpy`: Gnomerica's fake truck and elf.
+- `gnohio-elf-grumpy`, `gnohio-elf-happy`: the fake Gnohio truck and elf.
+
+28 files: 7 poses, 2 layouts, Day and Night.
+
+**Calls for Nathan (Claude Code's picks are in place):**
+
+- **The truck's size.**  I matched the Gnohio truck's length to Gnomerica's, so it stands about 4% taller.  Matching heights would make it about 4% shorter end to end instead.  Both sit cleanly in the doorway.
+- **The driver's height (1.05).**  He is narrower than Gnomerica's driver, so in the room he reads about the same size, not clearly taller.  If you want him to look taller, try 1.08 to 1.10 (`fleet.gnohio.driver.scale`); the tag follows on its own.
+- **"Next truck" holds.**  I read it as a setting: the region it names is used for every trip until you step it back to Random, so you can open and close the door again and again on one truck.  "Next: elf" is for one trip only, as the order says.
+- Nothing else needed a call: the rear at the doorway, the feet line, and the tag over the hat all fit cleanly on both layouts, Day and Night.
 

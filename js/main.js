@@ -575,6 +575,21 @@ window.GW = window.GW || {};
     var rr = U.el('button', '', RD.reset);
     rr.addEventListener('click', function () { GW.regions.testReset(); });
     bar.appendChild(rr);
+    // The fleet (2b): which region's truck comes, and the elf on the next trip.
+    var FD = C.shipping.fleetDebug;
+    var nt = U.el('button', 'debug-fleet', '');
+    function ntLabel() {
+      var id = GW.ship.debugFleet(), reg = id && GW.DESTINATIONS.regions.filter(function (r) { return r.id === id; })[0];
+      nt.textContent = FD.next.replace('{region}', reg ? reg.name : FD.random);
+    }
+    nt.addEventListener('click', function () { GW.ship.debugNextFleet(); ntLabel(); });
+    ntLabel();
+    bar.appendChild(nt);
+    var ne = U.el('button', 'debug-elf', FD.elf);
+    ne.addEventListener('click', function () { ne.textContent = GW.ship.debugElf(!GW.ship.debugElf()) ? FD.elfOn : FD.elf; });
+    // The label follows the setting: back to "Next: elf" once a trip has used it, "Random" if its region is locked again.
+    setInterval(function () { ne.textContent = GW.ship.debugElf() ? FD.elfOn : FD.elf; ntLabel(); }, 500);
+    bar.appendChild(ne);
     bar.appendChild(U.el('span', '', 'DEBUG'));
     document.body.appendChild(bar);
   }

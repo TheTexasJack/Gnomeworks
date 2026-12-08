@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.102';
+GW.VERSION = '0.2.0-draft.103';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -123,6 +123,7 @@ GW.CONFIG = {
   // contact.  Wide: in front of the parked truck, feet 4% lower than its lowest point (76.0), clear of the bench,
   // the chain (1.7% gap), and the conveyor.
   // Tall: in front of the bench's right end, feet 3.3% lower than its front legs (Nathan, 2026-11-22).
+  // These truck and driver numbers are Gnomerica's; other regions' trucks and drivers start from them (fleet, 2b).
   // Sizes on phones match the wide room's proportions: truck height / doorway height = 1.121 in both,
   // driver height / bench height = 2.01 in both (bench = front top edge to the foot of the legs).
   shipping: {
@@ -233,32 +234,71 @@ GW.CONFIG = {
         paper: { card: [35.78, 52.16, 13.55, 7.5], log: [55.22, 52.16, 13.78, 7.5] }
       }
     },
-    // Layer 1 has one region: Gnomerica's truck and driver (he waits grumpy; drivers always arrive grumpy).
-    truck: { img: 'assets/packing/truck_gnomerica.webp' },
-    // happy = the thumbs-up pose for a perfect shift (1e), the same 400 px canvas height so the baseline holds.
-    // shiftX moves it sideways (% of its own width) so its feet stand where the grumpy pose's do: the happy
-    // canvas is wider (the thumb), and its feet sit 9 px right of its center.  happyMs = how long he beams
-    // before he walks out (he leaves smiling).
-    driver: {
-      img: 'assets/packing/driver_gnomerica_grumpy.webp',
-      happy: { img: 'assets/packing/driver_gnomerica_happy.webp', shiftX: -3.33 },
-      happyMs: 1300
-    },
-    // TNP trips (1m): an elf imposter in his fake truck, always together (a trip is all GRIP or all TNP).  Layer 1 has
-    // Gnomerica's pair.  Placed by the real pair's numbers (layouts.<layout>.truck and .driver), so they back in, park,
-    // and stand where the real ones do.  truck.fit: the fake truck's art is the real truck's shape on a slightly
-    // different canvas (measured: 98.8% of their outlines match at this fit), so it draws `scale` times the real
-    // truck's height, moved dx and dy (% of the real truck's height) to line up with it.  driver.scale = the elf's
-    // height as a share of the real driver's (his hat tip reaches the driver's cap).  happy.shiftX as for the driver:
-    // the happy canvas is wider (the thumb), and its feet sit 4 px left of the grumpy pose's at 400 px tall.
-    tnp: {
-      truck: { img: 'assets/packing/truck_fake_gnomerica.webp', fit: { scale: 1.015, dx: -0.36, dy: 0.54 } },
-      driver: {
-        img: 'assets/packing/elf_gnomerica_grumpy.webp',
-        scale: 1,
-        happy: { img: 'assets/packing/elf_gnomerica_happy.webp', shiftX: 2.09 }
+    // The fleet (2b): one entry per region id (GW.DESTINATIONS.regions), each with its truck, driver, fake truck, and
+    // elf.  Each trip picks one region at random, evenly, from the unlocked regions that have an entry
+    // (Claudia's draft, approved by Nathan 2026-12-07); a region with no entry never sends a driver.  Drivers always
+    // arrive grumpy.
+    // truck.img = the truck.  truck.place (optional) = its own numbers on each layout, over layouts.<layout>.truck
+    // (any of h, top, xFrom, xTo; the rest come from the layout).
+    // driver.img = his grumpy pose, where he waits.  driver.scale (optional, default 1) = his height as a share of
+    // layouts.<layout>.driver.h; he stands on the same feet point.  happy = the thumbs-up pose for a perfect shift
+    // (1e), the same 400 px canvas height so the baseline holds; shiftX moves it sideways (% of its own width) so its
+    // feet stand where the grumpy pose's do.
+    // tnp = the TNP trip's pair (1m): the elf imposter in his fake truck, always together (a trip is all GRIP or all
+    // TNP), placed by the real pair's numbers, so they back in, park, and stand where the real ones do.  truck.fit:
+    // the fake truck draws `scale` times the real truck's height, moved dx and dy (% of the real truck's height) to
+    // line up with it.  driver.scale = the elf's height as a share of his region's driver's (his hat tip reaches the
+    // driver's hat top).  happy.shiftX as for the driver.
+    fleet: {
+      // Gnomerica (layer 1): placed by the layouts' own numbers.  His happy canvas is wider (the thumb), and its feet
+      // sit 9 px right of its center.  The fake truck's art is the real truck's shape on a slightly different canvas
+      // (98.8% of their outlines match at this fit).  The elf's happy feet sit 4 px left of his grumpy pose's.
+      gnomerica: {
+        truck: { img: 'assets/packing/truck_gnomerica.webp' },
+        driver: {
+          img: 'assets/packing/driver_gnomerica_grumpy.webp',
+          happy: { img: 'assets/packing/driver_gnomerica_happy.webp', shiftX: -3.33 }
+        },
+        tnp: {
+          truck: { img: 'assets/packing/truck_fake_gnomerica.webp', fit: { scale: 1.015, dx: -0.36, dy: 0.54 } },
+          driver: {
+            img: 'assets/packing/elf_gnomerica_grumpy.webp',
+            scale: 1,
+            happy: { img: 'assets/packing/elf_gnomerica_happy.webp', shiftX: 2.09 }
+          }
+        }
+      },
+      // Gnohio (2b): the truck is the same shape and view, a little taller for its length (1.64 to 1 against 1.70 to
+      // 1).  It draws as long as Gnomerica's (its art's length matches), with its rear on the same spot (xTo) and its
+      // lowest point on the same floor line (wide 76.18, tall 66.47), so it stands about 4% taller.  The driver: 1.05
+      // times Gnomerica's height (Claudia's draft, approved by Nathan 2026-12-07; he judges it in his test).  His
+      // happy feet sit 2.5 px left of his grumpy pose's at 400 px tall.  The fake truck shares the real one's canvas:
+      // 99.2% of the outlines match with no fit.  The elf's hat tip and the driver's hat top sit within 1 px of each
+      // other at the same height, so scale 1; his happy feet sit 4.5 px left of his grumpy pose's.
+      gnohio: {
+        truck: {
+          img: 'assets/packing/truck_gnohio.webp',
+          place: { wide: { h: 56.16, top: 20.02 }, tall: { h: 29.6, top: 36.87 } }
+        },
+        driver: {
+          img: 'assets/packing/driver_gnohio_grumpy.webp',
+          scale: 1.05,
+          happy: { img: 'assets/packing/driver_gnohio_happy.webp', shiftX: 1.25 }
+        },
+        tnp: {
+          truck: { img: 'assets/packing/truck_fake_gnohio.webp', fit: { scale: 1, dx: 0, dy: 0 } },
+          driver: {
+            img: 'assets/packing/elf_gnohio_grumpy.webp',
+            scale: 1,
+            happy: { img: 'assets/packing/elf_gnohio_happy.webp', shiftX: 2.41 }
+          }
+        }
       }
     },
+    // The fleet's debug buttons (2b, ?debug=1): `next` cycles the region every trip uses through the unlocked
+    // regions with a fleet entry, then back to `random` ({region} = its name); `elf` makes the next trip a TNP trip
+    // whatever the shift count (`elfOn` while it waits for the next trip).
+    fleetDebug: { next: 'Next truck: {region}', random: 'Random', elf: 'Next: elf', elfOn: 'Next: elf (on)' },
     // A trip: the door opens, the truck backs in and settles, then the driver walks in.  Closing reverses it,
     // and the door shows closed once the truck is gone.  Taps on the chain mid-trip are ignored.
     trip: {
@@ -267,6 +307,7 @@ GW.CONFIG = {
       settle: 1.2,          // how far it dips, as a share of its height (%)
       walkDelayMs: 150,     // pause between the truck stopping and the driver setting off
       walkMs: 1400,         // the driver walking in (and out)
+      happyMs: 1300,        // a perfect shift: how long the driver beams before he walks out (he leaves smiling, 1e)
       stepMs: 280,          // one step of his walking bob
       bob: 3,               // how high each step lifts him, as a share of his height (%)
       truckOutMs: 1300,     // the truck sliding away
