@@ -4,7 +4,8 @@ Last updated 2026-12-07, at v0.2.0-draft.101.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
-- [ ] The shipping lane done.  Scope is a draft (five main-island regions); see HANDOFF, "The 1.0 line."
+- [ ] The shipping lane done, all ten regions (Nathan, 2026-12-07).  See HANDOFF, "The 1.0 line."
+- Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
 - [ ] The additional producers set up in the six empty stations.
 - [ ] Present it to Jarrett.
 

@@ -66,12 +66,13 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
 
 - **For 1.0:** the shipping lane done, the additional producers set up, then present it to Jarrett.
 - **Everything else** moves to the future and waits on coordination with Jarrett.  He is testing The SpaceCow Protocol first (built with ElevenLabs sound effects and music), and then he tells us what he wants for Gnomeworks.
+- **The shipping lane covers all ten regions (Nathan, 2026-12-07):** "lets get through all the areas, not just the inner island."  The art for every region is already approved (trucks, drivers, elves, fake trucks, the four box types, supplies, Gni's objects, runes, postcards), so the work is design talk and work orders.
+- **Art stays with Mara for the rest of Gnomeworks (Nathan, 2026-12-07):** "For now, we use Mara if we need art."  The switch off Mara comes later.  "Testing and transitioning art mid project is asking for a lot of wasted time and adjustment."  Creative Claw and ElevenLabs are connected in Claudia's cloud thread but are not used for Gnomeworks art.
+- **Lore gap before Gnonmoon:** no Gnonmoon place has Factory Imports, so Gnonmoon has no destinations (found by 1c-1).  A gazetteer pass fixes it before the Gnonmoon build.
 - **Open, Claudia's drafts waiting on Nathan:**
-    - What "done" covers for the shipping lane.  Claudia's draft: the five main-island regions (Gnomerica, Gnohio, Gnafrica, Slanic, Gno Dao Cradle), with the five islands as later updates.
     - Producers go in as plain producers for 1.0 (art, price, rate, upgrades, a station).  Their mini-games (Bortho's cog match, the Engineer's valves, and the rest) come later.
     - Which six fill the six empty stations.  There are seven candidates (see TASKS, Proposal backlog).
-    - Whether producers unlock by price as today, or with regions as DESIGNS.md plans.  With five regions, a region-gated Moonsmith could never unlock.
-- **New tools (2026-12-07):** Creative Claw and ElevenLabs are connected in Claudia's cloud thread: producer art made from the existing crew as reference (Mara's old role), and sound.  Every generation spends credits, so art goes through a draft and Nathan's approval like everything else.
+    - Which regions bring which producer.  With all ten regions in, DESIGNS.md's plan works as written (the Moonsmith comes with Gnonmoon, last); only that pairing is set.
 
 ## Start here next thread (Claudia, 2026-11-24, end of thread)
 
