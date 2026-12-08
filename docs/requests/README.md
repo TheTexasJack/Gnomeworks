@@ -1,4 +1,4 @@
-# Work orders for Claude Code (v0.2)
+# Work orders for Claude Code (v0.3)
 
 Nathan and the cloud Claude ("Claudia") design and review in chat.  Claude Code, running on Nathan's machine, does the heavy building.  Jobs pass between them as work orders in this folder, so nothing depends on a chat surviving.
 
@@ -6,7 +6,7 @@ Nathan and the cloud Claude ("Claudia") design and review in chat.  Claude Code,
 
 1. Claudia writes a work order here: `YYYY-MM-DD-short-name.md`, using the template below.  Nathan approves it.
 2. Nathan opens Claude Code in the repo, has it `git pull`, and points it at the order.
-3. Claude Code builds it, following [CLAUDE.md](../../CLAUDE.md), then fills in the **Result** section of the same file, commits, and pushes.
+3. Claude Code builds it, following [CLAUDE.md](../../CLAUDE.md), writes the version's Discord release note ([releases/](../releases/README.md), Nathan's rule 2026-12-08), then fills in the **Result** section of the same file, commits, and pushes.
 4. Back in chat, Claudia pulls and reviews the work against the order.  Fixes become a new order or an addendum.
 
 **Handing an order over (Nathan, 2026-11-23):** Claudia ends her reply with the order's name, "is Approved and pushed ✅", then "`/clear`, then:" and a code block holding `git pull, then do the work order docs/requests/<file>.md`.  Full format in [HANDOFF.md](../HANDOFF.md#handing-a-work-order-to-nathan-his-format-2026-11-23).
@@ -40,5 +40,5 @@ Anything out of scope.
 How we know it worked: tests, screenshots, numbers.
 
 ## Result (filled in by Claude Code)
-What was built, commits, version number, how long the build took (the time Claude Code reports), anything left open.
+What was built, commits, version number, how long the build took (the time Claude Code reports), the release note (also in docs/releases/), anything left open.
 ```

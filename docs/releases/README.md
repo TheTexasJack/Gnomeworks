@@ -1,0 +1,49 @@
+# Release notes for Discord (v0.1)
+
+Nathan's rule, 2026-12-08: "time for us to be responsible devs."
+
+## When
+
+Every version that reaches testers or the public gets a release note.  Every push to `main` goes live on GitHub Pages, so every version bump counts.  Write it in the same change as the version bump, and keep a copy here as `docs/releases/v<version>.md` (for example `v0.2.0-draft.106.md`).
+
+## Who
+
+- **Claude Code** writes the note in the same commit as the version bump, as part of every work order (see `CLAUDE.md`).
+- **Claudia** checks it in her review and hands it to Nathan in a code block, ready to paste.
+- **Nathan** posts it.  Nobody else ever posts it.
+
+## Audience
+
+Players and testers.  Write for someone who has never seen the code.  Say what they will see or feel at the table.  Skip file names, functions, and refactors unless they change behavior.
+
+## Format
+
+Discord markdown, under 2000 characters so it fits in one post:
+
+```
+**<Project> v<X.Y.Z>** (<date>)
+One-sentence headline of the biggest change.
+
+**New**
+- Feature, in plain words.
+**Changed**
+- What works differently now.
+**Fixed**
+- Bug, described the way a tester would have seen it.
+**Known issues**
+- Anything still broken, with a workaround if there is one.
+**How to update**
+- One or two steps (refresh, git pull, reload, etc.).
+```
+
+Leave out any empty section.  Lead each bullet with the thing, then the effect.  Credit testers by name when their report drove a fix.
+
+## Style
+
+No em dashes, two spaces after periods, no "Not X, it's Y" phrasing.  No secrets, spoilers, API keys, private links, or third-party art.  Hand the note to Nathan to post; never post it yourself.
+
+For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSION` (for example `v0.2.0-draft.106`).  Debug tools (`?debug=1`) are for building and stay out of the notes.
+
+## Notes so far
+
+- [v0.2.0-draft.106](v0.2.0-draft.106.md) (2026-12-08): the first note.  It covers the whole Gnohio update, draft.102 to draft.106, since no notes went out for those versions.
