@@ -1,6 +1,6 @@
 # Work order: Packing Line 2a, orders, stamps, the slip, the label, and scoring follow the unlocked regions (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("it's approved!")
 **Model:** Opus 5.5
 
@@ -54,4 +54,40 @@ The first Gnohio order.  When more than one region is unlocked, the order board 
 - The smoke test passes and the screenshots exist.
 
 ## Result (filled in by Claude Code)
+
+**Built:** v0.2.0-draft.102, 2026-12-07, by Claude Code (Opus 5.5) on Nathan's machine.  **Build time:** about 40 minutes (20:25 to 21:05 CST), reading through push.
+
+**What was built**
+
+- **Orders from every unlocked region** (`js/shipping.js`, `pickAnyOrder()`): the unlocked regions are the first `GW.regions.count()` of `GW.DESTINATIONS.regions`.  Each order shuffles the unlocked regions that have destinations and tries them in that order, so each one comes first equally often (Gni's one town as often as Gnomerica's fifteen).  A place in that region and its item and count come from the existing randomizer.  If the chosen region's places want nothing the shelf can spare, the next region in the shuffle is tried, so a board only comes up short when no unlocked region can be filled.  `CONFIG.shipping.orders.region` is gone.  GRIP trips, glitter fakes, and elf trips all go through `makeOrders()`, so they all use it.
+- **Stamps:** the Stamps section is built from the unlocked regions in the unlock order; `pack.stamps` is gone.  Wrong stamp scoring is unchanged (the box's stamp against the order's region).
+- **Town-only slips:** `CONFIG.shipping.slip.townOnlyFrom: 2`.  From 2 regions the slip has no `.slip-region` line, no `.slip-stamp` corner, and no region in its `aria-label`, on the board and full size.  With 1 region, slips are as before.
+- **The label's region line:** from the same count, `addrText(el, order, stamp)` puts the region of the box's stamp on the region line, blank with no stamp; a different stamp changes it.  The town line and "via GRIP" are unchanged.  The label's spoken text skips the blank line.
+- **Scoring:** `score.regions.gnohio: { right: 12, wrong: 3 }`.  A region with no entry scores as Gnomerica (the first region in `GW.DESTINATIONS.regions`; the fallback used to read `orders.region`).
+- **The shipping log:** unchanged code.  `log.road` has no `gnohio` key, so a Gnohio box draws from the general lines only.  The smoke test checks a Gnohio log for no error, no repeated line, and at least one general road line.
+- **Unchanged:** drivers and trucks, `liveUnlock` (false), the tutorial, the report card, safety stickers.
+- **Docs:** `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/HANDOFF.md`, `docs/TASKS.md`, and the header comments in `js/shipping.js` and `js/regions.js`.  New test hook `GW.ship.testDeal()` (deals one board's orders without showing them).
+
+**Smoke test:** `node tools/smoke-test.js` passes ("All clear").  The new `regionOrderCheck` runs in both layouts:
+
+- regions 1: 60 dealt orders all Gnomerica's; board slips have the region, the stamp corner, and ", Gnomerica" in the spoken label; the menu holds only `stamp:gnomerica`.  (packCheck still checks the label reads `town|Gnomerica|via GRIP`.)
+- regions 2, through the test button: 60 dealt orders come from both regions; board and open slips have no region name, no stamp corner, and no region in the spoken label; the menu holds `stamp:gnomerica,stamp:gnohio`; the label reads `Grit Spit and Fellers||via GRIP` unstamped and names the region of whichever stamp went on last (another stamp first, then the one under test); a Gnohio order stamped Gnomerica scores -3 "Wrong stamp" and one stamped Gnohio scores +12.
+- regions 10: 300 dealt orders come from the 9 regions with destinations, never Gnonmoon.
+- regionCheck's old "orders stay Gnomerica only at 10 regions" check now checks that no order comes from Gnonmoon.
+
+**Screenshots** (`tools/out/`, Day, regions 2, every Gnohio town renamed "Grit Spit and Fellers"; each `-closeup` is a 4x crop):
+
+- `2a-desktop-board.png`, `2a-desktop-board-closeup.png`, `2a-phone-board.png`, `2a-phone-board-closeup.png`: the order board with a town-only slip.
+- `2a-desktop-slip-open.png`, `2a-phone-slip-open.png`: the slip full size.
+- `2a-desktop-box-unstamped.png`, `2a-desktop-box-unstamped-closeup.png`, `2a-phone-box-unstamped.png`, `2a-phone-box-unstamped-closeup.png`: the closed box, region line blank.
+- `2a-desktop-box-stamped-gnohio.png`, `2a-desktop-box-stamped-gnohio-closeup.png`, `2a-phone-box-stamped-gnohio.png`, `2a-phone-box-stamped-gnohio-closeup.png`: the same box stamped Gnohio, region line "Gnohio."
+- `2a-desktop-menu-stamps.png`, `2a-phone-menu-stamps.png`: the supplies menu with both stamps.
+
+The test shifts use one order a board so that only Gnohio's order is scored.  The board screenshots show one slip for the same reason.
+
+**Notes for Nathan and Claudia**
+
+- **Seen in the phone close-ups, not caused by this order:** on the small board slip, the red "SHIP TO" crowds the top of the town line, and on the phone box's label the long town line's top is clipped.  A 3x render (like a real phone) shows the same "SHIP TO" crowding at 1 region, so it was already there before draft.102.  Both are left alone; worth a small polish order if they bother you.
+- **Room on town-only slips:** the item line still leaves the stamp corner's space empty on the right.  Nothing overflows.  The item line could be widened into that space later if wanted.
+- The 1h counts mean every Gnohio order still asks for 1 item type (Gnohio draft 4); nothing changed there.
 

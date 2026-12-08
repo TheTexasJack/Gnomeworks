@@ -2,8 +2,9 @@
    region unlocks.  Every number and word is in CONFIG.shipping.regions.
    The save's `regions` = how many regions are unlocked, in the unlock order of GW.DESTINATIONS.regions (Gnomerica
    first); 1 for every save, old and new.  Nothing in play unlocks a region while regions.liveUnlock is false: only the
-   debug bar's test button (?debug=1) does, until the Gnohio build turns the real unlock on.  Orders, drivers,
-   stamps, the label, and the tutorial still use Gnomerica only, whatever `regions` says.
+   debug bar's test button (?debug=1) does, until the Gnohio build turns the real unlock on.  Orders, stamps, the
+   slips, the label, and scoring follow `regions` (2a, js/shipping.js); drivers and the tutorial still use Gnomerica
+   only, whatever `regions` says.
    The wall map: Nathan's clean map in the room's upper parchment frame, built and tapped through js/shipping.js
    (wallEl, placeWall).  Night dims it like the slips (css).
    The map viewer: a pop-up on document.body with the map picture for the unlocked count (map-state-NN.webp, loaded

@@ -6,7 +6,7 @@
    walks in a short way and waits, grumpy.  Pulling again sends him out, the truck drives off, and the door
    shows closed.
    Work orders (1c-2): when the driver finishes walking in, up to three slips pin to the order board, each a
-   Gnomerica place asking for an item the shelf holds more than 1 of, at a count set by the item's packing tag (1h)
+   place in one of the unlocked regions (2a: a region picked evenly, then a place in it) asking for an item the shelf holds more than 1 of, at a count set by the item's packing tag (1h)
    that the shelf can spare.  A tap opens a slip full size; any tap
    or Escape closes it.  Orders are not saved, and closing the door clears them.
    Packing (1d): a tap on the conveyor opens the item menu.  The active order (the leftmost unpacked one) has an
@@ -51,7 +51,9 @@
    A closed box dragged onto the driver (his outline, padded) goes to the stack at his feet and the next order's box
    comes out; dropped anywhere else, or open, it springs back.  A tag near the driver and a glow on him say so.
    The label, the drop, and the log (1o): every closed box wears its shipping label (the town, the region, and "via
-   GRIP") in the middle of its face.  The driver sets a handed-over box on the stack in one eased arc with one small
+   GRIP") in the middle of its face.  From two unlocked regions (2a) slips show the town only, the label's region
+   line names the region of the box's stamp (blank until stamped), and the supplies menu holds every unlocked
+   region's stamp; each region scores its own amount.  The driver sets a handed-over box on the stack in one eased arc with one small
    settle.  The two clipboards under STONKS open the last shift's report card again and the Shipping Log, a page per
    shipped box with its log, made once at the hand-off and saved with the card's rows (the save's lastShift).
    The clipboards' faces (1p): each painted clipboard wears a face drawn in code, a tiny report card with the last
@@ -291,11 +293,22 @@ GW.ship = (function () {
   }
   // "500 × Toilet Paper", for the slips and the report card.
   function countName(qty, item) { return qty + ' ' + P.orders.countSign + ' ' + item.name; }
+  // The unlocked regions (2a): the first `regions` (the save's count) of GW.DESTINATIONS.regions, in unlock order.
+  function unlockedRegions() { return GW.DESTINATIONS.regions.slice(0, GW.regions.count()); }
+  // Town-only slips and the label's region line from the stamp (2a): from slip.townOnlyFrom unlocked regions.
+  function townOnly() { return GW.regions.count() >= P.slip.townOnlyFrom; }
+  function placesIn(rid) { return GW.DESTINATIONS.places.filter(function (p) { return p.region === rid; }); }
+  // One order from the unlocked regions (2a): a region picked evenly from the ones with destinations, then a place
+  // in it by pickOrder.  A region whose places want nothing the shelf can spare passes to the next, in random order.
+  function pickAnyOrder(used) {
+    var regs = shuffled(unlockedRegions().filter(function (r) { return placesIn(r.id).length; }));
+    for (var i = 0; i < regs.length; i++) { var o = pickOrder(placesIn(regs[i].id), used); if (o) return o; }
+    return null;
+  }
   function makeOrders() {
     var O = P.orders, used = {}, list = [];
-    var places = GW.DESTINATIONS.places.filter(function (p) { return p.region === O.region; });
     for (var k = 0; k < O.count; k++) {
-      var o = pickOrder(places, used) || (O.repeatItems ? pickOrder(places, {}) : null);
+      var o = pickAnyOrder(used) || (O.repeatItems ? pickAnyOrder({}) : null);
       if (!o) break;
       used[o.item.id] = true;
       list.push(o);
@@ -347,14 +360,14 @@ GW.ship = (function () {
     el.appendChild(U.el('i', 'slip-stripes slip-top'));
     el.appendChild(U.el('i', 'slip-stripes slip-bottom'));
     if (!order) { el.appendChild(div('slip-note-text', P.orders.emptyText)); return el; }
-    var region = regionOf(order.place.region);
+    var region = regionOf(order.place.region), only = townOnly();      // town-only slips from 2 regions (2a)
     el.appendChild(img('slip-grip', S.grip));
     el.appendChild(div('slip-title', 'WORK ORDER'));
     el.appendChild(U.el('i', 'slip-rule'));
     var ship = div('slip-block slip-ship');
     ship.appendChild(div('slip-label', 'SHIP TO'));
     ship.appendChild(div('slip-town', order.place.name));
-    ship.appendChild(div('slip-region', region.name));
+    if (!only) ship.appendChild(div('slip-region', region.name));
     el.appendChild(ship);
     var what = div('slip-block slip-what');
     what.appendChild(div('slip-label', 'ITEM'));
@@ -367,9 +380,9 @@ GW.ship = (function () {
     line.appendChild(tail);
     what.appendChild(line);
     el.appendChild(what);
-    el.appendChild(img('slip-stamp', S.stampImg.replace('{region}', region.id)));
+    if (!only) el.appendChild(img('slip-stamp', S.stampImg.replace('{region}', region.id)));
     if (verdict) el.appendChild(verdictMark(verdict));
-    el.setAttribute('aria-label', 'Work order: ship ' + order.qty + ' ' + order.item.name + ' to ' + order.place.name + ', ' + region.name +
+    el.setAttribute('aria-label', 'Work order: ship ' + order.qty + ' ' + order.item.name + ' to ' + order.place.name + (only ? '' : ', ' + region.name) +
       (verdict ? ', ' + verdict.toUpperCase() : ''));
     return el;
   }
@@ -653,19 +666,21 @@ GW.ship = (function () {
     if (boxStamp) mark.src = P.slip.stampImg.replace('{region}', boxStamp);
     mark.hidden = !closed || !boxStamp;
     boxEl.classList.toggle('is-stamped', closed && !!boxStamp);
-    addrText(boxEl, orders[boxFor]);
+    addrText(boxEl, orders[boxFor], boxStamp);
     updateReady();
   }
   // The shipping label's three lines for order o (1o): the town, the region, and "via GRIP".  A line too long for
   // the label shrinks its own text to fit (sizes in cqw of the label, so the fit holds as the box grows or shrinks).
-  function addrText(el, o) {
+  // From slip.townOnlyFrom unlocked regions (2a) the region line is the region of the box's stamp, blank without one.
+  function addrText(el, o, stamp) {
     var A = K.addr, lines = el.querySelectorAll('.addr-line');
     if (!o) return;
-    var words = [o.place.name, regionOf(o.place.region).name, A.via];
+    var region = townOnly() ? (stamp ? regionOf(stamp).name : '') : regionOf(o.place.region).name;
+    var words = [o.place.name, region, A.via];
     if (el.dataset.addr === words.join('|')) return;
     el.dataset.addr = words.join('|');
     Array.prototype.forEach.call(lines, function (line, n) { line.textContent = words[n]; });
-    el.querySelector('.box-addr').setAttribute('aria-label', words.join(', '));
+    el.querySelector('.box-addr').setAttribute('aria-label', words.filter(Boolean).join(', '));
     fitAddr(el);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitAddr(el); });
   }
@@ -999,7 +1014,7 @@ GW.ship = (function () {
         shipped.push(rec);
       }
       var why = Sc.order.filter(function (k) { return miss[k]; }).map(function (k) { return R[k]; });   // main reason first
-      var pts = Sc.regions[o.place.region] || Sc.regions[P.orders.region];
+      var pts = Sc.regions[o.place.region] || Sc.regions[GW.DESTINATIONS.regions[0].id];   // no entry: Gnomerica's (2a)
       if (miss.notApproved) { delta += Sc.notApproved.ours; tnp += Sc.notApproved.tnp; }
       else delta += why.length ? -pts.wrong : pts.right;
       rows.push({ order: o, ok: !why.length, why: why, note: null, rec: rec });
@@ -1581,7 +1596,7 @@ GW.ship = (function () {
       });
     });
   }
-  // The supplies the player has, by section (layer 1: the inside supplies, the stickers, and the region stamps).
+  // The supplies the player has, by section (the inside supplies, the stickers, and every unlocked region's stamp, 2a).
   // side = which box takes it: 'outside' marks go on a closed box, 'inside' supplies in an open one.
   function supplies(sid) {
     if (sid === 'packing') return K.inside.map(function (sp) {
@@ -1590,8 +1605,8 @@ GW.ship = (function () {
     if (sid === 'stickers') return K.stickers.list.map(function (st) {
       return { kind: 'sticker', side: 'outside', id: st.id, name: st.name, img: st.img };
     });
-    if (sid === 'stamps') return K.stamps.map(function (rid) {
-      return { kind: 'stamp', side: 'outside', id: rid, name: regionOf(rid).name, img: P.slip.stampImg.replace('{region}', rid) };
+    if (sid === 'stamps') return unlockedRegions().map(function (r) {
+      return { kind: 'stamp', side: 'outside', id: r.id, name: r.name, img: P.slip.stampImg.replace('{region}', r.id) };
     });
     return [];
   }
@@ -1987,6 +2002,8 @@ GW.ship = (function () {
     fakes: function () { return orders.map(function (o) { return !!o.fake; }); },
     // Whether this trip is TNP's, the elf in his fake truck (1m).
     tnpTrip: function () { return tnpTrip; },
+    // Test hook (2a): deals one board's orders as the door would, without showing them, so tests can count regions.
+    testDeal: function () { return makeOrders(); },
     // Test hook (1m): rolls the next trip's kind as the door would (and counts it in the save's tnpRow).
     testRoll: function () { return rollTnp(); },
     holdLeave: holdLeave, warnOpen: function () { return warnOpen; },

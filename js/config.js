@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.101';
+GW.VERSION = '0.2.0-draft.102';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -288,14 +288,15 @@ GW.CONFIG = {
       pullMs: 450           // the pull-down and bounce back
     },
     // Work orders (layer 1c-2, counts 1h).  When the driver finishes walking in, the board gets up to `count` orders.
-    // Each picks a random place in `region` from GW.DESTINATIONS, then one item from that place's buys that the shelf
+    // Each picks one of the unlocked regions (2a: the save's `regions`, the first that many of GW.DESTINATIONS.regions),
+    // evenly, skipping any region with no destinations (so Gni's one town turns up as often as Gnomerica's fifteen),
+    // then a random place in that region, then one item from that place's buys that the shelf
     // holds more than `keep` of (the last one is the display copy and never ships).  Each order asks for a count:
     // one of `counts` for the item's packing tag (its `pack` in CONFIG.items, '' for none), picked at random from
     // the ones the shelf can spare (its count minus `keep`).  If none fit, the order asks for everything the shelf
     // can spare.  Every order asks for a different item; with repeatItems false, a board with fewer different items
     // to ask for shows fewer slips.  Orders last one trip: not saved, cleared when the door closes.
     orders: {
-      region: 'gnomerica',
       count: 3,
       counts: {
         heavy: [1, 2],
@@ -353,6 +354,10 @@ GW.CONFIG = {
       paper: 'assets/packing/work_order_paper.webp',
       grip: 'assets/packing/grip-mark-v1.0.svg',
       stampImg: 'assets/packing/stamp_{region}.webp',   // {region} = the region's id
+      // Town-only slips (2a, Gnohio draft 1, approved by Nathan 2026-12-07): from this many unlocked regions, slips show
+      // the town only (no region name, no region stamp corner, nothing about the region in the spoken label), and
+      // the shipping label's region line shows the region of the stamp on the box (blank until a stamp goes on).
+      townOnlyFrom: 2,
       aspect: 566 / 800,
       gap: 3,
       stamp: { board: 27, open: 20 },
@@ -368,8 +373,8 @@ GW.CONFIG = {
     // with more than orders.keep on the shelf onto the open box puts the order's count of that item in (1h), or
     // everything the shelf can spare if it has fewer.
     // A tap on the computer opens the supplies menu (1g): `supplies.sections` in order, each with a heading, an
-    // empty one not shown, under the "Packing Rules" bar (1i), which always shows, first in the menu (1l).  Layer 1 has Packing (the `inside` supplies, 1i), Stickers (the `stickers`, 1j), and Stamps (the
-    // `stamps` below).  Dragging a sticker or a stamp onto a closed box puts it on; an inside supply goes into the
+    // empty one not shown, under the "Packing Rules" bar (1i), which always shows, first in the menu (1l).  Layer 1 has Packing (the `inside` supplies, 1i), Stickers (the `stickers`, 1j), and Stamps (every
+    // unlocked region's stamp in the unlock order, 2a: the save's `regions`, the first that many of GW.DESTINATIONS.regions).  Dragging a sticker or a stamp onto a closed box puts it on; an inside supply goes into the
     // open box.  Anything dropped on the wrong side (a sticker or stamp on an open box, junk or an inside supply on
     // a closed one) only shakes the box (`shake`).  menuLabel and supplies.label name the two menus for screen
     // readers.
@@ -441,7 +446,6 @@ GW.CONFIG = {
       // `ms`.  Reduced motion: one small swing (calmPct, calmTimes).
       shake: { pct: 4, times: 3, ms: 420, calmPct: 1.5, calmTimes: 1 },
       groups: ['laundry', 'bathroom', 'office', 'workshop', 'kitchen', 'toys', 'inventions', 'random'],
-      stamps: ['gnomerica'],              // the region stamps the player has (layer 1: Gnomerica's only)
       boxOpen: 'assets/packing/box_plain_open.webp',
       boxClosed: 'assets/packing/box_plain_closed.webp',
       // On the box's front face, in % of its square canvas: label = [x center, y center, width] (the item's picture,
@@ -502,6 +506,8 @@ GW.CONFIG = {
     // HEAVY on a Heavy one; extras do nothing), and the right region stamp is right and adds
     // `right` Stonks for its region (set by region difficulty, never by pile size); any other order subtracts
     // `wrong`.  Stonks never go below 0.  Draft amounts (Claude Code, 1e); Gnomerica is the first, easiest region.
+    // Gnohio's amounts are Claudia's draft, approved by Nathan with work order 2a (2026-12-07).  A region with no
+    // entry of its own scores as Gnomerica (the first region in GW.DESTINATIONS.regions).
     // reasons = the report card's words for each kind of miss.  A closed box with an item ships even without a
     // stamp ("No stamp"); an open or empty box does not ship ("Not packed").
     // The stamp calls (1l, approved 2026-11-22; draft amounts): a real order APPROVED and packed right scores as above.
@@ -517,7 +523,7 @@ GW.CONFIG = {
     // `sentPacking`, no rows); `elf.shipped` for each packed box handed to the elf ("Shipped to TNP"; the box ships, so
     // the shelf drops).  An elf order not handed over reads `kept`, a right row.  perfectTnp is for GRIP trips only.
     score: {
-      regions: { gnomerica: { right: 10, wrong: 3 } },
+      regions: { gnomerica: { right: 10, wrong: 3 }, gnohio: { right: 12, wrong: 3 } },
       fake: { caught: { ours: 5, tnp: -5 }, approved: { ours: 0, tnp: 10 }, missed: { ours: 0, tnp: 5 } },
       notApproved: { ours: -1, tnp: 0 },
       elf: { sentAway: { ours: 0, tnp: -5 }, shipped: { ours: -3, tnp: 10 } },

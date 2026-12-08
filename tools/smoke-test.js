@@ -1287,17 +1287,149 @@ async function regionCheck(page, errors, name, touch) {
   // Up to 10, then nothing; the reset puts it back to 1.
   await debugBtn(R.debug.unlock);
   if (await page.evaluate(() => GW.game.s.regions) !== 10 || await page.evaluate(() => GW.regions.cardOpen())) fail('the test button went past 10');
-  // Orders stay Gnomerica only with every region unlocked.
+  // Orders with every region unlocked come from the unlocked regions with destinations (2a; regionOrderCheck).
   await page.evaluate(() => { GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.group === 'monsters' ? 0 : 40; }); const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; });
   const chain = await page.evaluate(() => { const r = document.querySelector('.ship-chain').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .8 }; });
   await page.mouse.click(chain.x, chain.y);
   await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => {});
   const regs = await page.evaluate(() => GW.ship.orders().map(o => o.place.region));
-  if (!regs.length || regs.some(r => r !== 'gnomerica')) fail('orders with 10 regions unlocked: ' + regs.join());
+  if (!regs.length || regs.some(r => r === 'gnonmoon')) fail('orders with 10 regions unlocked: ' + regs.join());
   await debugBtn(R.debug.reset);
   if (await page.evaluate(() => GW.game.s.regions) !== 1) fail('the reset button did not put regions back to 1');
   page.off('request', onReq);
   console.log(`regions (${name}): wall map ${wm.inFrame ? 'in frame' : 'OUT'}, viewer fit ${v0.v.fit.toFixed(3)} to ${v1.s}, cards 2 to 10 ok`);
+}
+
+// Orders follow the unlocked regions (2a).  regions 1: every dealt order is Gnomerica's, slips show the region and
+// the stamp corner, and the menu holds one stamp (packCheck covers the label at 1).  regions 2: over 60 dealt orders
+// both regions appear, slips show the town only (board, full size, and spoken label), the menu holds both stamps, the
+// label's region line is blank until a stamp goes on and then names that stamp's region, a Gnohio order stamped
+// Gnomerica scores "Wrong stamp", and one stamped Gnohio scores right with Gnohio's amount.  regions 10: no order ever
+// comes from a region with no destinations.  Screenshots at regions 2, Day, with the longest town name.
+async function regionOrderCheck(page, errors, name) {
+  const fail = m => errors.push(`region orders (${name}): ` + m);
+  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const dragTo = async (from, to) => {
+    await page.locator(from).scrollIntoViewIfNeeded();
+    const a = await mid(from), b = await mid(to);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
+    await page.mouse.up();
+  };
+  const shot = f => page.screenshot({ path: path.join(OUT, `2a-${name}-${f}.png`) });
+  // A close-up of one element at 4x pixels (the label is a few dozen pixels wide in the room), through Chromium's
+  // own screenshot call, which scales a clip.
+  const cdp = await page.context().newCDPSession(page);
+  const zoomShot = async (sel, f) => {
+    const b = await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
+    const pad = 6, clip = { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + 2 * pad, height: b.height + 2 * pad, scale: 4 };
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true });
+    fs.writeFileSync(path.join(OUT, `2a-${name}-${f}-closeup.png`), Buffer.from(data, 'base64'));
+  };
+  const deal = n => page.evaluate(n => { const out = []; for (let k = 0; k < n; k++) GW.ship.testDeal().forEach(o => out.push(o.place.region)); return out; }, n);
+  const stampTiles = async () => { const c = await mid('.ship-computer'); await page.mouse.click(c.x, c.y);
+    const t = await page.$$eval('.ship-menu-supplies .supply-tile', ts => ts.map(x => x.dataset.supply).filter(k => k.startsWith('stamp:'))); return t; };
+  await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
+  await page.goto(URL + '?ship=1&debug=1');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100;
+    const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
+  await page.click('[data-view="shipping"]');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.group === 'monsters' ? 0 : 40; }); });
+  const empty = await page.evaluate(() => GW.DESTINATIONS.regions.filter(r => !GW.DESTINATIONS.places.some(p => p.region === r.id)).map(r => r.id));
+  // regions 1
+  const r1 = await deal(20);
+  if (r1.length < 60 || r1.some(r => r !== 'gnomerica')) fail('with 1 region the orders came from ' + [...new Set(r1)].join());
+  let c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
+  await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => {});
+  const s1 = await page.$$eval('.ship-board .ship-slip:not(.slip-note)', ss => ss.map(x => !!x.querySelector('.slip-region') && !!x.querySelector('.slip-stamp') && x.getAttribute('aria-label').includes(', Gnomerica')));
+  if (!s1.length || s1.some(ok => !ok)) fail('with 1 region a slip lost its region, stamp corner, or spoken region: ' + s1);
+  const t1 = await stampTiles();
+  if (t1.join() !== 'stamp:gnomerica') fail('with 1 region the menu holds ' + t1.join());
+  await page.keyboard.press('Escape');
+  // regions 2, through the test button; the trip on the board keeps its orders, so send it off and start fresh.
+  await page.evaluate(() => [...document.querySelectorAll('.debug-bar button')].find(b => b.textContent === GW.CONFIG.shipping.regions.debug.unlock).click());
+  await page.waitForTimeout(450);
+  { const g = await (await page.$('.reg-view .tut-got')).boundingBox(); await page.mouse.click(g.x + g.width / 2, g.y + g.height / 2); }
+  if (await page.evaluate(() => GW.game.s.regions) !== 2) fail('the test button did not unlock region 2');
+  await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });   // on a phone it covers the conveyor
+  c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
+  await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 12000 }).catch(() => {});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+  const r2 = await deal(20), seen = [...new Set(r2)].sort().join();
+  if (r2.length < 60 || seen !== 'gnohio,gnomerica') fail('with 2 regions 60 orders came from ' + seen);
+  // The longest town name on every Gnohio place, for the screenshots.
+  const realNames = await page.evaluate(() => GW.DESTINATIONS.places.map(p => p.name));
+  await page.evaluate(() => GW.DESTINATIONS.places.forEach(p => { if (p.region === 'gnohio') p.name = 'Grit Spit and Fellers'; }));
+  // One Gnohio-only item with no packing rule beyond peanuts on the shelf, one order a board: always a Gnohio order.
+  const gi = await page.evaluate(() => { const D = GW.DESTINATIONS, buys = r => new Set([].concat(...D.places.filter(p => p.region === r).map(p => p.buys)));
+    const a = buys('gnomerica'), b = buys('gnohio'); const it = GW.CONFIG.items.find(i => b.has(i.id) && !a.has(i.id) && (!i.pack || i.pack === 'soft') && i.group !== 'monsters');
+    GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.id === it.id ? 40 : 0; }); GW.CONFIG.shipping.orders.count = 1; return it.id; });
+  const right2 = await page.evaluate(() => GW.CONFIG.shipping.score.regions.gnohio);
+  for (const st of ['gnomerica', 'gnohio']) {
+    const tag = `stamped ${st}: `;
+    c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
+    await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => {});
+    const o = await page.evaluate(() => GW.ship.orders().map(o => o.place.region + ':' + o.item.id).join());
+    if (o !== 'gnohio:' + gi) { fail(tag + 'the board holds ' + o); return; }
+    const sl = await page.$$eval('.ship-board .ship-slip:not(.slip-note)', ss => ss.map(x => ({ region: !!x.querySelector('.slip-region'), stamp: !!x.querySelector('.slip-stamp'), aria: x.getAttribute('aria-label') })));
+    if (sl.some(x => x.region || x.stamp || /Gnohio|Gnomerica/.test(x.aria))) fail(tag + 'a board slip shows its region: ' + JSON.stringify(sl));
+    if (st === 'gnomerica') { await shot('board'); await zoomShot('.ship-board', 'board'); }
+    { const b = await page.locator('.ship-board .ship-slip').nth(0).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
+    await page.waitForTimeout(300);
+    const op = await page.evaluate(() => { const x = document.querySelector('.ship-slip-view .ship-slip'); return { region: !!x.querySelector('.slip-region'), stamp: !!x.querySelector('.slip-stamp'), aria: x.getAttribute('aria-label'), town: x.querySelector('.slip-town').textContent }; });
+    if (op.region || op.stamp || /Gnohio|Gnomerica/.test(op.aria) || op.town !== 'Grit Spit and Fellers') fail(tag + 'the open slip: ' + JSON.stringify(op));
+    if (st === 'gnomerica') await shot('slip-open');
+    { const btn = await page.locator('.ship-slip-view .slip-stamp-btn[data-verdict="approved"]').boundingBox(); await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2); }
+    await page.waitForTimeout(350);
+    await page.keyboard.press('Escape');
+    c = await mid('.ship-conveyor'); await page.mouse.click(c.x, c.y);
+    await dragTo(`.ship-menu-items .ship-tile[data-item="${gi}"]`, '.ship-box:not(.is-stacked)');
+    await page.keyboard.press('Escape');
+    const tiles = await stampTiles();
+    if (tiles.join() !== 'stamp:gnomerica,stamp:gnohio') fail(tag + 'the menu holds ' + tiles.join());
+    await dragTo('.supply-tile[data-supply="supply:peanuts"]', '.ship-box:not(.is-stacked)');
+    if (st === 'gnomerica') { await page.locator('.supply-tile[data-supply="stamp:gnohio"]').scrollIntoViewIfNeeded(); await shot('menu-stamps'); }
+    await page.keyboard.press('Escape');
+    c = await mid('.ship-box:not(.is-stacked)'); await page.mouse.click(c.x, c.y);
+    const addr = () => page.evaluate(() => { const a = document.querySelector('.ship-box:not(.is-stacked) .box-addr'), t = a.querySelector('.addr-town');
+      return { lines: [...a.querySelectorAll('.addr-line')].map(l => l.textContent).join('|'), aria: a.getAttribute('aria-label'), fits: t.scrollWidth <= t.clientWidth }; });
+    const a0 = await addr();
+    if (a0.lines !== 'Grit Spit and Fellers||via GRIP' || /, ,/.test(a0.aria) || !a0.fits) fail(tag + 'the unstamped label: ' + JSON.stringify(a0));
+    if (st === 'gnomerica') { await shot('box-unstamped'); await zoomShot('.ship-box:not(.is-stacked)', 'box-unstamped'); }
+    await stampTiles();
+    await dragTo('.supply-tile[data-supply="stamp:' + (st === 'gnomerica' ? 'gnohio' : 'gnomerica') + '"]', '.ship-box:not(.is-stacked)');
+    await page.waitForTimeout(400);
+    await dragTo('.supply-tile[data-supply="stamp:' + st + '"]', '.ship-box:not(.is-stacked)');   // a different stamp changes it
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const a1 = await addr(), want = st === 'gnomerica' ? 'Gnomerica' : 'Gnohio';
+    if (a1.lines !== 'Grit Spit and Fellers|' + want + '|via GRIP' || !a1.fits) fail(tag + 'the stamped label: ' + JSON.stringify(a1));
+    if (st === 'gnohio') { await shot('box-stamped-gnohio'); await zoomShot('.ship-box:not(.is-stacked)', 'box-stamped-gnohio'); }
+    await handToDriver(page);
+    await page.waitForTimeout(800);
+    const s0 = await page.evaluate(() => GW.game.s.stonks);
+    c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
+    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, why: GW.game.s.lastShift.rows.map(x => x.why.join('+')).join('|'), log: GW.game.s.lastShift.rows[0].log }));
+    const exp = st === 'gnomerica' ? s0 - right2.wrong : s0 + right2.right;
+    if (r.stonks !== exp || r.why !== (st === 'gnomerica' ? 'Wrong stamp' : '')) fail(tag + `scored ${r.stonks - s0} "${r.why}", expected ${exp - s0}`);
+    // Gnohio has no road lines of its own (2d): the general ones only, none twice.
+    const anyRoad = await page.evaluate(() => GW.CONFIG.shipping.log.road.any.map(l => l.split('{town}').join('Grit Spit and Fellers')));
+    const lines = (r.log || []).map(x => x[1]), road = lines.filter(l => anyRoad.includes(l));
+    if (!lines.length || new Set(lines).size !== lines.length || road.length < 1) fail(tag + 'the Gnohio log: ' + JSON.stringify(lines));
+    await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 12000 }).catch(() => {});
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+  }
+  await page.evaluate(names => { GW.DESTINATIONS.places.forEach((p, i) => { p.name = names[i]; }); GW.CONFIG.shipping.orders.count = 3; }, realNames);
+  // regions 10: never a region with no destinations.
+  await page.evaluate(() => { GW.game.s.regions = 10; GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.group === 'monsters' ? 0 : 40; }); });
+  const r10 = await deal(100);
+  if (r10.some(r => empty.includes(r))) fail('with 10 regions an order came from ' + r10.filter(r => empty.includes(r)).join());
+  await page.evaluate(() => { GW.game.s.regions = 1; });
+  console.log(`region orders (${name}): 1 region all Gnomerica; 2 regions ${seen}; 10 regions ${new Set(r10).size} regions, none of ${empty.join() || 'none'}; Gnohio ${right2.right}/-${right2.wrong}`);
 }
 
 (async () => {
@@ -1365,6 +1497,7 @@ async function regionCheck(page, errors, name, touch) {
     await elfCheck(page, errors, name);
     await tutorialCheck(page, errors, name);
     await regionCheck(page, errors, name, touch);
+    await regionOrderCheck(page, errors, name);
 
     const version = await page.textContent('.footer');
     console.log(`${name}: ok  taps=${taps}  items=${after}  ${version.trim()}`);
