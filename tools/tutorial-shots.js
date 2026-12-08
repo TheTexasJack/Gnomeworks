@@ -8,9 +8,11 @@
 //   pack.webp     the belt, the computer, and an open box with an item in it
 //   hand.webp     a closed box held over the driver
 //   fakes.webp    a glitter slip beside the elf in his fake truck
+//   gnohio.webp   an open slip asking for 7 safety stickers beside a closed box with 7 on it, Gnohio unlocked (2d)
 //
 // Needs: Node 18+ and Playwright with Chromium (as the smoke test).  The WebP is made by Chromium's own canvas, so
 // nothing else is needed.  Run from the repo root:  node tools/tutorial-shots.js
+// One picture only (the others stay as they are):  node tools/tutorial-shots.js gnohio
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -20,6 +22,9 @@ const URL = 'file://' + path.join(ROOT, 'index.html');
 const OUT = path.join(ROOT, 'assets', 'tutorial');
 const QUALITY = 0.82;                 // WebP quality
 fs.mkdirSync(OUT, { recursive: true });
+
+const ONLY = process.argv[2] || null;    // 'gnohio' makes only gnohio.webp
+if (ONLY && ONLY !== 'gnohio') { console.log('Unknown picture: ' + ONLY + ' (only gnohio can be made alone)'); process.exit(1); }
 
 (async () => {
   const browser = await chromium.launch();
@@ -76,6 +81,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const save = (name, buf) => { fs.writeFileSync(path.join(OUT, name), buf); console.log(`${name}: ${buf.length} bytes`); };
   const open = async () => { await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }); await page.waitForTimeout(400); };
 
+  if (!ONLY) {
   // 1. The truck at the door, with its driver.
   await open();
   save('welcome.webp', await webp([await shot(48, 22, 52)]));
@@ -131,6 +137,59 @@ fs.mkdirSync(OUT, { recursive: true });
   if (!await page.evaluate(() => GW.ship.tnpTrip())) throw new Error('the elf did not come');
   const elf = await shot(63, 18, 34, half);
   save('fakes.webp', await webp([glitter, elf]));
+  await tap('.ship-chain');
+  await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 });
+  }
+
+  // 6. Gnohio's rule page (2d): an open slip asking for 7 safety stickers (town only), beside a closed box with 7 on
+  // it, stamped for its region.  Two regions unlocked, a Gnohio truck, one Gnohio order.
+  {
+    await page.evaluate(() => { const s = GW.game.s, P = GW.CONFIG.shipping; s.regions = 2; P.fakes.chance = 0; P.fakes.elfChance = 0;
+      P.pack.safety.count = [7, 7]; P.orders.count = 1; s.tnpRow = 0; });
+    while (await page.evaluate(() => GW.ship.debugFleet()) !== 'gnohio') await page.evaluate(() => GW.ship.debugNextFleet());
+    let tries = 0;
+    for (;;) {
+      await page.evaluate(() => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.group === 'monsters' ? 0 : 40; }));
+      await open();
+      if (await page.evaluate(() => GW.ship.orders()[0].place.region) === 'gnohio') break;
+      if (++tries > 30) throw new Error('no Gnohio order came');
+      await tap('.ship-chain');
+      await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 });
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 });
+    }
+    const half = W / 2 / H, sw = 92 * room.height / room.width * half;
+    await tap('.ship-board .ship-slip');
+    await page.waitForTimeout(500);
+    const slip = await shot((100 - sw) / 2, 4, sw, half);
+    await page.click('.slip-stamp-btn[data-verdict="approved"]');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const BOX = '.ship-box:not(.is-stacked)', item = await page.evaluate(() => GW.ship.orders()[0].item.id);
+    await tap('.ship-conveyor');
+    await dragTo(`.ship-menu-items .ship-tile[data-item="${item}"]`, BOX);
+    await page.keyboard.press('Escape');
+    await tap(BOX);
+    await page.waitForTimeout(200);
+    await tap('.ship-computer');
+    await page.waitForTimeout(300);
+    await dragTo('.supply-tile[data-supply="safety:safety"]', BOX);
+    for (let k = 1; k < 7; k++) { await tap('.supply-tile[data-supply="safety:safety"]'); await page.waitForTimeout(120); }
+    await dragTo('.supply-tile[data-supply="stamp:gnohio"]', BOX);
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const got = await page.evaluate(() => GW.ship.bench());
+    if (got.safety !== 7 || got.state !== 'closed' || got.stamp !== 'gnohio') throw new Error('the box is not ready: ' + JSON.stringify(got));
+    // The box, a little room around it, at the half picture's shape.
+    const b = await page.locator(BOX).boundingBox(), ch = b.height * 1.2, cw = ch * half;
+    const bx = (b.x + b.width / 2 - cw / 2 - room.x) / room.width * 100, by = (b.y + b.height * 0.5 - ch / 2 - room.y) / room.height * 100;
+    const boxShot = await shot(bx, by, cw / room.width * 100, half);
+    save('gnohio.webp', await webp([slip, boxShot]));
+  }
 
   await browser.close();
   if (errors.length) { console.log('PROBLEMS:\n' + errors.join('\n')); process.exit(1); }

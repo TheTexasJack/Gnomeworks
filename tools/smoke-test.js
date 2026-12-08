@@ -1597,7 +1597,8 @@ async function fleetCheck(page, errors, name) {
 // from the right.  Scoring with a count of 7: 7 is right, none is "No safety stickers", 6 and 8 are "Wrong sticker
 // count", and the card shows the main reason in the new order ("Wrong sticker count +1" with no stamp too).  The log's
 // two sticker lines show only when true.  At the longest town name, with 1 region and 2, the small board slip's SHIP TO
-// ink stays above the town's, and the label's town line keeps its top inside its clip.  The Gnohio driver is 1.08.
+// ink stays at least 2 px above the town's, and the label's town line has at least 2 px of room inside its clip on every
+// side (2d; both were em-based in 2c and passed by a fraction of a pixel).  The Gnohio driver is 1.08.
 // Screenshots (2c-<layout>-*.png): the board, a slip full size, the menu with the tile and badge, boxes with 5, 7, and
 // 10, a card with "Wrong sticker count", and 4x close-ups of the small slip and the label.
 async function safetyCheck(page, errors, name) {
@@ -1632,11 +1633,18 @@ async function safetyCheck(page, errors, name) {
     el.appendChild(p); const base = p.getBoundingClientRect().bottom; p.remove();
     const cs = getComputedStyle(el), cx = document.createElement('canvas').getContext('2d');
     cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    const m = cx.measureText(el.textContent), r = el.getBoundingClientRect();
-    return { top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent, boxTop: r.top, font: parseFloat(cs.fontSize) }; })`;
+    const m = cx.measureText(el.textContent), r = el.getBoundingClientRect(), x = r.left + parseFloat(cs.paddingLeft);
+    return { top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent, left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight,
+      box: { top: r.top, bottom: r.bottom, left: r.left, right: r.right }, font: parseFloat(cs.fontSize) }; })`;
+  // 2d: both fits keep a real margin, in px (fonts differ from machine to machine, and on players' phones more).
+  const MARGIN = 2;
   const slipGap = () => page.evaluate(`(() => { const ink = ${INK}; return [...document.querySelectorAll('.ship-board .ship-slip:not(.slip-note)')].map(s => {
-    const a = ink(s.querySelector('.slip-ship .slip-label')), b = ink(s.querySelector('.slip-town')); return (b.top - a.bottom) / b.font; }); })()`);
-  const labelTop = () => page.evaluate(`(() => { const ink = ${INK}, t = document.querySelector('${BOX} .addr-town'), a = ink(t); return { room: (a.top - a.boxTop) / a.font, fits: t.scrollWidth <= t.clientWidth, text: t.textContent }; })()`);
+    const a = ink(s.querySelector('.slip-ship .slip-label')), b = ink(s.querySelector('.slip-town')); return b.top - a.bottom; }); })()`);
+  // The label's town line: the room between its letters and its clip on each side, in px, the smallest of the four
+  // (room), and whether it still fits its writing area.
+  const labelTop = () => page.evaluate(`(() => { const ink = ${INK}, t = document.querySelector('${BOX} .addr-town'), a = ink(t), cs = getComputedStyle(t), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const r = { top: a.top - a.box.top, bottom: a.box.bottom - a.bottom, left: a.left - a.box.left, right: a.box.right - a.right };
+    return { room: Math.min(r.top, r.bottom, r.left, r.right), sides: r, fits: t.scrollWidth - pad <= t.clientWidth - pad + 0.5, text: t.textContent }; })()`);
   const send = async () => {
     await tap('.ship-chain');
     await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail('no report card'));
@@ -1701,7 +1709,7 @@ async function safetyCheck(page, errors, name) {
   if (await page.$('.ship-board .slip-safety')) fail('with 1 region a slip shows a safety sticker count');
   if ((await page.$eval('.ship-board .ship-slip', s => s.getAttribute('aria-label'))).includes('safety')) fail('with 1 region a slip says safety stickers');
   const g1 = await slipGap();
-  if (g1.some(g => !(g > 0))) fail('with 1 region the small slip\'s SHIP TO touches the town line: ' + g1.map(g => g.toFixed(2)));
+  if (g1.some(g => !(g >= MARGIN))) fail(`with 1 region the small slip's SHIP TO is less than ${MARGIN} px above the town line: ` + g1.map(g => g.toFixed(2)));
   if (name === 'phone') await zoomShot('.ship-board .ship-slip', 'slip-small-1-region');
   await openSupplies();
   if (await page.$(TILE)) fail('with 1 region the menu has a Safety stickers tile');
@@ -1710,7 +1718,7 @@ async function safetyCheck(page, errors, name) {
   await page.keyboard.press('Escape');
   await approve(); await packOpen(it); await closeBox(); await stamp('gnomerica');
   const lt1 = await labelTop();
-  if (!(lt1.room >= 0) || !lt1.fits) fail('with 1 region the label\'s town line is clipped: ' + JSON.stringify(lt1));
+  if (!(lt1.room >= MARGIN) || !lt1.fits) fail(`with 1 region the label's town line has less than ${MARGIN} px of room: ` + JSON.stringify(lt1));
   await page.keyboard.press('Escape');
   await handToDriver(page); await page.waitForTimeout(800);
   { const s0 = await page.evaluate(() => GW.game.s.stonks); await send();
@@ -1729,9 +1737,12 @@ async function safetyCheck(page, errors, name) {
       return { want: o.safety, shown: c && +c.textContent, said: s.getAttribute('aria-label').includes(o.safety + ' safety stickers'), pic: !!s.querySelector('.slip-safety-pic') }; }));
     if (!sl.length || sl.some(x => x.shown !== x.want || !x.said || !x.pic)) fail('a board slip\'s count: ' + JSON.stringify(sl)); }
   const g2 = await slipGap();
-  if (g2.some(g => !(g > 0))) fail('with 2 regions the small slip\'s SHIP TO touches the town line: ' + g2.map(g => g.toFixed(2)));
+  if (g2.some(g => !(g >= MARGIN))) fail(`with 2 regions the small slip's SHIP TO is less than ${MARGIN} px above the town line: ` + g2.map(g => g.toFixed(2)));
   await shot('board'); await zoomShot('.ship-board', 'board');
   await zoomShot('.ship-board .ship-slip', 'slip-small');
+  await page.evaluate(() => GW.theme.set('night')); await page.waitForTimeout(150);
+  await zoomShot('.ship-board .ship-slip', 'slip-small-night');                          // 2d: Night too
+  await page.evaluate(() => GW.theme.set('day')); await page.waitForTimeout(150);
   { const b = await page.locator('.ship-board .ship-slip').nth(0).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
   await page.waitForTimeout(300);
   { const op = await page.evaluate(() => { const x = document.querySelector('.ship-slip-view .ship-slip .slip-safety-n'); return x && +x.textContent; });
@@ -1788,8 +1799,11 @@ async function safetyCheck(page, errors, name) {
   await page.keyboard.press('Escape');
   for (const n of [5, 7, 10]) { await setTo(n); await page.keyboard.press('Escape'); await page.waitForTimeout(250); await shot(`box-${n}`); await zoomShot(BOX, `box-${n}`); }
   const lt2 = await labelTop();
-  if (!(lt2.room >= 0) || !lt2.fits) fail('with 2 regions the label\'s town line is clipped: ' + JSON.stringify(lt2));
+  if (!(lt2.room >= MARGIN) || !lt2.fits) fail(`with 2 regions the label's town line has less than ${MARGIN} px of room: ` + JSON.stringify(lt2));
   await zoomShot(BOX + ' .box-addr', 'label');
+  await page.evaluate(() => GW.theme.set('night')); await page.waitForTimeout(150);
+  await zoomShot(BOX + ' .box-addr', 'label-night');                                     // 2d: Night too
+  await page.evaluate(() => GW.theme.set('day')); await page.waitForTimeout(150);
   await setTo(7); await page.keyboard.press('Escape');
   await handToDriver(page); await page.waitForTimeout(800);
   const pts = await page.evaluate(r => GW.CONFIG.shipping.score.regions[r] || GW.CONFIG.shipping.score.regions.gnomerica, rid);
@@ -1820,10 +1834,213 @@ async function safetyCheck(page, errors, name) {
       return { right: count(7, o), none: count(0, o), wrong: count(9, o), off: count(0, Object.assign({}, o, { safety: undefined })) }; });
     if (!L.right[0] || L.right[1] || L.none[0] || !L.none[1] || L.wrong[0] || !L.wrong[1] || L.off[0] || L.off[1]) fail('the log\'s sticker lines: ' + JSON.stringify(L)); }
   await page.evaluate(names => { GW.DESTINATIONS.places.forEach((p, i) => { p.name = names[i]; }); const P = GW.CONFIG.shipping; P.orders.count = 3; P.pack.safety.count = [5, 10]; GW.game.s.regions = 1; }, realNames);
-  console.log(`safety stickers (${name}): 1 region none; 2 regions counts ${Math.min(...d2)} to ${Math.max(...d2)}, drag, taps to 10, badge, minus, reopen kept; 7 right (+${pts.right}), none, 6, 8 wrong; log lines; slip gap ${Math.min(...g1, ...g2).toFixed(2)} em, label room ${Math.min(lt1.room, lt2.room).toFixed(2)} em`);
+  console.log(`safety stickers (${name}): 1 region none; 2 regions counts ${Math.min(...d2)} to ${Math.max(...d2)}, drag, taps to 10, badge, minus, reopen kept; 7 right (+${pts.right}), none, 6, 8 wrong; log lines; slip gap ${Math.min(...g1, ...g2).toFixed(2)} px, label room ${Math.min(lt1.room, lt2.room).toFixed(2)} px (at least ${MARGIN})`);
 }
 
-// ONLY=safety,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet safety calm) runs just
+// Gnohio's rule page, road lines, and the debug bar (2d), on both layouts.  Every debug button sits inside the screen
+// (the phone at 390 x 844 and 390 x 664).  At 1 region the page never shows, entering the view or not.  The test
+// button's unlock to 2 shows Gnohio's card with the page on it, as card.rulePage says for the layout ('inline' on the
+// wide card, 'next' on the phone: "Next ›", then the page alone in the same panel), the card fitting a 390 x 664
+// phone with nothing to scroll; "Got it!" needs its armMs, closes the card, and marks the page seen, after the fakes
+// page, and the How to Ship book then ends on it.  ?tutorial=reset brings it back, and a save already at 2 without the
+// page seen gets it once on entering the view.  Gnohio logs draw Gnohio's road lines and the general ones, never
+// Gnomerica's, never a line twice; a real shift's Gnohio box shows one in the Shipping Log.
+// Screenshots (2d-<layout>-*.png, Day and Night): the card with the page (and the other rulePage mode), the book on
+// the page, and the Shipping Log of a Gnohio box.
+async function gnohioCheck(page, errors, name, touch) {
+  const fail = m => errors.push(`gnohio (${name}): ` + m);
+  const T = await page.evaluate(() => GW.CONFIG.shipping.tutorial), RC = await page.evaluate(() => GW.CONFIG.shipping.regions.card);
+  const layout = name === 'phone' ? 'tall' : 'wide', mode = RC.rulePage[layout];
+  const pg = T.pages.find(p => p.id === 'gnohio');
+  if (!pg || pg.region !== 'gnohio' || T.pages.map(p => p.id).indexOf('gnohio') !== T.pages.map(p => p.id).indexOf('fakes') + 1) fail('no gnohio page right after the fakes page');
+  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); };
+  const shot = f => page.screenshot({ path: path.join(OUT, `2d-${name}-${f}.png`) });
+  const both = async f => { await page.evaluate(() => GW.theme.set('day')); await page.waitForTimeout(150); await shot(f);
+    await page.evaluate(() => GW.theme.set('night')); await page.waitForTimeout(150); await shot(f + '-night'); await page.evaluate(() => GW.theme.set('day')); };
+  const cur = () => page.evaluate(() => GW.tutorial.current());
+  const seen = () => page.evaluate(() => GW.tutorial.seenList().join());
+  const arm = () => page.waitForTimeout(450);
+  const FIVE = ['welcome', 'stamp', 'pack', 'hand', 'fakes'];
+  // Writes the running save to the browser's storage (saving is off in the checks), so a reload loads it, on the
+  // Machine view, so the Shipping view opens only when the check taps it.
+  const keep = () => page.evaluate(() => { const o = JSON.parse(JSON.stringify(GW.game.s)); o.view = 'machine'; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(o)); });
+  const load = async (q, edit) => {
+    await page.goto(URL + '?ship=1&debug=1' + (q || ''));
+    await page.waitForTimeout(400);
+    await page.evaluate(src => { GW.state.save = () => false; const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); if (src) eval(src)(GW.game.s); }, edit ? edit.toString() : null);
+  };
+  const enter = async () => { await page.click('[data-view="shipping"]'); await page.waitForTimeout(400); };
+  const leaveView = async () => { await page.click('[data-view="machine"]'); await page.waitForTimeout(300); };
+  const debugTap = async label => { const b = await page.locator('.debug-bar button', { hasText: label }).first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  const barFits = () => page.evaluate(() => [...document.querySelectorAll('.debug-bar button')].filter(b => { const r = b.getBoundingClientRect();
+    return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map(b => b.textContent));
+  const card = () => page.evaluate(() => { const v = document.querySelector('.reg-view'), p = v.querySelector('.reg-page'), r = p.getBoundingClientRect(), b = p.querySelector('.tut-body'),
+    g = p.querySelector('.tut-got').getBoundingClientRect(), rule = p.querySelector('.reg-rule'), pic = p.querySelector('.reg-rule-pic'), vis = el => !!el.offsetParent;
+    return { open: GW.regions.cardOpen(), region: GW.regions.cardRegion(), page: GW.regions.cardPage(), btn: p.querySelector('.tut-got').textContent,
+      fits: r.top >= 0 && r.bottom <= innerHeight && g.bottom <= innerHeight && b.scrollHeight <= b.clientHeight + 1,
+      rule: vis(rule), title: p.querySelector('.reg-rule-title').textContent, text: p.querySelector('.reg-rule-text').textContent, pic: pic.complete && pic.naturalWidth > 0 && pic.getAttribute('src'),
+      head: vis(p.querySelector('.reg-title')), pics: vis(p.querySelector('.reg-pics')), textPx: parseFloat(getComputedStyle(p.querySelector('.reg-rule-text')).fontSize) }; });
+  const pressGot = async () => { const g = await (await page.$('.reg-view .tut-got')).boundingBox(); await page.mouse.click(g.x + g.width / 2, g.y + g.height / 2); await page.waitForTimeout(150); };
+
+  // ---- the debug bar on the screen ----
+  await load('', s => { s.regions = 1; });
+  if (touch) for (const h of [844, 664]) {
+    await page.setViewportSize({ width: 390, height: h }); await page.waitForTimeout(200);
+    const out = await barFits(); if (out.length) fail(`at 390 x ${h} debug buttons sit off the screen: ${out.join(', ')}`);
+  } else { const out = await barFits(); if (out.length) fail('debug buttons sit off the screen: ' + out.join(', ')); }
+  if (touch) await shot('debug-bar');
+
+  // ---- 1 region: never ----
+  await load('', s => { s.regions = 1; s.tutorial.seen = {}; ['welcome', 'stamp', 'pack', 'hand', 'fakes'].forEach(id => { s.tutorial.seen[id] = true; }); });
+  await enter();
+  if (await cur() !== null) fail('at 1 region a page showed on entering: ' + await cur());
+  await leaveView(); await enter();
+  if (await cur() !== null || /gnohio/.test(await seen())) fail('at 1 region the gnohio page showed');
+  // After a reset to 1 with the page unseen, still nothing.
+  await page.evaluate(() => { GW.game.s.regions = 2; GW.regions.testReset(); });
+  await leaveView(); await enter();
+  if (await cur() !== null) fail('after Reset regions a page showed: ' + await cur());
+
+  // ---- the test button: Gnohio's card with its page ----
+  await debugTap(await page.evaluate(() => GW.CONFIG.shipping.regions.debug.unlock));   // a real tap: the bar fits the phone now
+  await page.waitForTimeout(500);
+  let c = await card();
+  if (!c.open || c.region !== 'gnohio' || !c.page || c.page.id !== 'gnohio' || c.page.mode !== mode) fail('the unlock did not show Gnohio\'s card with its page: ' + JSON.stringify(c));
+  if (!c.fits) fail('the card does not fit the screen: ' + JSON.stringify(c));
+  if (mode === 'inline') {
+    if (!c.rule || !c.head || !c.pics || c.btn !== T.gotIt) fail('inline: the page is not on the card under the pictures: ' + JSON.stringify(c));
+  } else {
+    if (c.rule || c.btn !== T.next) fail('next: the card\'s button is not "Next ›" or the page shows early: ' + JSON.stringify(c));
+  }
+  if (c.title !== pg.title || c.text !== pg.text) fail('the page\'s words differ from the config');
+  if (touch) { await page.setViewportSize({ width: 390, height: 664 }); await page.waitForTimeout(250); c = await card(); if (!c.fits) fail('the card does not fit a 390 x 664 phone: ' + JSON.stringify(c)); }
+  await both('card');
+  if (mode === 'next') {
+    await arm(); await pressGot();
+    await pressGot();                                        // inside the page's own armMs: nothing
+    if (!await page.evaluate(() => GW.regions.cardOpen())) fail('"Got it!" closed the page inside its armMs');
+    c = await card();
+    if (!c.open || !c.page || c.page.step !== 'page' || !c.rule || c.head || c.pics || c.btn !== T.gotIt) fail('"Next ›" did not show the page in the same panel: ' + JSON.stringify(c));
+    if (!c.pic) fail('the page\'s picture did not load');
+    if (!c.fits) fail('the page does not fit the screen: ' + JSON.stringify(c));
+    await both('card-page');
+  } else if (!c.pic) fail('the page\'s picture did not load');
+  if (/gnohio/.test(await seen())) fail('the page counted as seen before "Got it!"');
+  await arm(); await pressGot();
+  if (await page.evaluate(() => GW.regions.cardOpen())) fail('"Got it!" did not close the card');
+  if (await seen() !== FIVE.concat('gnohio').join()) fail('"Got it!" did not mark the page seen after the fakes page: ' + await seen());
+  if (await cur() !== null) fail('a tutorial page showed after the card: ' + await cur());
+  if (touch) await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  // The book ends on it.
+  await tap('.ship-book'); await page.waitForTimeout(200);
+  const book = await page.evaluate(() => ({ list: GW.tutorial.seenList(), inBook: GW.tutorial.inBook() }));
+  if (!book.inBook || book.list[book.list.length - 1] !== 'gnohio') fail('the book does not end on the gnohio page: ' + JSON.stringify(book));
+  for (let k = 0; k < 6; k++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60); }
+  if (await cur() !== 'gnohio') fail('the book\'s last page is ' + await cur());
+  if (await page.$eval('.tut-view:not(.reg-view) .tut-count', e => e.textContent) !== '6 / 6') fail('the book does not count 6 pages');
+  await both('book-gnohio');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  // Entering again shows nothing more.
+  await leaveView(); await enter();
+  if (await cur() !== null) fail('the page showed again after it was seen');
+  await keep();
+
+  // The other rulePage mode, for the screenshots (and that it works).
+  { const other = mode === 'inline' ? 'next' : 'inline';
+    await page.evaluate(o => { const s = GW.game.s; delete s.tutorial.seen.gnohio; GW.CONFIG.shipping.regions.card.rulePage = { wide: o, tall: o }; GW.regions.testReset(); }, other);
+    if (touch) { await page.setViewportSize({ width: 390, height: 664 }); await page.waitForTimeout(200); }
+    await page.evaluate(() => GW.regions.testUnlock()); await page.waitForTimeout(500);
+    c = await card();
+    if (!c.page || c.page.mode !== other) fail('the other mode did not show: ' + JSON.stringify(c));
+    await shot('card-' + other);
+    if (other === 'next') { await arm(); await page.keyboard.press('Enter'); await page.waitForTimeout(150); await shot('card-next-page'); }
+    console.log(`gnohio (${name}): the ${other} mode ${c.fits ? 'fits' : 'does not fit'} the screen`);
+    await arm(); await page.keyboard.press('Enter'); await page.waitForTimeout(150);     // Enter: an inline page on a phone runs past the screen
+    if (await page.evaluate(() => GW.regions.cardOpen())) fail('the other mode\'s card did not close');
+    if (touch) await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(m => { GW.CONFIG.shipping.regions.card.rulePage = m; }, RC.rulePage); }
+
+  // ---- ?tutorial=reset brings it back ----
+  await page.evaluate(() => { GW.game.s.regions = 2; ['welcome', 'stamp', 'pack', 'hand', 'fakes', 'gnohio'].forEach(id => { GW.game.s.tutorial.seen[id] = true; }); });
+  await keep();
+  await load('&tutorial=reset');
+  if (await seen() !== '') fail('?tutorial=reset left ' + await seen());
+  await enter();
+  if (await cur() !== 'welcome' || !(await page.evaluate(() => GW.tutorial.waiting())).includes('gnohio')) fail('after ?tutorial=reset the gnohio page is not on its way: ' + await cur() + ' / ' + (await page.evaluate(() => GW.tutorial.waiting())));
+  await arm(); await tap('.tut-got'); await page.waitForTimeout(100);
+  if (await cur() !== 'gnohio') fail('after ?tutorial=reset the gnohio page did not follow welcome: ' + await cur());
+  await arm(); await tap('.tut-got'); await page.waitForTimeout(100);
+  if (!/gnohio/.test(await seen())) fail('after ?tutorial=reset "Got it!" did not mark the page');
+
+  // ---- a save at 2 from before the page: once, on entering ----
+  await page.goto(URL + '?ship=1&debug=1'); await page.waitForTimeout(300);
+  await page.evaluate(() => { const s = GW.game.s; s.regions = 2; s.tutorial.seen = {}; ['welcome', 'stamp', 'pack', 'hand', 'fakes'].forEach(id => { s.tutorial.seen[id] = true; });
+    const o = JSON.parse(JSON.stringify(s)); o.view = 'machine'; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(o)); GW.state.save = () => false; });
+  await load();
+  if (await page.evaluate(() => GW.game.s.regions) !== 2) fail('the old save did not load at 2');
+  if (await cur() !== null) fail('the page showed before the Shipping view opened');
+  await enter();
+  if (await cur() !== 'gnohio') fail('a save at 2 without the page did not get it on entering: ' + await cur());
+  await arm(); await tap('.tut-got'); await page.waitForTimeout(100);
+  if (await seen() !== FIVE.concat('gnohio').join()) fail('the old save\'s page was not marked seen: ' + await seen());
+  await leaveView(); await enter();
+  if (await cur() !== null) fail('the old save got the page twice');
+
+  // ---- road lines ----
+  const L = await page.evaluate(() => GW.CONFIG.shipping.log);
+  if (!L.road.gnohio || L.road.gnohio.length !== 16) fail('Gnohio has ' + (L.road.gnohio || []).length + ' road lines');
+  const logs = await page.evaluate(() => { const P = GW.DESTINATIONS.places, out = [];
+    for (const reg of ['gnohio', 'gnomerica']) { const pl = P.find(p => p.region === reg), it = GW.CONFIG.items.find(i => pl.buys.includes(i.id));
+      for (let k = 0; k < 30; k++) out.push({ reg, lines: GW.ship.testLog({ place: pl, item: it, qty: 1 }, { item: it.id, count: 1, inside: ['peanuts'], outside: [], safety: 0, stamp: reg }, true, []).map(x => x[1]) }); }
+    return out; });
+  const has = (lines, list) => lines.filter(l => list.includes(l)).length;
+  let gn = 0;
+  logs.forEach(g => {
+    if (new Set(g.lines).size !== g.lines.length) fail(`a ${g.reg} log repeats a line`);
+    if (g.reg === 'gnohio') { gn += has(g.lines, L.road.gnohio) ? 1 : 0; if (has(g.lines, L.road.gnomerica)) fail('a Gnohio log drew a Gnomerica road line'); }
+    else if (has(g.lines, L.road.gnohio)) fail('a Gnomerica log drew a Gnohio road line');
+  });
+  if (gn < 25) fail(`only ${gn} of 30 Gnohio logs drew a Gnohio road line`);
+  // A real shift with a Gnohio box, its log in the Shipping Log.  The debug bar is hidden: on a phone it covers the conveyor.
+  await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });
+  await page.evaluate(() => { const P = GW.CONFIG.shipping; P.orders.count = 1; P.pack.safety.from = 99; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); });
+  let logged = null;
+  for (let t = 0; t < 8 && !logged; t++) {
+    await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(200);
+    const o = await page.evaluate(() => { const x = GW.ship.orders()[0]; return { reg: x.place.region, item: x.item.id }; });
+    if (o.reg === 'gnohio') {
+      await stampSlip(page, 0, 'approved');
+      await tap('.ship-conveyor');
+      await page.locator(`.ship-menu-items .ship-tile[data-item="${o.item}"]`).first().scrollIntoViewIfNeeded();
+      const a = await mid(`.ship-menu-items .ship-tile[data-item="${o.item}"]`), b = await mid('.ship-box:not(.is-stacked)');
+      await page.mouse.move(a.x, a.y); await page.mouse.down(); for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8); await page.mouse.up();
+      await page.keyboard.press('Escape');
+      await tap('.ship-box:not(.is-stacked)'); await page.waitForTimeout(150);
+      await handToDriver(page); await page.waitForTimeout(800);
+    }
+    await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => {});
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+    if (o.reg !== 'gnohio') continue;
+    const lines = (await page.evaluate(() => (GW.game.s.lastShift.rows[0] || {}).log || [])).map(x => x[1]);
+    if (has(lines, L.road.gnohio)) logged = lines;
+  }
+  if (!logged) fail('no real Gnohio box got a Gnohio road line in 8 shifts');
+  else {
+    await tap('.ship-clip-log'); await page.waitForTimeout(200);
+    await tap('.ship-log .log-row'); await page.waitForTimeout(250);
+    const shown = await page.$$eval('.ship-log .log-entry', e => e.map(x => x.textContent));
+    if (!L.road.gnohio.some(l => shown.some(x => x.includes(l)))) fail('the Shipping Log does not show the Gnohio road line');
+    await both('log');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  }
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.from = 2; });
+  console.log(`gnohio (${name}): debug bar on screen; none at 1 region; card ${mode} (page text ${c.textPx ? c.textPx.toFixed(1) : '?'} px); seen after fakes; book 6 / 6; reset and old save once; road lines ${gn}/30`);
+}
+
+// ONLY=safety,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet safety gnohio calm) runs just
 // those checks after the basic run, for working on one part; a full run (no ONLY) is what every commit needs.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
 (async () => {
@@ -1894,6 +2111,7 @@ const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
     if (want('regionOrder')) await regionOrderCheck(page, errors, name);
     if (want('fleet')) await fleetCheck(page, errors, name);
     if (want('safety')) await safetyCheck(page, errors, name);
+    if (want('gnohio')) await gnohioCheck(page, errors, name, touch);
 
     const version = await page.textContent('.footer');
     console.log(`${name}: ok  taps=${taps}  items=${after}  ${version.trim()}`);

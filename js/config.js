@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.104';
+GW.VERSION = '0.2.0-draft.105';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -409,6 +409,14 @@ GW.CONFIG = {
       // picture stay together; when they do not fit beside the count, the count takes the line above, and a name
       // still wider than the line shrinks to fit, never below `min`.
       itemFont: { size: 6.4, min: 4.6 },
+      // The space between SHIP TO and the town line (2d): at least `shipGap` px, whatever the slip's size.  On the
+      // phone's small board slip the town is about 2.5 px tall, where each font's rounding moves the letters by a pixel
+      // or more, so 2c's .9cqh left the two touching in some fonts (Palatino's look-alikes most).  On a small slip the
+      // SHIP TO block rises by up to `shipLift` cqh toward the red rule, and the ITEM block moves down by the rest of
+      // the extra space; the town line can only go down so far before it meets the region stamp corner (1 region) or
+      // the safety sticker count (2 regions).  A full size slip, where .9cqh is already about that much, is unchanged.
+      shipGap: 3,
+      shipLift: 1.2,
       // The safety sticker count (2c), from pack.safety.from unlocked regions: in the lower right space the stamp corner
       // left on town-only slips, a red `label` like SHIP TO and ITEM over the count and a small sticker picture
       // (pack.safety.icon), on the board and full size.  spoken = what the slip's spoken label adds ({n} = the count).
@@ -563,6 +571,10 @@ GW.CONFIG = {
         right: 91.5,
         font: [8.6, 5.4, 4.6],
         min: 3.6,
+        // Each line's clip gets `room` of extra space on every side (2d): `em` of the line's size plus `px`, outside
+        // the line's writing area, so no font's letters are cut off and the shrink-to-fit still uses the writing area
+        // (left to right).  The letters stay where they were.
+        room: { em: 0.45, px: 2.5 },
         via: 'via GRIP'
       },
       // The item menu's frame: the approved supply drawer (05a), drawn as a nine-slice so the brass corners keep
@@ -685,7 +697,7 @@ GW.CONFIG = {
       font: 4.6,
       fontMin: 2.6,
       // How a log is built (docs/lore/shipping-log-v0.1.md, approved by Nathan 2026-11-23; copied exactly, change
-      // them there first): the start line, then `roadCount` (min, max) road lines from the region's and the general
+      // them there first; Gnohio's are in shipping-log-gnohio-v0.1.md): the start line, then `roadCount` (min, max) road lines from the box's region's and the general
       // lines (no repeats), then `packCount` (min, max) packing lines whose condition is true, shuffled together,
       // then the end line for the box's result.  Times start at `startMin` (minutes after midnight, 08:00) and step
       // `stepMin` (min, max) minutes per line, rounded to `stepRound`.  {town} = the order's town, {item} its item,
@@ -715,6 +727,25 @@ GW.CONFIG = {
           'A goblin bookkeeper counted the boxes twice.  Same number both times!',
           'The road went downhill.  Then it went downhill again.  The workers say it always does.',
           'Brassleaf oaks lined the road.  Their leaves jingled in the wind.'
+        ],
+        // Gnohio's road lines (2d): docs/lore/shipping-log-gnohio-v0.1.md, approved by Nathan 2026-12-07.
+        gnohio: [
+          'Waited at a little bridge while a line of Moomoos crossed.  One mooed at the truck.',
+          'A Bawker chased the truck for a mile.  Then it gave up and laid an egg.',
+          'Some Oinkers rolled in the mud by the road.  They looked very happy about it.',
+          'Rode a barge across River\'s Belt.  The pilot showed us his lucky brick.',
+          'The Postmaster\'s Bell rang as a riverboat left.  Somebody\'s package is on its way!',
+          'Drove past a field of Multi-eared Qurn.  It was listening.',
+          'Bought a bag of Ulmabeans at a farm stand.  The driver saved them for later.',
+          'Passed the forest with the treants\' secret grove.  The driver did not stop.  Nobody stops.',
+          'A Tickhop hopped onto the dashboard.  Then it hopped right back out.',
+          'A family of Potamice sat by the river and watched the barges go by.',
+          'A Bloomlet waved its petals at the truck.',
+          'Took a wrong turn at Fort Gnomehagen.  A gnome in an old uniform pointed the way.',
+          'Drove past the Museum of the World\'s Largest Piece of Confetti.  It still won\'t fit through the door.',
+          'Every road went downhill to a sandwich shop.  The driver stopped at three of them.',
+          'Apple blossoms blew across the road like pink snow.',
+          'A fishing pole stuck out from every bridge.  Somebody caught a boot.'
         ],
         any: [
           'Flat tire!  Fixed in four minutes.  A new record.',
@@ -849,7 +880,13 @@ GW.CONFIG = {
           text: 'Drag the closed box to the driver.  When every box is done, pull the chain to close the door.  Then read your report card to see how you did!' },
         { id: 'fakes', old: 'fakes', title: 'Watch out for fakes!', pic: 'assets/tutorial/fakes.webp',
           alt: 'A sparkly fake work order, and the elf in his fake truck.',
-          text: 'TNP wants to trick you.  An order that sparkles is fake, so stamp it DENIED.  If an elf drives up in a fake truck, pull the chain to send him away.' }
+          text: 'TNP wants to trick you.  An order that sparkles is fake, so stamp it DENIED.  If an elf drives up in a fake truck, pull the chain to send him away.' },
+        // A region's page (2d): `region` = the region whose unlock card first shows it (CONFIG.shipping.regions.card.
+        // rulePage), so it never shows at 1 region.  Gnohio's: draft words by Claudia, approved by Nathan with work
+        // order 2d (2026-12-08); its picture is made by tools/tutorial-shots.js (node tools/tutorial-shots.js gnohio).
+        { id: 'gnohio', region: 'gnohio', title: 'New in Gnohio: safety stickers!', pic: 'assets/tutorial/gnohio.webp',
+          alt: 'An open work order asking for 7 safety stickers, beside a closed box with 7 safety stickers on it.',
+          text: 'Every order now says how many safety stickers its box needs.  Drag the safety stickers onto the closed box, then tap them to add more.  Put on exactly that many.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region.' }
       ],
       book: {
         label: 'How to Ship',
@@ -889,8 +926,12 @@ GW.CONFIG = {
         state: 'assets/map/map-state-{n}.webp', size: [2048, 1419], margin: 12, maxZoom: 1, wheelStep: 1.15,
         close: 'Close', label: 'Map of Gnomadica'
       },
+      // rulePage (2d) = how a region's tutorial page shows on its card, per layout: 'inline' (under the close-up and
+      // the postcards) or 'next' (the button reads "Next ›" and the page follows in the same panel).  On a 390 x 664
+      // phone the card alone already fills about 620 px, so the page follows there; the wide card has the room.
       card: {
         heading: 'Drivers can now deliver to a new region!',
+        rulePage: { wide: 'inline', tall: 'next' },
         width: { wide: 680, tall: 460 }, vw: 92,
         closeup: [1024, 768],
         stack: { tilts: [-7, 5, -2], turnMs: 320 }

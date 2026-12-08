@@ -3,8 +3,8 @@
    The save's `regions` = how many regions are unlocked, in the unlock order of GW.DESTINATIONS.regions (Gnomerica
    first); 1 for every save, old and new.  Nothing in play unlocks a region while regions.liveUnlock is false: only the
    debug bar's test button (?debug=1) does, until the Gnohio build turns the real unlock on.  Orders, stamps, the
-   slips, the label, and scoring follow `regions` (2a, js/shipping.js); drivers and the tutorial still use Gnomerica
-   only, whatever `regions` says.
+   slips, the label, and scoring follow `regions` (2a, js/shipping.js), and so do the drivers (2b).  The tutorial
+   follows it only for a region's own page (2d, below).
    The wall map: Nathan's clean map in the room's upper parchment frame, built and tapped through js/shipping.js
    (wallEl, placeWall).  Night dims it like the slips (css).
    The map viewer: a pop-up on document.body with the map picture for the unlocked count (map-state-NN.webp, loaded
@@ -14,7 +14,13 @@
    hears nothing (the room locks page zoom on phones, so the viewer runs its own pinch).
    The unlock card: built like a tutorial page (the slip paper, --font, "Got it!" with tutorial.armMs), with Nathan's
    heading, the region's name, its close-up, and its three postcards in a slightly fanned stack.  A tap on the stack
-   brings the next postcard to the top.  Only a real tap or Enter on "Got it!" closes it. */
+   brings the next postcard to the top.  Only a real tap or Enter on "Got it!" closes it.
+   A region with a tutorial page (2d: Gnohio's rule page, a page in CONFIG.shipping.tutorial.pages with `region`) that
+   this save has not seen brings it onto its card, so the new region and its new rule arrive on one screen.  How it
+   shows is card.rulePage.<layout>: 'inline' puts the page's picture, title, and words on the card under the close-up
+   and the postcards; 'next' makes the card's button "Next ›", and one tap swaps the card for the page in the same
+   panel.  "Got it!" then closes the card and marks the page seen (GW.tutorial.markSeen), so it joins the How to Ship
+   book.  A region without a page shows its card as before. */
 window.GW = window.GW || {};
 
 GW.regions = (function () {
@@ -24,6 +30,9 @@ GW.regions = (function () {
   var vEl = null, vStage, vPic, vClose, vOpen = false, vs = { s: 1, x: 0, y: 0, fit: 1 }, pts = {}, gesture = null, loadedSrc = '';
   // the card
   var cEl = null, cPanel, cName, cClose, cPics, cStack, cGot, cOpen = false, cShownAt = 0, cRegion = 0, cards = [], turning = false;
+  // the card's tutorial page (2d): the section, its parts, the page on the card (null without one), and the step
+  // ('card', or 'page' once "Next ›" was pressed in the 'next' mode)
+  var cRule, cRuleTitle, cRulePic, cRuleText, cPage = null, cMode = 'inline', cStep = 'card';
 
   function save() { return GW.game.s; }
   // How many regions are unlocked: 1 to regions.max.
@@ -226,6 +235,18 @@ GW.regions = (function () {
     cStack.style.setProperty('--turn-ms', R.card.stack.turnMs + 'ms');
     cPics.appendChild(cStack);
     body.appendChild(cPics);
+    cRule = U.el('div', 'reg-rule');
+    cRule.hidden = true;
+    cRulePic = U.el('img', 'tut-pic reg-rule-pic');
+    cRulePic.draggable = false;
+    cRulePic.width = P.tutorial.pic[0]; cRulePic.height = P.tutorial.pic[1];
+    cRulePic.style.aspectRatio = P.tutorial.pic[0] + ' / ' + P.tutorial.pic[1];
+    var ruleWords = U.el('div', 'reg-rule-words');
+    cRuleTitle = U.el('div', 'tut-title reg-rule-title');
+    cRuleText = U.el('div', 'tut-text reg-rule-text');
+    ruleWords.appendChild(cRuleTitle); ruleWords.appendChild(cRuleText);
+    cRule.appendChild(cRulePic); cRule.appendChild(ruleWords);
+    body.appendChild(cRule);
     cGot = U.el('button', 'tut-btn tut-got', P.tutorial.gotIt);
     cGot.type = 'button';
     body.appendChild(cGot);
@@ -261,6 +282,17 @@ GW.regions = (function () {
     var k = tallQuery.matches ? 'tall' : 'wide';
     cEl.style.setProperty('--tut-w', 'min(' + R.card.vw + 'vw, ' + R.card.width[k] + 'px)');
     cEl.classList.toggle('is-wide', k === 'wide');
+    // A layout change while the card shows its page keeps the step; on the card's first step it follows the layout.
+    if (cOpen && cPage && cStep === 'card') { cMode = R.card.rulePage[k]; drawStep(); }
+  }
+  // Shows the card's step: the card (with its page inline, or "Next ›"), or its page alone (the 'next' mode).
+  function drawStep() {
+    var onPage = !!cPage && cMode === 'next' && cStep === 'page';
+    cPanel.classList.toggle('is-page', onPage);
+    cPanel.dataset.step = cPage ? cStep : 'card';
+    cRule.hidden = !cPage || (cMode === 'next' && cStep === 'card');
+    cGot.textContent = cPage && cMode === 'next' && cStep === 'card' ? P.tutorial.next : P.tutorial.gotIt;
+    cPanel.setAttribute('aria-label', onPage ? cPage.title : R.card.heading + ' ' + regionDef(cRegion).name);
   }
   // The stack: postcards in DOM order bottom to top; each takes the tilt of its place.
   function tiltStack() {
@@ -293,8 +325,18 @@ GW.regions = (function () {
     cRegion = n;
     cName.textContent = def.name;
     cName.style.setProperty('--region', def.color);
-    cPanel.setAttribute('aria-label', R.card.heading + ' ' + def.name);
     cPanel.dataset.region = def.id;
+    // The region's tutorial page (2d), unless this save has seen it.
+    var pg = GW.tutorial.regionPage(def.id);
+    cPage = pg && !GW.tutorial.hasSeen(pg.id) ? pg : null;
+    cMode = R.card.rulePage[tallQuery.matches ? 'tall' : 'wide'];
+    cStep = 'card';
+    if (cPage) {
+      cRuleTitle.textContent = cPage.title; cRuleText.textContent = cPage.text;
+      cRulePic.src = cPage.pic; cRulePic.alt = cPage.alt;
+      cPanel.dataset.page = cPage.id;
+    } else delete cPanel.dataset.page;
+    drawStep();
     cClose.src = cfg.closeup; cClose.alt = def.name;
     cStack.textContent = ''; cards = []; turning = false;
     cfg.postcards.forEach(function (name) {
@@ -311,11 +353,19 @@ GW.regions = (function () {
     cShownAt = performance.now();
     cGot.focus({ preventScroll: true });
   }
-  // "Got it!": the same 400 ms guard as the tutorial's pages.
+  // "Got it!": the same 400 ms guard as the tutorial's pages.  In the 'next' mode the first press ("Next ›") shows
+  // the page, with the guard again; "Got it!" closes the card and marks its page seen.
   function press() {
     if (performance.now() - cShownAt < P.tutorial.armMs) return;
     GW.sfx.click();
-    cOpen = false; cRegion = 0;
+    if (cPage && cMode === 'next' && cStep === 'card') {
+      cStep = 'page'; drawStep();
+      cShownAt = performance.now();
+      cGot.focus({ preventScroll: true });
+      return;
+    }
+    if (cPage) GW.tutorial.markSeen(cPage.id);
+    cOpen = false; cRegion = 0; cPage = null;
     cEl.hidden = true;
   }
 
@@ -352,6 +402,8 @@ GW.regions = (function () {
     mapZoom: function (cx, cy, s) { if (vOpen) zoomAt(cx, cy, s); },
     cardOpen: function () { return cOpen; },
     cardRegion: function () { return cRegion ? regionDef(cRegion).id : null; },
+    // The card's tutorial page (2d): its id (null without one), how it shows ('inline' or 'next'), and the step.
+    cardPage: function () { return cOpen && cPage ? { id: cPage.id, mode: cMode, step: cStep } : null; },
     stackOrder: function () { return cards.map(function (el) { return el.dataset.card; }); },
     showCard: showCard
   };

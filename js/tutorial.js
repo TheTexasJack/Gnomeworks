@@ -7,7 +7,11 @@
    other.  "Show instructions" does not hide it: the tutorial is the explaining layer, the tips are the hint layer.
    ?tutorial=reset in the address clears the seen pages once, as the page loads.
    The book is new (its bookshelf glows, 1q.1) from the first page seen until it is first opened: the save's
-   tutorial.bookOpened. */
+   tutorial.bookOpened.
+   A region's page (2d: a page with `region`, Gnohio's rule page) first shows on that region's unlock card
+   (js/regions.js), which marks it seen with markSeen.  A save that has the region unlocked but has not seen its page
+   (the test button before 2d, a reload with the card up, or ?tutorial=reset) gets it once as an ordinary page the
+   next time the Shipping view opens (regionsDue, called by js/shipping.js). */
 window.GW = window.GW || {};
 
 GW.tutorial = (function () {
@@ -165,8 +169,25 @@ GW.tutorial = (function () {
     changed();
   }
 
+  // A region's page (2d): the page for region id, or null.
+  function regionPage(id) { return T.pages.filter(function (p) { return p.region === id; })[0] || null; }
+  // The unlock card showed a page and its "Got it!" was pressed: the page is seen and joins the book.
+  function markSeen(id) {
+    if (!page(id) || seen()[id]) return;
+    seen()[id] = true;
+    GW.state.save(GW.game.s);
+    changed();
+  }
+  // Entering the Shipping view: each unlocked region's page this save has not seen shows (unlocked = the first n of
+  // GW.DESTINATIONS.regions).  With 1 region (Gnomerica, no page) nothing shows.
+  function regionsDue(n) {
+    GW.DESTINATIONS.regions.slice(0, n).forEach(function (r) { var p = regionPage(r.id); if (p) due(p.id); });
+  }
+
   return {
     due: due, openBook: openBook, oldSeen: oldSeen, bookNew: bookNew,
+    regionPage: regionPage, markSeen: markSeen, regionsDue: regionsDue,
+    hasSeen: function (id) { return !!seen()[id]; },
     onChange: function (fn) { listeners.push(fn); },
     isOpen: function () { return !!showing; },
     // What shows: the page id, whether it is the book, and the pages waiting (for tests and screenshots).

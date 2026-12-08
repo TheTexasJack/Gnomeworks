@@ -383,6 +383,8 @@ GW.ship = (function () {
   function makeSlip(order, stampPct, verdict) {
     var S = P.slip, el = div('ship-slip' + (order ? '' : ' slip-note') + (order && order.fake ? ' is-fake' : ''));
     el.style.setProperty('--stamp', stampPct);
+    el.style.setProperty('--ship-gap', S.shipGap + 'px');
+    el.style.setProperty('--ship-lift-max', S.shipLift + 'cqh');
     el.appendChild(img('slip-paper', S.paper));
     if (order && order.fake) el.appendChild(makeGlitter(order.glitter || []));
     el.appendChild(U.el('i', 'slip-pin'));
@@ -647,12 +649,13 @@ GW.ship = (function () {
     body.appendChild(div('box-safety-set'));
     // The shipping label (1o), above the box and below the stickers and the stamp: shown while the box is closed (css).
     var A = K.addr, addr = div('box-addr');
+    addr.style.setProperty('--addr-room', 'calc(' + A.room.em + 'em + ' + A.room.px + 'px)');
     addr.appendChild(img('addr-paper', A.img));
     ['town', 'region', 'via'].forEach(function (k, n) {
       var line = div('addr-line addr-' + k);
       line.dataset.n = n;
-      line.style.bottom = (100 - A.lines[n]) + '%';
-      line.style.left = A.left + '%'; line.style.width = (A.right - A.left) + '%';
+      line.style.bottom = 'calc(' + (100 - A.lines[n]) + '% - var(--addr-room))';     // the clip's extra room (2d) sits outside the writing area
+      line.style.left = 'calc(' + A.left + '% - var(--addr-room))'; line.style.width = 'calc(' + (A.right - A.left) + '% + 2 * var(--addr-room))';
       line.style.fontSize = A.font[n] + 'cqw';
       addr.appendChild(line);
     });
@@ -749,7 +752,8 @@ GW.ship = (function () {
     Array.prototype.forEach.call(el.querySelectorAll('.addr-line'), function (line) {
       var size = A.font[+line.dataset.n];
       line.style.fontSize = size + 'cqw';
-      var need = line.scrollWidth, room = line.clientWidth;
+      var cs = getComputedStyle(line), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      var need = line.scrollWidth - pad, room = line.clientWidth - pad;   // the writing area, without the clip's room (2d)
       if (need > room && room > 0) size = Math.max(A.min, size * room / need * P.card.fitSlack);
       line.style.fontSize = size + 'cqw';
     });
@@ -2123,6 +2127,7 @@ GW.ship = (function () {
     }
     if (!on && active) { stopAnims(); endBoxDrag(false); closeSlip(); closeMenu(); closeWarn(); closeLog(); afterCard = null; pendingCard = null; cardOpen = false; cardView.hidden = true; cardView.textContent = ''; drawFaces(); }
     if (on) GW.tutorial.due('welcome');                    // the tutorial's first page (1q)
+    if (on) GW.tutorial.regionsDue(GW.regions.count());   // an unlocked region's page not yet seen (2d: a save from before it)
     document.documentElement.classList.toggle('ship-still', on);   // phones: the page holds still (css)
     // Drags in the room no longer scroll the page, so on a phone the whole room (the conveyor included) is
     // scrolled into view as it opens.  Desktop is left as it is.
