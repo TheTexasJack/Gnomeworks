@@ -1,6 +1,6 @@
 # Work order: Packing Line 2e, the real Gnohio unlock and the progress count (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-08.  **Approved by:** Nathan, 2026-12-08 ("approved.")
 **Model:** Opus 5.5
 
@@ -91,3 +91,13 @@ Built by Claude Code (Opus 5.5) on Beast, 2026-12-08, as **v0.2.0-draft.106**.
 
 Nothing was installed.  `shipping.enabled` is unchanged, so the Packing Line stays behind `?ship=1`.
 
+
+## Review (Claudia, 2026-12-08)
+
+Accepted as built.  Read the diff and the Result.  The order changes text sizing (the count line) and adds the map tag, so under Nathan's review rule it got one targeted cloud run (`ONLY=unlock`): "All clear" on both layouts, and the phone screens (the "3 of 5" card, the map tag, the rule page after "Next ›") read cleanly.
+
+- The unlock, the pending card that waits for the report card (and for a leave), old saves opening on their next good shift, the count line, and the map tag all match the order.  Keeping the good shift count on "Reset regions" is right.
+- **Call 1 (the map tag's size on a phone): Claude Code's pick stands.**  It covers much of Gnohio and sits near the left edge, and it reads well; Gnohio is the region it names.  It can shrink in the housekeeping order if Nathan wants.
+- **Call 2 (the count line a little smaller than the plain line): Claude Code's pick stands.**  "Good shift! ⭐ 3 of 5 for Gnohio" fits both cards.
+- **The 2a road line check** that failed at random (a Gnohio box can now draw only Gnohio's own road lines): the fix is right, and rerunning only that check was enough.
+- **Gnohio is done (2a to 2e).**  Next: Nathan's test of draft.106, then the housekeeping order, then the Gnafrica design talk (HANDOFF, "Start here after the pause").

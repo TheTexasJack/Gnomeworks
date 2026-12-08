@@ -1,10 +1,14 @@
 # Tasks and status
 
-Last updated 2026-12-08, at v0.2.0-draft.105.
+Last updated 2026-12-08, at v0.2.0-draft.106.  **Paused by Nathan 2026-12-08** to finish other projects; HANDOFF's "Start here after the pause" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
 - [ ] The shipping lane done, all ten regions (Nathan, 2026-12-07).  See HANDOFF, "The 1.0 line."
+    - [x] Gnomerica (layer 1, 1a to 1r, draft.70 to draft.101).
+    - [x] Gnohio (2a to 2e, draft.102 to draft.106, 2026-12-07 and 08).
+    - [ ] A housekeeping order first (the supplies menu layout pass, the smoke test running both layouts at once).
+    - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
 - [ ] The additional producers set up in the six empty stations.
 - [ ] Present it to Jarrett.
@@ -39,7 +43,7 @@ Nathan sent him the proposal ("Gnomeworks: Producers and Mini-Games Proposal v0.
 
 - [ ] After 1d.1: review the item menu's new frame (05a) on the phone and check it for seams where the stretched sides meet the corners (Nathan, 2026-11-23).
 
-- [ ] Remove the inside-of-brim lip from the six hats in GIMP (keep the canvas size), then send them over.  **Before December 1** (the Santa hat shows the lip most).
+- [ ] Remove the inside-of-brim lip from the six hats in GIMP (keep the canvas size), then send them over.  **Overdue:** the deadline was December 1, and the Santa hat shows the lip all December.
 - [ ] Optional: on the Android phone, Settings, Accessibility, "Remove animations" is likely on.  Turning it off brings back the full bounce.
 
 ## Claudia (ready to build when asked)
@@ -96,7 +100,7 @@ Nathan sent him the proposal ("Gnomeworks: Producers and Mini-Games Proposal v0.
     - [x] 1i (draft.89): tags shown (junk tiles, the "Packing rules" chart, the open box; never the slip), peanuts and bubble wrap, their scoring, and "main reason +N" on the report card.
     - [x] 1j (reviewed, draft.90): FRAGILE and HEAVY stickers on the closed box (box face v0.3, upper left), and their scoring.
     - [x] 1k (draft.91): polish: the Packing rules chart minimizes with a code-drawn chevron, the rolling door, the view button answers after the chain, transparent pictures on the open box.
-    - [ ] Supplies menu layout pass, when sprays and gifts arrive: the tiles already need a short scroll on a phone (1k Result: 341 px of tiles in a 208 px menu).  Options from Claude Code: put sections side by side, shorter supply tiles, or a taller supplies frame.
+    - [ ] **Supplies menu layout pass, next (in the housekeeping order before Gnafrica; Claudia's 2c review moved it up):** the safety sticker minus goes beside its badge (the minus row makes Stickers about 96 px tall on a phone), and Stamps already needs a scroll.  First noted when sprays and gifts were expected: the tiles already need a short scroll on a phone (1k Result: 341 px of tiles in a 208 px menu).  Options from Claude Code: put sections side by side, shorter supply tiles, or a taller supplies frame.
         - Note for that pass (Nathan, 2026-11-23): the PACKING section heading stays pinned at the top while the menu scrolls, likely the item menu's sticky group headings carried over.  No action until the list grows and it can be tested fully.
     - [ ] **Future enhancement (Nathan, 2026-11-23):** a real moving roll for the door.  The 1k wipe is fine for now, but the striped safety bar on the door's bottom edge stays put while the door is wiped away, which gives the trick away.  The bar (and ideally the slats) should travel up into the roller; likely needs the door as its own art layer.
     - [x] 1l (draft.92): APPROVED or DENIED on every slip (stamp it, then pack it), glitter fakes on GRIP trucks from shift 4, TNP's line on the STONKS screen, and the Packing Rules bar always showing.
@@ -107,6 +111,7 @@ Nathan sent him the proposal ("Gnomeworks: Producers and Mini-Games Proposal v0.
     - [x] 2b (draft.103): Gnohio's truck, driver, fake truck, and elf, placed on desktop and phone; each trip's truck and driver come from one unlocked region with a fleet entry, at random; debug buttons "Next truck" and "Next: elf".  Tested by Nathan 2026-12-08 (the driver went to 1.08 in 2c).
     - [x] 2c (draft.104): safety stickers.  From 2 regions every slip asks for 5 to 10, the Stickers section's Safety stickers tile puts the first on by a drag and adds one per tap (badge and minus), the box face's lower right shows them in rows of 5, and only the exact count scores right.  The phone's small slip SHIP TO and the label's town line fixed; Gnohio's driver at 1.08.  Tested by Nathan 2026-12-08.
     - [x] 2d (draft.105): Gnohio's rule page on its unlock card (inline on desktop, "Next ›" on a phone), in the How to Ship book after the fakes page, and once for a save already at 2 regions; Gnohio's 16 road lines; a 2 px margin for the phone's small slip and label, checked by the smoke test; the debug bar wraps on a phone.  Waiting on Nathan's test and his four calls (in the 2d Result).
+    - [ ] **Smoke test speed-up (in the housekeeping order):** run the desktop and phone layouts at once.  A full run takes 14 to 17 minutes on Beast, most of every build (2c: 60 of 90 minutes; 2e: 25 of 35).
     - [x] 2e (draft.106): the real unlock.  5 good shifts open Gnohio, its card and rule page after the report card; old saves open on their next good shift; "Good shift! ⭐ N of 5 for Gnohio" on the card and "Gnohio: N of 5 good shifts" on the map viewer while Gnohio is locked; the smoke test's slip margin is 1 px.
     - [x] 1p (draft.96): faces for the two clipboards (a tiny report card with the last shift's marks; SHIPPING LOG with a truck), a glow after each shift, and an approved fake's log lines (lore v0.2, approved).
     - [x] **The Packing Line tutorial, pages 1 to 5 (1q, draft.97),** with the How to Ship book (two spots built; Nathan picks), the good shift line and count, and the 1p glow fix.  **1q.1 (draft.98):** the bookshelf replaces the button, glowing until first opened; a good shift needs every row ✔.  **1q.2 (draft.99):** Nathan's painted night shelf at Night, no code dim.  Region pages come with the unlock card.  **1r (draft.101):** the wall map in the upper frame, the map viewer (pinch, wheel, drag, only unlocked regions in color), and the unlock card with its close-up and postcard stack, behind the debug bar's test button; `regions.liveUnlock` stays false until the Gnohio build.  (Moved up by Nathan, 2026-11-23, evening; DESIGNS.md, "The tutorial, moved up.")  The older note follows.

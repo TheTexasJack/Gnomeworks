@@ -1,6 +1,6 @@
 # Handoff
 
-For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, end-of-thread notes 2026-11-24; game version **v0.2.0-draft.105**.  Read this, then [TASKS.md](TASKS.md), then whatever doc the work needs.
+For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, pause notes 2026-12-08; game version **v0.2.0-draft.106**.  **Coming back after a pause? Start at "Start here after the pause" below.**  Read this, then [TASKS.md](TASKS.md), then whatever doc the work needs.
 
 ## Opening a new chat thread (Nathan, 2026-11-23)
 
@@ -16,9 +16,10 @@ Claudia keeps this block current and points to it when a thread is winding down.
 - **The game:** 6 gnome types (Tiny, Necromancer, Warrior, Cloner, Matryoshka, Wizard) plus the Megagnome, 148 collectibles, Day and Night themes, desktop, phone, and landscape phone layouts.
 - **Events built:** shinies, Wild Magic, Clone Attack, the Megagnome and his crossbow hunt (with the Banana Monster boss).  How each works: [EVENTS.md](EVENTS.md).
 - **Calm motion (draft.100, Alex's request):** a switch in the Info tab gives any player the gentle motion a device set to reduce motion gets.  `GW.calm()` in `js/motion.js` is the one question every script asks; each reduced-motion CSS rule has a twin under `html.calm` ([ARCHITECTURE.md](ARCHITECTURE.md)).
+- **Beta 1, the Packing Line (behind `?ship=1`):** Gnomerica and Gnohio are built, and 5 good shifts open Gnohio for real (draft.106).  Eight regions to go for the 1.0 line.
 - **Real play data:** Nathan reached 20B cogs and 8.75M clicks a second in about two days of light play, with every gnome count between 50 and 92.  The 15% price climb keeps counts low on its own.  Playtesters reach the Megagnome in about 5 to 7 hours (2026-11-08, a measurement, not a target).
 
-## Now: the Packing Line, ready to build
+## The Packing Line (Beta 1)
 
 Nathan's shipping mini-game.  The design is in [DESIGNS.md](DESIGNS.md#packing-line); the art status is in [art-style/PACKING-LINE-PRODUCTION-CHECKLIST.md](art-style/PACKING-LINE-PRODUCTION-CHECKLIST.md).
 
@@ -29,9 +30,9 @@ Nathan's shipping mini-game.  The design is in [DESIGNS.md](DESIGNS.md#packing-l
 - **Work orders and drivers are separate calls (Nathan, 2026-11-22):** each work order is stamped APPROVED or DENIED; any driver is sent away by closing the door with the chain.  Details and the two open points are in DESIGNS.md under "Work orders and drivers."  Fakes start after the first few shifts, so none of this blocks layer 1.
 - **The wall map** is the approved small icon.  **The in-game full map is the stylized Brasswood v18** (`docs/art-style/proofs/gnomadica-v029-approved-sign-v18.svg`), chosen by Nathan 2026-11-23 over the plain generated v0.29 ("it looks better too").  `tools/map/region_states.py` renders its region states to WebP; the approved mocks are in `docs/art-style/references/region-map/` (v0.3).  The plain v0.29 stays the lore master ([art-style/ACTIVE-CARTOGRAPHY-HANDOFF.md](art-style/ACTIVE-CARTOGRAPHY-HANDOFF.md)).
 
-## Wednesday demo target (Nathan, 2026-11-23)
+## What's built, in order (1b to 2e)
 
-Jarrett will see the Packing Line at the Dagorhir Thanksgiving on Wednesday 2026-11-25, so the basic loop must be playable on the live site with `?ship=1` by then.  The demo cut (Claudia's draft, approved by Nathan 2026-11-23):
+The first target was a playable loop for Jarrett at the Dagorhir Thanksgiving (2026-11-25).  It was met two days early, and the build kept going.  Each step's work order and Result are in [requests/](requests/README.md).
 
 1. **1b (done):** the room, the door and chain, the truck backed into the room, the grumpy driver.
 2. **1c-2 (done, draft.79):** three work orders on the board, tap to read.
@@ -79,28 +80,20 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
     - Which six fill the six empty stations.  There are seven candidates (see TASKS, Proposal backlog).
     - Which regions bring which producer.  With all ten regions in, DESIGNS.md's plan works as written (the Moonsmith comes with Gnonmoon, last); only that pairing is set.
 
-## Waiting on Nathan (Claudia, 2026-12-08, 00:15)
+## Start here after the pause (Claudia, 2026-12-08)
 
-- ~~**His phone test of draft.103 and draft.104** (2b and 2c)~~ Done 2026-12-08: "Testing is complete."  It covered the Gnohio truck, driver at 1.08, and elf; the safety sticker tile, badge, and minus.  The debug bar's region buttons sat off a phone's right edge until 2d; from draft.105 the bar wraps and every button fits.  URL: `?ship=1&debug=1`.
-- ~~**Approving 2d,**~~ Approved 2026-12-08, including Claudia's addition: the Gnohio page also explains town-only slips and points to the wall map.
-- ~~**Claudia's drafts for 2e**~~ Approved by Nathan with work order 2e, 2026-12-08 ([requests/2026-12-08-packing-line-2e-gnohio-real-unlock.md](requests/2026-12-08-packing-line-2e-gnohio-real-unlock.md)): a progress count for unlocks (the report card's good shift line reads like "Good shift! ⭐ 3 of 5," and the wall map tags the next gray region with "Gnohio: 3 of 5 good shifts"); and testers' good shifts counted since 1q are honored, so a save with 5 already opens Gnohio on its next good shift.
-- **After 2e:** the supplies menu layout pass (the minus beside the badge) and the smoke test speed-up (both layouts at once), as a between-regions housekeeping order.
+**Paste the opener from the top of this file** (it carries the GitHub permission).  Nathan paused Gnomeworks on 2026-12-08 to finish a few other projects.
 
-## Start here next thread (Claudia, 2026-11-24, end of thread)
-
-**Paste the opener from the top of this file** (it carries the GitHub permission).
-
-- **Where it stands:** **v0.2.0-draft.101.**  Beta 1 (`?ship=1`) is a full shift loop, now with the tutorial and the map.  Built on 2026-11-23 and 24, all reviewed: **1q** (tutorial pages 1 to 5, the good shift line and `goodShifts` count, the 1p glow fix), **1q.1** (Nathan's bookshelf opens the How to Ship book; a good shift needs every row ✔), **1q.2** (the painted night shelf), **Calm motion** (Alex's request: an Info tab switch giving desktop the reduced-motion look, draft.100), **1r** (the wall map in the upper frame, the zoomable map viewer, the unlock card with close-up and postcard stack, behind the debug bar's "Unlock next region"; `regions.liveUnlock` is false).
-- **1r review (Claudia, 2026-11-24):** Claude Code's three calls accepted as built: the zoom stops at one map pixel per screen point (5.6x on a phone, slightly soft, names readable); the full map dims at Night, the desktop card sits side by side, and the region name has a bar in its stamp color; the 5-good-shift check runs through the hook (a real play test comes with Gnohio).  Claude Code also flagged straight, boxy edges on Gnomerica's lit area: fixed in `tools/map/region_states.py` v0.5 (curved, soft borders with a little wander) and all twenty pictures in `assets/map/` re-rendered, same names and sizes, so the game needs no change.  The map has color washes and no drawn borders, so true region borders would be a lore job on the master map.
-- **Decided this thread (all in DESIGNS.md, "The map in the room and region unlocks"):** dark gray fog over locked regions on the stylized v18 map; a driver is random from the unlocked regions and **carries orders for everything unlocked so far** (replaces "one region per truck"); 5 good shifts open Gnohio ("just the first area ... an example of the process"); the unlock card shows three fanned postcards; the wall map is Nathan's clean map in the upper frame.
+- **Where it stands:** **v0.2.0-draft.106**, everything pushed, nothing in progress.  Gnohio is built and reviewed, 2a to 2e, all in one day and a morning (2026-12-07 and 08): orders, stamps, slips, the label, and scoring follow the unlocked regions (2a, draft.102); Gnohio's truck, driver, fake truck, and elf (2b, draft.103); safety stickers (2c, draft.104); Gnohio's rule page on the unlock card and its road lines (2d, draft.105); the real unlock with the progress count (2e, draft.106).  Each order holds Nathan's approval, Claude Code's Result, and Claudia's review: [requests/](requests/README.md), files `2026-12-07-packing-line-2a` to `2026-12-08-packing-line-2e`.
 - **Next, in order:**
-    1. ~~**Finish the Gnohio design talk.**~~  Done 2026-12-07: all six of Claudia's drafts approved by Nathan (DESIGNS.md, "Gnohio").  The unlock card is the unlock moment until the Daily Cog is built.
-    2. **The Gnohio build,** in small orders 2a to 2e (DESIGNS.md, "The Gnohio build").  **2a (orders, stamps, the slip, the label, and scoring follow the unlocked regions) done, draft.102:** [requests/2026-12-07-packing-line-2a-orders-follow-regions.md](requests/2026-12-07-packing-line-2a-orders-follow-regions.md).  Shows only through the debug bar's "Unlock next region" until 2e turns on the real unlock.  Reviewed by Claudia 2026-12-07 (the two phone layout notes go into 2c).  **2b (Gnohio's truck, driver, fake truck, and elf, and a driver from any unlocked region) done, draft.103, tested by Nathan 2026-12-08:** [requests/2026-12-07-packing-line-2b-gnohio-fleet.md](requests/2026-12-07-packing-line-2b-gnohio-fleet.md).  **2b reviewed by Claudia 2026-12-07** (draft.103; the Gnohio driver's height goes to 1.08 in 2c).  **2c (safety stickers, and the phone slip and label fixes) done, draft.104, tested by Nathan 2026-12-08:** [requests/2026-12-07-packing-line-2c-safety-stickers.md](requests/2026-12-07-packing-line-2c-safety-stickers.md).  **2c reviewed by Claudia 2026-12-08** (the cloud smoke test finds the phone slip and label fits clear by less than a pixel, so 2d gives them a 2 px margin).  **2d (Gnohio's rule page on the unlock card, Gnohio's road lines, the slip and label margin, and the debug bar wrap) approved by Nathan 2026-12-08, done, draft.105:** [requests/2026-12-08-packing-line-2d-gnohio-page-and-road-lines.md](requests/2026-12-08-packing-line-2d-gnohio-page-and-road-lines.md).  Its Result has four calls for Nathan (the phone's "Next ›", the slip gap's trade-off with the stamp corner, and two smaller ones).  **2e (the real unlock: 5 good shifts open Gnohio; the progress count on the report card and the map viewer's tag) done, draft.106:** [requests/2026-12-08-packing-line-2e-gnohio-real-unlock.md](requests/2026-12-08-packing-line-2e-gnohio-real-unlock.md).  Next: the housekeeping order (the supplies menu layout pass and the smoke test speed-up).
-    3. **The Daily Cog** after the regions (masthead approved; it introduces new regions, recaps the last shift, carries GRIP vs TNP).  The unlock card does its region job until then.
-    4. The parked list in TASKS (Info tab settings on one line each, the keyboard pass, the door's real roll, the phone board filler, and the rest).
-- **Waiting on Nathan:** the hat lip fix before December 1.  The production post-mortem comes when Beta 1 is done.
+    1. **Nathan's test of 2e (draft.106).**  On a fresh browser or after the debug bar's "Reset regions": play good shifts with `?ship=1` and watch "Good shift! ⭐ 1 of 5 for Gnohio" count up, the map viewer's tag, and the fifth good shift opening Gnohio with its card and rule page.  `?ship=1&debug=1` adds the debug bar ("Unlock next region," "Reset regions," "Next truck," "Next: elf").
+    2. **A housekeeping order before Gnafrica** (Claudia drafts it after the test): the supplies menu layout pass (the safety sticker minus beside its badge, the Stamps section's scroll, the PACKING heading that stays pinned), and the smoke test running both layouts at once (a full run now takes 14 to 17 minutes on Beast, most of every build).  Also the 2e call on the map tag's size on a phone, if Nathan wants it smaller.
+    3. **The Gnafrica design talk** (region 3 of 10), then its build in small orders (3a and on), the same pattern as Gnohio.  Known so far: Gnafrica packages need the temperature-controlled box (its art is approved, `art-masters/packing-line/10-13-boxes/`); multi-item orders and the box contents screen start with Gnafrica (approved 2026-12-07); Gnafrica's truck, driver, fake truck, and elf get a placement pass like 2b.  Open: how many good shifts open Gnafrica (only Gnohio's 5 is set), Gnafrica's score, how a multi-item order works on the slip, in the box, and on the label, its rule page, and its road lines (Claudia drafts them from the gazetteer).
+    4. **The producers for 1.0** (see "The 1.0 line" above for the open drafts), then the remaining regions, the Daily Cog, and presenting it to Jarrett.
+- **Overdue for Nathan:** the hat lip fix.  The Santa hat (December) has shown the inside-of-brim lip on every gnome since December 1.  January goes back to the classic hat.
 - **Review rule (Nathan, 2026-12-08):** "if something isn't clean, we run it, but don't waste resources doing something twice if it isn't needed."  Claudia reads the diff, the Result, and its notes every time.  She runs a targeted check (`ONLY=<names>`) only when an order changes layout or text sizing (fonts differ between machines) or something looks off, and the full run only when Claude Code reports a failure or the targeted run finds something.
-- **How Claudia reviews:** pull, run `NODE_PATH=$(npm root -g) node tools/smoke-test.js` (it takes about 11 minutes in the cloud as of draft.102, so give it a 15-minute timeout or run it in the background), and take her own screenshots with Playwright in the cloud session (Claude Code's `tools/out/` stays on Beast and is not committed).  Stress-test text with the longest names (town "Grit Spit and Fellers", item "Fire Extinguisher").  Map pictures are made in the cloud only (`rsvg-convert`); Claude Code never re-renders them.
+- **How Claudia reviews:** pull, read the diff and the Result, and when the rule calls for a run, use `ONLY=<names> NODE_PATH=$(npm root -g) node tools/smoke-test.js` in the background (names: rest pack polish leave fake elf tutorial region regionOrder fleet safety gnohio unlock calm).  A targeted run takes about 5 minutes in the cloud; a full one 12 to 20.  Claude Code's `tools/out/` stays on Beast and is not committed; the cloud run makes its own screenshots.  Stress-test text with the longest names (town "Grit Spit and Fellers," item "Fire Extinguisher").  The cloud's fallback font (Gelasio) runs tighter than Beast's: the slip's SHIP TO gap is 1.64 px here and 3.64 px there, and the check needs 1 px (Nathan closed the font question 2026-12-08).  Map pictures are made in the cloud only (`rsvg-convert`); Claude Code never re-renders them.
+- **Older thread notes** (2026-11-24, the 1r review and that thread's decisions) are in git history; every decision from them is in DESIGNS.md.
 
 ## Handing a work order to Nathan (his format, 2026-11-23)
 
@@ -121,20 +114,13 @@ Nathan runs it, then pastes Claude Code's Result and his own test notes back int
 - **Claude Code on Nathan's machine ("Beast")** builds from approved work orders and fills in each order's Result.  Setup and rules: [ENVIRONMENT.md](ENVIRONMENT.md#claude-code-on-nathans-machine-beast) and `CLAUDE.md` at the root.
 - **Mara** (Nathan's ChatGPT) made most of the art.  Her quality dropped around 2026-11-19, so new art leans on Nathan's GIMP work and Claudia's vector drawing.  ChatGPT chats die without warning when image-heavy.
 
-**Next, in order:**
-
-1. ~~Finish Claude Code's setup on Beast.~~  Done 2026-11-22: Claude Code runs as its own `gwcode` user behind Linux walls Nathan tested himself, with root-owned permission rules.  See [ENVIRONMENT.md](ENVIRONMENT.md#claude-code-on-nathans-machine-beast).
-2. ~~Run the first-run work order.~~  Done 2026-11-22 ([requests/2026-11-16-first-run-check.md](requests/2026-11-16-first-run-check.md)).
-3. Packing Line layer 1, one work order per step (1a to 1g, listed in [requests/2026-11-22-packing-line-1a-room-and-door.md](requests/2026-11-22-packing-line-1a-room-and-door.md)).  **1a and 1b are built (draft.70, draft.71):** the Shipping view, the room, the door chain, and Gnomerica's truck and driver arriving and leaving (the driver waits grumpy since draft.74), hidden from players behind `?ship=1` (`CONFIG.shipping.enabled` is false).  **1c-1 is built (draft.75):** `js/destinations.js`, the places that buy from the factory, generated by `node tools/destinations.js`.  **1b.5 (draft.76)** closed the gap between the door frame and the parked truck; **1b.6 (draft.77)** backs the truck into the room on desktop and moves the chain beside the roller, and puts the phone back to draft.75; **1b.7 (draft.78)** does the same for the phone, from Nathan's phone mock.  **1c-2 (draft.79)** pins up to three Gnomerica work orders on the order board when the driver arrives; a tap opens one full size.  **1c-3 (draft.80)** rests the factory in the Shipping view and pays the time on leaving through the offline catch-up.  **1d (draft.81)** packs and stamps each order and keeps the record for the hand-off; **1d.1 (draft.82)** fixes the label and stamp from Nathan's test and frames the item menu; **1d.2 (draft.83)** puts the stamp in the postage corner (box face v0.3).  **1e (draft.84)** closes the loop: the chain's "Pull to ship!" cue, scoring, the thumbs up, the shelf drop, the report card, and the GRIP line; Stonks and the last 10 shift totals are saved.  The Wednesday demo cut is built; next is Nathan's test.
-4. Later and optional: fold Mara's approved map stamps into `tools/map/build_map.py`.
-
 Our parcel company is **GRIP** (Gnuma Gnuma Regional Independent Parcels).  The rival is **TNP Corp** (The North Pole Corp).  Lore, the map (v0.29, gazetteer v0.27), trade, and region stamps are done; see lore/regions.md.
 
 Expect side requests from Jarrett and his 6-year-old daughter too (she asked for the Banana Monster).  Handle them as small steps between Packing Line steps.
 
 ## Waiting on others
 
-- **Nathan:** the hat lip fix in GIMP, **before December 1** (keep canvas sizes).
+- **Nathan:** the hat lip fix in GIMP (keep canvas sizes).  **Overdue:** the deadline was December 1, and the Santa hat shows the lip all December.
 - **Jarrett:** repo home and address (moving resets every save, so before launch), music, accounts and leaderboard, logo, license.
 
 ## How Nathan likes to work
