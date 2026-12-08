@@ -82,7 +82,7 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
 
 - ~~**His phone test of draft.103 and draft.104** (2b and 2c)~~ Done 2026-12-08: "Testing is complete."  It covered the Gnohio truck, driver at 1.08, and elf; the safety sticker tile, badge, and minus.  The debug bar's region buttons sat off a phone's right edge until 2d; from draft.105 the bar wraps and every button fits.  URL: `?ship=1&debug=1`.
 - ~~**Approving 2d,**~~ Approved 2026-12-08, including Claudia's addition: the Gnohio page also explains town-only slips and points to the wall map.
-- **Claudia's drafts for 2e** (not yet approved): a progress count for unlocks (the report card's good shift line reads like "Good shift! ⭐ 3 of 5," and the wall map tags the next gray region with "Gnohio: 3 of 5 good shifts"); and testers' good shifts counted since 1q are honored, so a save with 5 already opens Gnohio on its next good shift.
+- ~~**Claudia's drafts for 2e**~~ Approved by Nathan with work order 2e, 2026-12-08 ([requests/2026-12-08-packing-line-2e-gnohio-real-unlock.md](requests/2026-12-08-packing-line-2e-gnohio-real-unlock.md)): a progress count for unlocks (the report card's good shift line reads like "Good shift! ⭐ 3 of 5," and the wall map tags the next gray region with "Gnohio: 3 of 5 good shifts"); and testers' good shifts counted since 1q are honored, so a save with 5 already opens Gnohio on its next good shift.
 - **After 2e:** the supplies menu layout pass (the minus beside the badge) and the smoke test speed-up (both layouts at once), as a between-regions housekeeping order.
 
 ## Start here next thread (Claudia, 2026-11-24, end of thread)

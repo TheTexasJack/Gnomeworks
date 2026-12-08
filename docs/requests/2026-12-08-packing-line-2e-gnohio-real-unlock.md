@@ -1,7 +1,7 @@
 # Work order: Packing Line 2e, the real Gnohio unlock and the progress count (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-08.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-08.  **Approved by:** Nathan, 2026-12-08 ("approved.")
 **Model:** Opus 5.5
 
 ## Goal
@@ -13,7 +13,7 @@ The last Gnohio order.  Five good shifts open Gnohio for real, with its unlock c
 - The Gnohio build plan (approved with 2a, 2026-12-07): 2e is the real unlock, 5 good shifts open Gnohio.
 - The good shift (1q, 1q.1): a GRIP shift where every row on the report card is a check.  TNP trips never count.
 - Everyone playing the live site knows it is a test build, so unfinished features may go live (2026-11).
-- **Claudia's drafts (2026-12-08, approved with this order):**
+- **Claudia's drafts (2026-12-08, approved by Nathan with this order):**
     - **A progress count.**  Nothing tells a player how close the next region is; the save counts good shifts and the report card only says "Good shift! ⭐."  While Gnohio is still locked, the good shift line counts up (draft words: "Good shift! ⭐ 3 of 5 for Gnohio"), and the full wall map tags Gnohio's gray region with the count (draft words: "Gnohio: 3 of 5 good shifts").
     - **Testers keep their count.**  Good shifts have counted in the save since 1q, so a save that already has 5 or more opens Gnohio on its next good shift after this goes live.
 
