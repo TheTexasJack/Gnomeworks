@@ -1,7 +1,7 @@
 # Work order: Packing Line 2c, safety stickers, and the phone slip and label fixes (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-07.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("Approved! ready to continue.")
 **Model:** Opus 5.5
 
 ## Goal
@@ -43,7 +43,7 @@ Gnohio's rule.  From two unlocked regions, every slip prints how many safety sti
 10. **The phone fixes from the 2a review:**
     - On the phone's small board slip, the red "SHIP TO" overlaps the top of the town line.  Give them their own space so they never touch, with one region and with two, at the longest town name ("Grit Spit and Fellers").
     - On the phone's box label, the long town line loses its top edge.  Show the whole line, shrinking it to fit as it does now.
-11. **Gnohio driver height (Claudia's 2b review):** set `fleet.gnohio.driver.scale` to **1.08** so he reads slightly taller than Gnomerica's driver.  The hand tag follows on its own.
+11. **Gnohio driver height (Claudia's 2b review, approved by Nathan with this order, 2026-12-07):** set `fleet.gnohio.driver.scale` to **1.08** so he reads slightly taller than Gnomerica's driver.  The hand tag follows on its own.
 12. Every number and word in `js/config.js`.  Bump `GW.VERSION` to the next draft number, run `node tools/stamp.js`, add a `CHANGELOG.md` entry, update `docs/ARCHITECTURE.md` and `docs/ASSETS.md`, and update `tools/smoke-test.js`:
     - With `regions` 1: no count on any slip, no Safety stickers tile, no new rule line, and scoring as today.
     - With `regions` 2: every slip shows a count from 5 to 10 (and its spoken label says it); a drag puts one on; taps on the tile add up to 10 and no further; the badge follows; minus peels one; a tap on the box still reopens it, and the stickers are still there when it closes; an open box shakes off a drag.
