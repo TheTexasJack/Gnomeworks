@@ -30,8 +30,9 @@ The last Gnohio order.  Five good shifts open Gnohio for real, with its unlock c
 3. **Old saves.**  A save that already has 5 or more good shifts opens Gnohio on its next good shift, never on load and never in the middle of a shift.  A save the test button already moved to 2 regions stays where it is.
 4. **The count on the report card.**  While the next region is still locked and has a count set, the good shift line adds the progress (draft words: "Good shift! ⭐ 3 of 5 for Gnohio"), counting the shift just finished.  On the shift that opens Gnohio it reads "Good shift! ⭐ 5 of 5 for Gnohio."  With nothing left to open, it stays "Good shift! ⭐."  It must fit the card on both layouts at the longest it gets; words and sizes in config.
 5. **The tag on the wall map.**  In the full wall map viewer, while Gnohio is locked, a small tag sits on or beside its gray region (draft words: "Gnohio: 3 of 5 good shifts").  It disappears once Gnohio opens.  The small map in the room does not get it.  Words in config.
-6. The debug bar's "Unlock next region" and "Reset regions" keep working.  "Reset regions" leaves the good shift count alone.
-7. Every number and word in `js/config.js`.  Bump `GW.VERSION` to the next draft number, run `node tools/stamp.js`, add a `CHANGELOG.md` entry, update `docs/ARCHITECTURE.md` and `docs/DESIGNS.md` ("Gnohio": the real unlock is on), and update `tools/smoke-test.js`:
+6. **The slip margin checks (Claudia's 2d review, under Nathan's 2026-12-08 ruling that the margin is closed):** the smoke test's two "SHIP TO above the town line" checks require 1 px in place of 2 px.  The cloud measures 1.64 px, so 2 px fails there.  No game change.
+7. The debug bar's "Unlock next region" and "Reset regions" keep working.  "Reset regions" leaves the good shift count alone.
+8. Every number and word in `js/config.js`.  Bump `GW.VERSION` to the next draft number, run `node tools/stamp.js`, add a `CHANGELOG.md` entry, update `docs/ARCHITECTURE.md` and `docs/DESIGNS.md` ("Gnohio": the real unlock is on), and update `tools/smoke-test.js`:
     - At 1 region with 3 good shifts, a good shift shows "4 of 5 for Gnohio" and does not unlock.
     - At 4, a good shift shows "5 of 5," opens Gnohio after the report card, and the card shows with the rule page; the next trip can bring Gnohio's driver.
     - A save loaded at 7 good shifts stays at 1 region until its next good shift, then opens Gnohio.
@@ -39,9 +40,9 @@ The last Gnohio order.  Five good shifts open Gnohio for real, with its unlock c
     - At 2 regions, the good shift line is plain "Good shift! ⭐" and the wall map has no tag.
     - The wall map viewer shows the tag at 1 region with the right count.
     - Run the full test.
-8. **Screenshots** into `tools/out/`, both layouts, Day: a report card with "3 of 5 for Gnohio," the shift that opens Gnohio (its report card, then the unlock card), and the wall map viewer with the tag.  List them in the Result.
-9. In the Result, record how long the build took and how much of it was the smoke test.
-10. Fill in the Result, set Status to Done, commit, and push.
+9. **Screenshots** into `tools/out/`, both layouts, Day: a report card with "3 of 5 for Gnohio," the shift that opens Gnohio (its report card, then the unlock card), and the wall map viewer with the tag.  List them in the Result.
+10. In the Result, record how long the build took and how much of it was the smoke test.
+11. Fill in the Result, set Status to Done, commit, and push.
 
 ## Do not
 

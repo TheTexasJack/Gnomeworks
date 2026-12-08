@@ -164,6 +164,7 @@ The Packing Line, the Tiny Monster info card, and the Rogue are written up in [D
 
 Answered 2026-11-03: shipped items leave the shelf, down to 1.
 
+- [ ] **1.0 polish idea (Claudia, 2026-12-08, parked):** bundle one web font with the game (about 100 KB) so every phone draws the same letters.  The slip's SHIP TO gap measures 3.64 px on Nathan's machine, 1.64 px in the cloud, 2.64 px in Noto Serif (most Android phones), and 0.64 px in a Palatino look-alike (closest to an iPhone).  Nathan closed the margin question on 2026-12-08 ("we'll call this closed"), so this is only an option if the slip ever bothers him on a real phone.
 - [ ] **Small polish (Calm motion review, 2026-11-23):** the older settings in the Info tab run into each other on one line (Claude Code gave the new Calm motion switch its own line and left the rest).  Give each setting its own line in a later polish pass.
 
 ## Known issues and accepted quirks

@@ -98,6 +98,7 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
     3. **The Daily Cog** after the regions (masthead approved; it introduces new regions, recaps the last shift, carries GRIP vs TNP).  The unlock card does its region job until then.
     4. The parked list in TASKS (Info tab settings on one line each, the keyboard pass, the door's real roll, the phone board filler, and the rest).
 - **Waiting on Nathan:** the hat lip fix before December 1.  The production post-mortem comes when Beta 1 is done.
+- **Review rule (Nathan, 2026-12-08):** "if something isn't clean, we run it, but don't waste resources doing something twice if it isn't needed."  Claudia reads the diff, the Result, and its notes every time.  She runs a targeted check (`ONLY=<names>`) only when an order changes layout or text sizing (fonts differ between machines) or something looks off, and the full run only when Claude Code reports a failure or the targeted run finds something.
 - **How Claudia reviews:** pull, run `NODE_PATH=$(npm root -g) node tools/smoke-test.js` (it takes about 11 minutes in the cloud as of draft.102, so give it a 15-minute timeout or run it in the background), and take her own screenshots with Playwright in the cloud session (Claude Code's `tools/out/` stays on Beast and is not committed).  Stress-test text with the longest names (town "Grit Spit and Fellers", item "Fire Extinguisher").  Map pictures are made in the cloud only (`rsvg-convert`); Claude Code never re-renders them.
 
 ## Handing a work order to Nathan (his format, 2026-11-23)
