@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.105';
+GW.VERSION = '0.2.0-draft.106';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -676,8 +676,11 @@ GW.CONFIG = {
       // A good shift (1q): a GRIP shift where every real order scores a check.  `text` (approved by Nathan
       // 2026-11-23) shows on a small gold tag over the card's bottom stripes, centered at `y` (% of the card's
       // height), `font` in cqw of the card's width.  The save counts good shifts in goodShifts; TNP trips count
-      // neither way, and nothing unlocks from it yet.
-      good: { text: 'Good shift! \u2b50', y: 93.6, font: 4.6 },
+      // neither way.  While the next region is locked and has a count (regions.goodShiftsFor, 2e), the line reads
+      // `progress` instead ({have} = the good shifts so far, this one counted, never past {need}; {region} = its
+      // name; Claudia's draft words, approved with 2e by Nathan 2026-12-08), at `progressFont` so the longest ("5 of 5
+      // for Gnohio") fits the card on both layouts.
+      good: { text: 'Good shift! \u2b50', progress: 'Good shift! \u2b50 {have} of {need} for {region}', y: 93.6, font: 4.6, progressFont: 4.4 },
       fitSlack: 0.97        // shrink to this share of the exact fit, so rounding never leaves a sliver cut off
     },
     // The clipboards under STONKS (1o): the left one opens the last shift's report card again (nothing is scored),
@@ -895,10 +898,14 @@ GW.CONFIG = {
       }
     },
     // Regions (1r): the wall map, the map viewer, and the unlock card.  The save's `regions` = how many regions are
-    // unlocked, in the unlock order of GW.DESTINATIONS.regions (Gnomerica first); 1 for every save.
-    // liveUnlock = whether anything in play unlocks a region.  False until the Gnohio build turns it on, so only
-    // the debug bar's test button (?debug=1) unlocks one.  goodShiftsFor = the good shifts that will open Gnohio
-    // (Nathan, 2026-11-23), unused until that build.
+    // unlocked, in the unlock order of GW.DESTINATIONS.regions (Gnomerica first); every save starts at 1.
+    // liveUnlock = whether anything in play unlocks a region (on from 2e, Nathan 2026-12-08).  goodShiftsFor = the
+    // good shifts (the save's goodShifts, all time) that open each region, by region id: Gnohio at 5 (Nathan,
+    // 2026-11-23).  A region with no entry never opens in play; later regions get theirs with their own builds.
+    // The unlock happens on the good shift that reaches the count (never on load), and its card follows the report
+    // card.  tag = the map viewer's progress tag on the next locked region while it has a count: `text` ({have},
+    // {need}, {region}; Claudia's draft words, approved with 2e), `font` in px, and `at` = where its center sits on each region,
+    // in % of the map picture (Gnohio's gray plain, west of Cogington).  The wall map in the room has no tag.
     // wall = the wall map in the room's upper parchment frame: Nathan's clean map (05-wall-map/map_clean.png,
     // trimmed, 400 px wide: about twice its largest size on screen, and 3x on a phone), fitted inside `frame` (the frame's inner parchment [x, y, w, h] in % of the room,
     // measured by Claudia) with `inset` % of the frame's height of parchment showing all around.  Night dims it
@@ -915,8 +922,9 @@ GW.CONFIG = {
     // and its three postcards (game copies of art-masters/postcards, made with tools/art.py resize --max 512), in
     // the unlock order.
     regions: {
-      liveUnlock: false,
-      goodShiftsFor: 5,
+      liveUnlock: true,
+      goodShiftsFor: { gnohio: 5 },
+      tag: { text: '{region}: {have} of {need} good shifts', font: 15, at: { gnohio: [24.5, 51] } },
       max: 10,
       wall: {
         img: 'assets/packing/wall_map.webp', aspect: 400 / 231, inset: 6, label: 'Map of Gnomadica',

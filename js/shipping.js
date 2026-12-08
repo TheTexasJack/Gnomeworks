@@ -1184,8 +1184,11 @@ GW.ship = (function () {
     r.tnpChange = s.tnp - tnp0;
     s.tnpHistory = (s.tnpHistory || []).concat([s.tnp]).slice(-P.ticker.history);
     s.shifts = (s.shifts || 0) + 1;
-    if (r.good) s.goodShifts = (s.goodShifts || 0) + 1;   // TNP trips are never good (1q)
-    if (r.good) GW.regions.afterGoodShift();     // unlocks nothing while CONFIG.shipping.regions.liveUnlock is false (1r)
+    if (r.good) {                                // TNP trips are never good (1q)
+      s.goodShifts = (s.goodShifts || 0) + 1;
+      r.goodLine = GW.regions.goodLine();        // "Good shift! ⭐ 3 of 5 for Gnohio" while Gnohio is locked (2e)
+      GW.regions.afterGoodShift();               // the count reached: the next region opens, its card after this one
+    }
     s.lastShift = keepShift(r);
     drawFaces();                                 // the card's face shows the new marks, and both glow (1p)
     GW.ui.buildShelf(s);
@@ -1235,9 +1238,9 @@ GW.ship = (function () {
     total.classList.add('card-total');
     total.style.top = Cd.total + '%';
     el.appendChild(total);
-    if (r.good) {                                // a good shift's tag over the bottom stripes (1q)
-      var good = div('card-good', Cd.good.text);
-      good.style.top = Cd.good.y + '%'; good.style.fontSize = Cd.good.font + 'cqw';
+    if (r.good) {                                // a good shift's tag over the bottom stripes (1q), with the count (2e)
+      var line = r.goodLine || Cd.good.text, good = div('card-good', line);
+      good.style.top = Cd.good.y + '%'; good.style.fontSize = (line === Cd.good.text ? Cd.good.font : Cd.good.progressFont) + 'cqw';
       el.appendChild(good);
     }
     el.setAttribute('role', 'dialog');
@@ -1288,6 +1291,7 @@ GW.ship = (function () {
     tickTo();
     var go = afterCard;                // a leave that waited for the card (1f)
     afterCard = null;
+    if (GW.regions.showPending(go)) return;   // a region this shift opened: its card first, then the leave (2e)
     if (go) go();
   }
 
@@ -1296,7 +1300,7 @@ GW.ship = (function () {
   // made here, once, so reopening shows the same lines.
   function keepShift(r) {
     // unread (1p): the clipboards glow until each is opened once.
-    return { tnp: !!r.tnp, fleet: r.fleet || null, sentAway: !!r.sentAway, good: !!r.good, change: r.change || 0, tnpChange: r.tnpChange || 0, unread: { card: true, log: true }, rows: r.rows.map(function (row) {
+    return { tnp: !!r.tnp, fleet: r.fleet || null, sentAway: !!r.sentAway, good: !!r.good, goodLine: r.goodLine || null, change: r.change || 0, tnpChange: r.tnpChange || 0, unread: { card: true, log: true }, rows: r.rows.map(function (row) {
       var o = row.order;
       return { town: o ? o.place.name : null, region: o ? o.place.region : null, item: o ? o.item.id : null, qty: o ? o.qty : 0,
         ok: row.ok, why: row.why.slice(), note: row.note || null, fake: !!(o && o.fake), log: o && row.rec ? makeLog(row, r.tnp) : null };
@@ -1353,7 +1357,7 @@ GW.ship = (function () {
     var L = lastShift();
     if (!L) return;
     markRead('card');
-    showCard({ rows: L.rows.map(function (x) { return { order: savedOrder(x), ok: x.ok, why: x.why, note: x.note }; }), change: L.change, tnpChange: L.tnpChange, good: !!L.good, fleet: L.fleet });
+    showCard({ rows: L.rows.map(function (x) { return { order: savedOrder(x), ok: x.ok, why: x.why, note: x.note }; }), change: L.change, tnpChange: L.tnpChange, good: !!L.good, goodLine: L.goodLine, fleet: L.fleet });
   }
   // The right clipboard: the Shipping Log, opened on its list.
   function openLog() {
@@ -2127,7 +2131,9 @@ GW.ship = (function () {
     }
     if (!on && active) { stopAnims(); endBoxDrag(false); closeSlip(); closeMenu(); closeWarn(); closeLog(); afterCard = null; pendingCard = null; cardOpen = false; cardView.hidden = true; cardView.textContent = ''; drawFaces(); }
     if (on) GW.tutorial.due('welcome');                    // the tutorial's first page (1q)
-    if (on) GW.tutorial.regionsDue(GW.regions.count());   // an unlocked region's page not yet seen (2d: a save from before it)
+    // A region's card that never showed (2e: the game closed with its report card up) shows now, with its page;
+    // otherwise any unlocked region's page not yet seen (2d: a save from before it).
+    if (on && !GW.regions.showPending()) GW.tutorial.regionsDue(GW.regions.count());
     document.documentElement.classList.toggle('ship-still', on);   // phones: the page holds still (css)
     // Drags in the room no longer scroll the page, so on a phone the whole room (the conveyor included) is
     // scrolled into view as it opens.  Desktop is left as it is.

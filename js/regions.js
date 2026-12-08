@@ -1,8 +1,9 @@
 /* Regions (1r): the wall map in the Packing Line room, the map viewer it opens, and the card that shows when a
    region unlocks.  Every number and word is in CONFIG.shipping.regions.
    The save's `regions` = how many regions are unlocked, in the unlock order of GW.DESTINATIONS.regions (Gnomerica
-   first); 1 for every save, old and new.  Nothing in play unlocks a region while regions.liveUnlock is false: only the
-   debug bar's test button (?debug=1) does, until the Gnohio build turns the real unlock on.  Orders, stamps, the
+   first); every save starts at 1.  The real unlock (2e, regions.liveUnlock): a good shift that brings the save's
+   goodShifts to the next region's regions.goodShiftsFor count opens it (only Gnohio has a count), and its card shows
+   when the report card closes.  The debug bar's test button (?debug=1) unlocks one too.  Orders, stamps, the
    slips, the label, and scoring follow `regions` (2a, js/shipping.js), and so do the drivers (2b).  The tutorial
    follows it only for a region's own page (2d, below).
    The wall map: Nathan's clean map in the room's upper parchment frame, built and tapped through js/shipping.js
@@ -20,16 +21,19 @@
    shows is card.rulePage.<layout>: 'inline' puts the page's picture, title, and words on the card under the close-up
    and the postcards; 'next' makes the card's button "Next ›", and one tap swaps the card for the page in the same
    panel.  "Got it!" then closes the card and marks the page seen (GW.tutorial.markSeen), so it joins the How to Ship
-   book.  A region without a page shows its card as before. */
+   book.  A region without a page shows its card as before.
+   The progress (2e): while the next region is locked and has a count, the report card's good shift line counts up
+   (goodLine) and the map viewer tags that region's gray land with the count (CONFIG.shipping.regions.tag). */
 window.GW = window.GW || {};
 
 GW.regions = (function () {
   var C = GW.CONFIG, P = C.shipping, R = P.regions, U = GW.util;
   var tallQuery = window.matchMedia(P.tallQuery);
   // the viewer
-  var vEl = null, vStage, vPic, vClose, vOpen = false, vs = { s: 1, x: 0, y: 0, fit: 1 }, pts = {}, gesture = null, loadedSrc = '';
+  var vEl = null, vStage, vPic, vClose, vTag, vTagAt = null, vOpen = false, vs = { s: 1, x: 0, y: 0, fit: 1 }, pts = {}, gesture = null, loadedSrc = '';
   // the card
   var cEl = null, cPanel, cName, cClose, cPics, cStack, cGot, cOpen = false, cShownAt = 0, cRegion = 0, cards = [], turning = false;
+  var cThen = null;   // runs once the card closes (2e: a leave that waited for the report card)
   // the card's tutorial page (2d): the section, its parts, the page on the card (null without one), and the step
   // ('card', or 'page' once "Next ›" was pressed in the 'next' mode)
   var cRule, cRuleTitle, cRulePic, cRuleText, cPage = null, cMode = 'inline', cStep = 'card';
@@ -79,6 +83,10 @@ GW.regions = (function () {
     vPic.alt = R.map.label; vPic.draggable = false;
     vPic.width = R.map.size[0]; vPic.height = R.map.size[1];
     vStage.appendChild(vPic);
+    vTag = U.el('div', 'map-tag');               // the progress tag (2e), placed by apply()
+    vTag.hidden = true;
+    vTag.style.fontSize = R.tag.font + 'px';
+    vStage.appendChild(vTag);
     vEl.appendChild(vStage);
     vClose = U.el('button', 'map-close', '✕');
     vClose.type = 'button';
@@ -160,6 +168,10 @@ GW.regions = (function () {
   function apply() {
     clamp();
     vPic.style.transform = 'translate(' + vs.x + 'px, ' + vs.y + 'px) scale(' + vs.s + ')';
+    if (vTagAt) {                                // the tag rides on its spot at its own size, so it stays readable
+      vTag.style.left = (vs.x + vTagAt[0] / 100 * R.map.size[0] * vs.s) + 'px';
+      vTag.style.top = (vs.y + vTagAt[1] / 100 * R.map.size[1] * vs.s) + 'px';
+    }
   }
   // Zooms to scale s, keeping the picture's point under (cx, cy) where it is.
   function zoomAt(cx, cy, s) {
@@ -197,6 +209,10 @@ GW.regions = (function () {
     if (!vEl) buildViewer();
     var src = statePic(count());
     if (loadedSrc !== src) { vEl.classList.add('is-loading'); vPic.onload = function () { vEl.classList.remove('is-loading'); }; vPic.src = src; loadedSrc = src; }
+    var p = next(), at = p && R.tag.at[p.id];
+    vTagAt = at || null;
+    vTag.hidden = !at;
+    vTag.textContent = at ? fill(R.tag.text, p) : '';
     pts = {}; gesture = null;
     vEl.hidden = false;
     vOpen = true;
@@ -316,9 +332,11 @@ GW.regions = (function () {
     top.classList.add('is-turning');
     setTimeout(done, R.card.stack.turnMs);
   }
-  function showCard(n) {
+  // then (optional) runs once the card closes.
+  function showCard(n, then) {
     var def = regionDef(n), cfg = R.list[n - 1];
-    if (!def || !cfg) return;
+    if (!def || !cfg) { if (then) then(); return; }
+    cThen = then || null;
     if (vOpen) closeMap();
     if (!cEl) buildCard();
     sizeCard();
@@ -367,33 +385,67 @@ GW.regions = (function () {
     if (cPage) GW.tutorial.markSeen(cPage.id);
     cOpen = false; cRegion = 0; cPage = null;
     cEl.hidden = true;
+    var go = cThen; cThen = null;
+    if (go) go();
   }
 
-  // ---------- unlocking ----------
-  // Called after each good shift.  Nothing unlocks while liveUnlock is false; the Gnohio build adds its rule here
-  // (goodShiftsFor good shifts open Gnohio).
+  // ---------- unlocking (2e) ----------
+  function goodCount() { return Math.max(0, Math.floor(+save().goodShifts || 0)); }
+  // The next locked region while it has a count: { n, id, name, have (never past need), need }; null when the real
+  // unlock is off, every region is open, or the next region has no count yet.
+  function next() {
+    if (!R.liveUnlock) return null;
+    var n = count() + 1, def = n <= R.max && regionDef(n), need = def && R.goodShiftsFor[def.id];
+    if (!(need > 0)) return null;
+    return { n: n, id: def.id, name: def.name, have: Math.min(goodCount(), need), need: need };
+  }
+  function fill(t, p) { return t.replace('{have}', p.have).replace('{need}', p.need).replace('{region}', p.name); }
+  // The report card's good shift line for the shift just counted (asked before afterGoodShift, so the shift that
+  // opens a region reads "5 of 5").
+  function goodLine() { var p = next(); return p ? fill(P.card.good.progress, p) : P.card.good.text; }
+  // Called after each good shift is counted (shipping.js applyShift, which saves).  At the next region's count it
+  // opens, and its card waits in the save's regionCard for the report card to close.  Only a good shift gets here,
+  // so a save loaded past the count opens on its next good shift, never on load.
   function afterGoodShift() {
-    if (!R.liveUnlock) return;
+    var p = next();
+    if (!p || goodCount() < p.need) return false;
+    save().regions = p.n;
+    save().regionCard = p.n;
+    return true;
+  }
+  // The card a good shift opened, if it has not shown yet; then (optional) runs once it closes.  false = none.
+  function showPending(then) {
+    var n = Math.floor(+save().regionCard || 0);
+    if (!n) return false;
+    save().regionCard = 0;
+    GW.state.save(save());
+    showCard(Math.min(n, count()), then);
+    return true;
   }
   // The debug bar's test button: one more region (up to max), saved, and its card shows.
   function testUnlock() {
     var n = count();
     if (n >= R.max) return false;
     save().regions = n + 1;
+    save().regionCard = 0;
     GW.state.save(save());
     showCard(n + 1);
     return true;
   }
   function testReset() {
-    save().regions = 1;
+    save().regions = 1;                          // the good shift count stays (2e)
+    save().regionCard = 0;
     GW.state.save(save());
-    if (cOpen) { cOpen = false; cEl.hidden = true; }
+    if (cOpen) { cOpen = false; cEl.hidden = true; cThen = null; }
     return true;
   }
 
   return {
     count: count, wallEl: wallEl, placeWall: placeWall, openMap: openMap, closeMap: closeMap,
-    afterGoodShift: afterGoodShift, testUnlock: testUnlock, testReset: testReset,
+    afterGoodShift: afterGoodShift, goodLine: goodLine, showPending: showPending, testUnlock: testUnlock, testReset: testReset,
+    // The next region's progress (2e), or null; and the map viewer's tag text ('' when it has none), for tests.
+    progress: next,
+    mapTag: function () { return vOpen && vTag && !vTag.hidden ? vTag.textContent : ''; },
     isOpen: function () { return vOpen || cOpen; },
     // For tests and screenshots.
     mapOpen: function () { return vOpen; },

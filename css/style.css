@@ -284,6 +284,13 @@ body {
   border-radius: 50%; font: bold 22px/1 var(--font); color: #3a2414; background: #fbf3df; border: 3px solid #8a5a2b;
   box-shadow: 0 3px 0 #8a5a2b, 0 4px 10px rgba(0,0,0,.5); cursor: pointer; touch-action: manipulation; }
 .map-close:focus-visible { outline: 3px solid #ffb703; outline-offset: 3px; }
+/* the progress tag (2e): a small gold tag (the report card's good shift colors) centered on the next locked region,
+   moved with the map by js/regions.js but kept at its own size; Night dims it with the map. */
+.map-tag { position: absolute; transform: translate(-50%, -50%); padding: .35em .8em; border-radius: .6em; white-space: nowrap;
+  font-weight: bold; font-family: var(--font); line-height: 1.1; color: #1f5e27; pointer-events: none;
+  background: linear-gradient(180deg, #fff3c4, #ffd34d 60%, #e0a93e); border: 2px solid #8a5a2b; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+.map-tag[hidden] { display: none; }
+.night .map-tag { filter: brightness(var(--map-night, .88)); }
 /* the unlock card (1r): a tutorial page (same paper, font, and "Got it!") with the region's name, its close-up, and its
    three postcards in a slightly fanned stack.  The pictures stack on phones and sit side by side on wide screens
    (is-wide).  It fits a 390 x 844 phone with no scrolling.  A tap on the stack turns the top postcard under. */
