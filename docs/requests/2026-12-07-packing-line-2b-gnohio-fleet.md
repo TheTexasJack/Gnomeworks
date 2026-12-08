@@ -1,7 +1,7 @@
 # Work order: Packing Line 2b, Gnohio's truck, driver, fake truck, and elf, and a driver from any unlocked region (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-07.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("ok.  Approved.")
 **Model:** Opus 5.5
 
 ## Goal
@@ -30,10 +30,10 @@ Each trip's truck and driver come from one of the unlocked regions, picked at ra
 1. `git pull` in `/srv/GW/Gnomeworks`.
 2. **Game copies** with `tools/art.py`, in `assets/packing/`: `truck_gnohio` and `truck_fake_gnohio` (clear rows trimmed, at about the same detail as Gnomerica's 560 px tall copy), and `driver_gnohio_grumpy`, `driver_gnohio_happy`, `elf_gnohio_grumpy`, `elf_gnohio_happy` (whole canvas at 400 px tall, as Gnomerica's are, so each set keeps one baseline).  The waiting poses are not used.  Record sizes and commands in `docs/ASSETS.md`.
 3. **One fleet entry per region** in config.  Gnomerica's `truck`, `driver`, and `tnp` entries move into a per-region list (for example `shipping.fleet.gnomerica`), every number unchanged.  Gnohio gets its own entry: the truck's picture and its size and stopping place on each layout (relative to the layout's numbers, or its own), the driver's pictures, height, and happy `shiftX`, the fake truck's picture and `fit`, and the elf's pictures, `scale`, and happy `shiftX`.
-4. **Each trip's region.**  A trip picks a region at random, evenly, from the unlocked regions that have a fleet entry (Claudia's draft, approved with this order).  A GRIP trip brings that region's truck and driver.  A TNP trip (1m: 25%, never more than 2 in a row) brings that region's fake truck and elf.  The trip's orders still come from every unlocked region (2a).  With one region unlocked, every trip is Gnomerica's, as today.  Regions 3 to 10 have no fleet entry yet, so they never send a driver until their own passes.
+4. **Each trip's region.**  A trip picks a region at random, evenly, from the unlocked regions that have a fleet entry (Claudia's draft, approved by Nathan with this order, 2026-12-07).  A GRIP trip brings that region's truck and driver.  A TNP trip (1m: 25%, never more than 2 in a row) brings that region's fake truck and elf.  The trip's orders still come from every unlocked region (2a).  With one region unlocked, every trip is Gnomerica's, as today.  Regions 3 to 10 have no fleet entry yet, so they never send a driver until their own passes.
 5. **Placement pass, desktop and phone, Day and Night:**
     - The Gnohio truck backs in through the same doorway and clip as Gnomerica's (only the header and the right jamb in front of it), its rear against the doorway the way Gnomerica's sits in Nathan's mocks.  Start from Gnomerica's numbers, adjust for the Gnohio truck's shape, and record the final numbers.
-    - The Gnohio driver stands where Gnomerica's does (desktop: in the doorway in front of his truck; phone: in front of the bench's right end), on the same feet line, slightly taller: a draft 1.05 times Gnomerica's height (Claudia's draft; Nathan judges it in his test).
+    - The Gnohio driver stands where Gnomerica's does (desktop: in the doorway in front of his truck; phone: in front of the bench's right end), on the same feet line, slightly taller: a draft 1.05 times Gnomerica's height (Claudia's draft, approved by Nathan with this order, 2026-12-07; he judges it in his test).
     - The happy pose's feet stand where the grumpy pose's do (`shiftX`, as in 1e).
     - The fake Gnohio truck draws on the real one's spot (a `fit`, as in 1m).  Report how closely the outlines match.
     - The Gnohio elf's hat tip reaches the Gnohio driver's hat top, the same rule Gnomerica's elf follows (1m), on the same spot, with his own happy `shiftX`.
