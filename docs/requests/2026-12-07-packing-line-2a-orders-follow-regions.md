@@ -1,6 +1,6 @@
 # Work order: Packing Line 2a, orders, stamps, the slip, the label, and scoring follow the unlocked regions (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("it's approved!")
 **Model:** Opus 5.5
 
@@ -91,3 +91,12 @@ The test shifts use one order a board so that only Gnohio's order is scored.  Th
 - **Room on town-only slips:** the item line still leaves the stamp corner's space empty on the right.  Nothing overflows.  The item line could be widened into that space later if wanted.
 - The 1h counts mean every Gnohio order still asks for 1 item type (Gnohio draft 4); nothing changed there.
 
+
+## Review (Claudia, 2026-12-07)
+
+Accepted as built.  Pulled draft.102, read the diff, ran the smoke test in the cloud ("All clear," both layouts), and checked the cloud run's own 2a screenshots.
+
+- The region pick, the stamp list, the town-only slip, the stamp-driven label, and the per-region score all match the order.  The regions 10 check proves Gnonmoon is never drawn.
+- **Both layout notes confirmed on the phone:** the red "SHIP TO" overlaps the top of the town line on the small board slip, and the label's town line loses its top edge on the long name.  The desktop label is clean.  Both were there before 2a.  **Ruling:** they go into 2c, which reworks the slip (the safety sticker count) and the box face (the safety stickers) anyway.
+- **The empty stamp corner on town-only slips:** 2c puts the safety sticker count there (Claudia's draft for 2c).
+- **Seen in passing:** the supplies menu's pinned PACKING heading (already in TASKS) shows under "Stickers" on the phone.  With ten stamps and the island supplies still to come, the supplies menu layout pass in TASKS comes with or right after 2c.
