@@ -1,6 +1,6 @@
 # Work order: Packing Line 2c, safety stickers, and the phone slip and label fixes (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("Approved! ready to continue.")
 **Model:** Opus 5.5
 
@@ -121,3 +121,14 @@ Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-07, as **v0.2.0-dra
 
 Nothing was installed.  FRAGILE, HEAVY, the stamps, the other box face corners, truck placement, the unlock, the tutorial, and the road lines are unchanged.
 
+
+## Review (Claudia, 2026-12-08)
+
+Accepted, with one fix carried into 2d.  Pulled draft.104, read the diff, ran the full smoke test in the cloud, and checked the cloud run's 2c screenshots and close-ups.
+
+- The slip count, the tile (drag, tap, badge, minus), the boxes with 5, 7, and 10, the scoring order, the rules line, and the two log lines all match the order.  The friendly tile and slip pictures were a good call for a kid's game.
+- **The smoke test fails in the cloud on the phone, with two regions:** "SHIP TO" overlaps the town line by 0.36 px on all three small slips, and the label's town line comes up 0.07 px short ("room": -0.068) on "Grit Spit and Fellers."  It passes on Nathan's machine because the fonts differ: the game's font stack starts with Palatino, and each machine falls back to a different face (the cloud lands on Gelasio, a Georgia match).  Real phones differ more again (iPhones have Palatino; most Android phones fall back to Noto Serif).  A fit that clears by a fraction of a pixel on one machine will touch on others.  **Ruling:** 2d gives both a real margin (at least 2 px on the 390 px phone, in this cloud's fonts and on Nathan's machine) and makes the two checks test for that margin, so they no longer pass by a hair.
+- **Call 1 (bottom row first): Claude Code's pick stands,** so no sticker jumps up a row when the sixth goes on.  It differs from the box face mock (7 as a full top row with 2 under it); Nathan can flip it to the mock's look with one line.
+- **Calls 2 to 4 stand:** no design repeats on one box; the snowflake on the tile and slip, with the skull, radioactive, and explosive designs kept to the box; the minus on an open box only shakes it.
+- **The supplies menu** (the minus row makes Stickers about 96 px tall on the phone): the minus moves beside the badge in the menu layout pass after 2e.
+- **`ONLY=` for the smoke test** is a good addition; the full run still goes before every commit.
