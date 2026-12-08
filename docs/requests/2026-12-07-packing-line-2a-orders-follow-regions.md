@@ -1,7 +1,7 @@
 # Work order: Packing Line 2a, orders, stamps, the slip, the label, and scoring follow the unlocked regions (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-07.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("it's approved!")
 **Model:** Opus 5.5
 
 ## Goal
@@ -24,11 +24,11 @@ The first Gnohio order.  When more than one region is unlocked, the order board 
 ## Do
 
 1. `git pull` in `/srv/GW/Gnomeworks`.
-2. **Orders from every unlocked region.**  The unlocked regions are the first `regions` (the save's count) in `GW.DESTINATIONS.regions` order.  Each order picks one of them at random, evenly, skipping any region with no destinations, then a place in that region, then its item and count by the existing randomizer (that place's Factory Imports plus Bathroom, piles over 1, the 1h counts).  Evenly by region, so Gni's one town turns up as often as Gnomerica's fifteen (Claudia's draft, approved with this order).  This replaces the fixed `orders.region`.  GRIP trips, glitter fakes, and TNP trips all use it.  With `regions` at 1, every order is Gnomerica's, as today.
+2. **Orders from every unlocked region.**  The unlocked regions are the first `regions` (the save's count) in `GW.DESTINATIONS.regions` order.  Each order picks one of them at random, evenly, skipping any region with no destinations, then a place in that region, then its item and count by the existing randomizer (that place's Factory Imports plus Bathroom, piles over 1, the 1h counts).  Evenly by region, so Gni's one town turns up as often as Gnomerica's fifteen (Claudia's draft, approved by Nathan with this order, 2026-12-07).  This replaces the fixed `orders.region`.  GRIP trips, glitter fakes, and TNP trips all use it.  With `regions` at 1, every order is Gnomerica's, as today.
 3. **Stamps.**  The supplies menu's Stamps section holds every unlocked region's stamp, in the unlock order, built from the save's count in place of the fixed `['gnomerica']`.  Wrong stamp scoring works as it does today.
 4. **Town-only slips.**  From 2 unlocked regions (a config number, for example `slip.townOnlyFrom: 2`), slips show the town only: no region name and no region stamp corner, on the board and full size.  The slip's spoken label drops the region too.  With 1, slips are as they are today.
 5. **The label's region line follows the stamp.**  From the same count, the shipping label's region line shows the region of the stamp on the box, and stays blank while the box has no stamp.  A different stamp changes it.  The town line and "via GRIP" do not change.  With 1, the label is as it is today.
-6. **Scoring by region.**  Each region's right and wrong amounts live in `scoring.regions`.  Add Gnohio: right 12, wrong 3 (Claudia's draft numbers, approved with this order).  Any region without its own entry uses Gnomerica's, as the code does now.
+6. **Scoring by region.**  Each region's right and wrong amounts live in `scoring.regions`.  Add Gnohio: right 12, wrong 3 (Claudia's draft numbers, approved by Nathan with this order, 2026-12-07).  Any region without its own entry uses Gnomerica's, as the code does now.
 7. **The shipping log.**  Road lines come from the box's region plus the general lines, as built in 1o.  Gnohio has no lines of its own yet (they come in 2d), so a Gnohio box draws only the general lines.  Make sure that works with no error and no repeats.
 8. **What does not change:** drivers and trucks (Gnomerica's on every trip until 2b), `liveUnlock` (stays false), the tutorial, the report card's rows (they already show the town), and safety stickers (2c).
 9. Every number and word in `js/config.js`.  Bump `GW.VERSION` to the next draft number, run `node tools/stamp.js`, add a `CHANGELOG.md` entry, update `docs/ARCHITECTURE.md`, and update `tools/smoke-test.js`:
