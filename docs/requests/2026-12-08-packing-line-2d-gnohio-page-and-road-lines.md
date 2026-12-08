@@ -1,7 +1,7 @@
 # Work order: Packing Line 2d, Gnohio's rule page on the unlock card, Gnohio's road lines, and the slip and label margin (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-08.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-08.  **Approved by:** Nathan, 2026-12-08 ("Testing is complete.  This is approved.")
 **Model:** Opus 5.5
 
 ## Goal
@@ -14,7 +14,7 @@ When Gnohio unlocks, the unlock card tells the player what changed: safety stick
 - Gnohio draft 5 (approved 2026-12-07): the unlock card is the unlock moment for now; the Daily Cog takes the job over when it is built.
 - The tutorial (approved 2026-11-23): staged pages, each shown the first time its thing appears; each region unlock gets its own page; pictures are small shots of the real room, captured with Playwright and cropped to WebP, no new painted art; text in plain English, so Elana can read it.
 - Gnohio's shipping log lines: approved by Nathan 2026-12-07 ("Approved.").
-- **Claudia's addition (approved with this order):** the page also explains the town-only slips from 2a.  From Gnohio on, the slip no longer names the region, which is the biggest change a player meets, and nothing in the game says so yet.  The wall map is the reference for it (approved 2026-11-23: "Tap the wall map to open the full map ... This is the reference for the reading challenge").
+- **Claudia's addition (approved by Nathan with this order, 2026-12-08):** the page also explains the town-only slips from 2a.  From Gnohio on, the slip no longer names the region, which is the biggest change a player meets, and nothing in the game says so yet.  The wall map is the reference for it (approved 2026-11-23: "Tap the wall map to open the full map ... This is the reference for the reading challenge").
 
 ## Read first
 
@@ -26,7 +26,7 @@ When Gnohio unlocks, the unlock card tells the player what changed: safety stick
 ## Do
 
 1. `git pull` in `/srv/GW/Gnomeworks`.
-2. **Gnohio's rule page**, a new tutorial page (`id: 'gnohio'`) in `CONFIG.shipping.tutorial.pages`, after the fakes page.  Draft words (Claudia's, approved with this order; Claude Code may tighten them for fit, keeping them plain):
+2. **Gnohio's rule page**, a new tutorial page (`id: 'gnohio'`) in `CONFIG.shipping.tutorial.pages`, after the fakes page.  Draft words (Claudia's, approved by Nathan with this order, 2026-12-08; Claude Code may tighten them for fit, keeping them plain):
     - Title: "New in Gnohio: safety stickers!"
     - Text: "Every order now says how many safety stickers its box needs.  Drag the safety stickers onto the closed box, then tap them to add more.  Put on exactly that many.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region."
     - Picture: a shot of the real room, captured with Playwright and cropped to WebP at the size of the other pages (`pic: [480, 300]`), showing a closed box with 7 safety stickers beside an open slip that asks for 7.  Kept as `assets/tutorial/gnohio.webp`.
