@@ -123,7 +123,7 @@
   - [x] Breakable: `hazard-01-fragile.png` (approved 2026-11-22).
   - [x] Soft: `hazard-09-handle-with-care.png` (hands holding a box), approved 2026-11-22.
   - [x] Heavy: `hazard-02-heavy.png` (approved 2026-11-22).
-- [x] **16. Safety stickers.  Approved by Nathan 2026-11-22.**  Used from Gnohio onward, five to ten on a box.  The pool is the rest of the hazard stamp sheet, already split into single stamps in `art-masters/packing-line/15-16-hazard-stamps/`; extras are kept for other uses.  Nathan accepted that they share the region stamps' perforated shape (Claudia flagged possible mix-ups, 2026-11-22).
+- [x] **16. Safety stickers.  Approved by Nathan 2026-11-22.**  Used from Gnohio onward, five to ten on a box.  The pool is the rest of the hazard stamp sheet, already split into single stamps in `art-masters/packing-line/15-16-hazard-stamps/`; extras are kept for other uses.  Nathan accepted that they share the region stamps' perforated shape (Claudia flagged possible mix-ups, 2026-11-22).  **In the game since draft.104 (work order 2c):** `assets/packing/safety_03` to `safety_19` (hazard 03 to 08 and 10 to 19, 16 designs).
   - [x] Design A and up: the pool of single stamps.
 - [x] **17. Wireless tracker.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").**  Used from Gno Dao Cradle onward.  Painted 2026-11-22 (Mara, Brasswood tag: teal with brass trim, gnome-in-gear emblem, signal arcs, green light, string hole); saved to `art-masters/packing-line/17-tracker/`.  Not yet approved.
 - [x] **18. Gni stickers.  Approved by Nathan 2026-11-22.**  **Red Herring sticker dropped (Nathan, 2026-11-22): the red herring object (19) does that job.  Shrubbery sticker still open.**

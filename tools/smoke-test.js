@@ -1332,6 +1332,7 @@ async function regionOrderCheck(page, errors, name) {
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
   await page.goto(URL + '?ship=1&debug=1');
   await page.waitForTimeout(400);
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.from = 99; });   // this check packs at 2 regions without safety stickers (2c; safetyCheck tries them)
   await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100;
     const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
   await page.click('[data-view="shipping"]');
@@ -1480,6 +1481,7 @@ async function fleetCheck(page, errors, name) {
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
   await page.goto(URL + '?ship=1&debug=1');
   await page.waitForTimeout(400);
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.from = 99; });   // this check packs at 2 regions without safety stickers (2c; safetyCheck tries them)
   const FL = await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100; s.shifts = 0;
     const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.CONFIG.shipping.trip.happyMs = 5000; GW.theme.set('day');
     document.querySelector('.debug-bar').style.display = 'none';                       // on a phone it covers the conveyor
@@ -1586,6 +1588,244 @@ async function fleetCheck(page, errors, name) {
   console.log(`fleet (${name}): 1 region all Gnomerica; 2 regions ${[...fleets2].join('+')}, orders from both on each; 10 regions ${f10}; Gnohio truck, driver, fake truck, and elf placed, handed boxes stacked, happy poses; debug buttons ok`);
 }
 
+// Safety stickers (2c) and the phone slip and label fixes.  regions 1: no order asks for safety stickers, no slip shows
+// a count, the supplies menu has no Safety stickers tile and no fifth rule, and a right box scores right.  regions 2:
+// over 60 dealt orders every one asks for 5 to 10 (both ends seen), every board slip shows its count and says it; a
+// drag onto an open box shakes and puts none on, a tap with none on does nothing; a drag onto the closed box puts one
+// on, taps on the tile add up to 10 and no further, the badge follows, minus peels one, a tap on the box reopens it
+// (taps then only shake, the stickers are kept) and closing shows the same designs; the stickers fill the bottom row
+// from the right.  Scoring with a count of 7: 7 is right, none is "No safety stickers", 6 and 8 are "Wrong sticker
+// count", and the card shows the main reason in the new order ("Wrong sticker count +1" with no stamp too).  The log's
+// two sticker lines show only when true.  At the longest town name, with 1 region and 2, the small board slip's SHIP TO
+// ink stays above the town's, and the label's town line keeps its top inside its clip.  The Gnohio driver is 1.08.
+// Screenshots (2c-<layout>-*.png): the board, a slip full size, the menu with the tile and badge, boxes with 5, 7, and
+// 10, a card with "Wrong sticker count", and 4x close-ups of the small slip and the label.
+async function safetyCheck(page, errors, name) {
+  const fail = m => errors.push(`safety stickers (${name}): ` + m);
+  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const tap = async sel => {
+    if (!await page.locator(sel).first().isVisible()) { await page.screenshot({ path: path.join(OUT, `2c-${name}-fail.png`) }); throw new Error(`safety stickers (${name}): ${sel} is not visible`); }
+    await page.locator(sel).first().scrollIntoViewIfNeeded(); const c = await mid(sel); await page.mouse.click(c.x, c.y); };
+  const dragTo = async (from, to) => {
+    await page.locator(from).first().scrollIntoViewIfNeeded();
+    const a = await mid(from), b = await mid(to);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
+    await page.mouse.up();
+  };
+  const shot = f => page.screenshot({ path: path.join(OUT, `2c-${name}-${f}.png`) });
+  const cdp = await page.context().newCDPSession(page);
+  const zoomShot = async (sel, f) => {
+    const b = await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
+    const pad = 6, clip = { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + 2 * pad, height: b.height + 2 * pad, scale: 4 };
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true });
+    fs.writeFileSync(path.join(OUT, `2c-${name}-${f}-closeup.png`), Buffer.from(data, 'base64'));
+  };
+  const BOX = '.ship-box:not(.is-stacked)', TILE = '.supply-tile[data-supply="safety:safety"]';
+  const bench = () => page.evaluate(() => GW.ship.bench());
+  const openSupplies = async () => { if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') await tap('.ship-computer'); };
+  const tile = () => page.evaluate(() => { const t = document.querySelector('.supply-tile[data-supply="safety:safety"]'); if (!t) return null;
+    const b = t.querySelector('.safety-badge'), m = t.querySelector('.safety-minus').getBoundingClientRect();
+    return { badge: b.hidden ? null : b.textContent, minus: !t.querySelector('.safety-minus').hidden, mw: m.width, mh: m.height }; });
+  // The ink of one line of text: its baseline (a zero-size probe) less the glyphs' ascent, plus their descent.
+  const INK = `(el => { const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    el.appendChild(p); const base = p.getBoundingClientRect().bottom; p.remove();
+    const cs = getComputedStyle(el), cx = document.createElement('canvas').getContext('2d');
+    cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const m = cx.measureText(el.textContent), r = el.getBoundingClientRect();
+    return { top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent, boxTop: r.top, font: parseFloat(cs.fontSize) }; })`;
+  const slipGap = () => page.evaluate(`(() => { const ink = ${INK}; return [...document.querySelectorAll('.ship-board .ship-slip:not(.slip-note)')].map(s => {
+    const a = ink(s.querySelector('.slip-ship .slip-label')), b = ink(s.querySelector('.slip-town')); return (b.top - a.bottom) / b.font; }); })()`);
+  const labelTop = () => page.evaluate(`(() => { const ink = ${INK}, t = document.querySelector('${BOX} .addr-town'), a = ink(t); return { room: (a.top - a.boxTop) / a.font, fits: t.scrollWidth <= t.clientWidth, text: t.textContent }; })()`);
+  const send = async () => {
+    await tap('.ship-chain');
+    await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail('no report card'));
+  };
+  const closeCard = async () => {
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+  };
+  const arrive = async () => {
+    await tap('.ship-chain');
+    await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => fail('the driver did not arrive'));
+    await page.waitForTimeout(200);
+  };
+  const approve = async () => {
+    const b = await page.locator('.ship-board .ship-slip').nth(0).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(250);
+    const btn = await page.locator('.ship-slip-view .slip-stamp-btn[data-verdict="approved"]').boundingBox(); await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2);
+    await page.waitForTimeout(350); await page.keyboard.press('Escape');
+  };
+  // Packs the one order with its item and peanuts and closes the box (the item has no rule beyond peanuts).
+  const packOpen = async it => {
+    await tap('.ship-conveyor');
+    await dragTo(`.ship-menu-items .ship-tile[data-item="${it}"]`, BOX);
+    await page.keyboard.press('Escape');
+    await openSupplies();
+    await dragTo('.supply-tile[data-supply="supply:peanuts"]', BOX);
+  };
+  const closeBox = async () => { await page.keyboard.press('Escape'); await tap(BOX); if (await page.evaluate(() => GW.ship.boxState()) !== 'closed') fail('the box did not close'); };
+  const stamp = async rid => { await openSupplies(); await dragTo(`.supply-tile[data-supply="stamp:${rid}"]`, BOX); await page.waitForTimeout(350); };
+  const setTo = async n => {          // taps the tile or its minus until the bench box holds n
+    await openSupplies();
+    for (let k = 0; k < 14; k++) {
+      const have = (await bench()).safety;
+      if (have === n) return;
+      if (have < n) await tap(TILE); else await tap(TILE + ' .safety-minus');
+    }
+    fail(`could not set the box to ${n} stickers (has ${(await bench()).safety})`);
+  };
+
+  await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
+  await page.goto(URL + '?ship=1&debug=1');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100;
+    const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
+  await page.click('[data-view="shipping"]');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });   // on a phone it covers the conveyor
+  const realNames = await page.evaluate(() => GW.DESTINATIONS.places.map(p => p.name));
+  await page.evaluate(() => GW.DESTINATIONS.places.forEach(p => { p.name = 'Grit Spit and Fellers'; }));
+  // One item with no packing rule beyond peanuts that both regions buy, one order a board.
+  const it = await page.evaluate(() => { const D = GW.DESTINATIONS, buys = r => new Set([].concat(...D.places.filter(p => p.region === r).map(p => p.buys)));
+    const a = buys('gnomerica'), b = buys('gnohio'); const x = GW.CONFIG.items.find(i => a.has(i.id) && b.has(i.id) && (!i.pack || i.pack === 'soft') && i.group !== 'monsters');
+    GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); return x.id; });
+  const shelfOnly = () => page.evaluate(id => { GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.id === id ? 40 : 0; }); GW.CONFIG.shipping.orders.count = 1; }, it);
+  const deal = n => page.evaluate(n => { const out = []; for (let k = 0; k < n; k++) GW.ship.testDeal().forEach(o => out.push(o.safety)); return out; }, n);
+
+  // ---- regions 1 ----
+  const d1 = await deal(20);
+  if (d1.length < 60 || d1.some(n => n !== undefined)) fail('with 1 region orders asked for safety stickers: ' + [...new Set(d1)].join());
+  await shelfOnly();
+  await arrive();
+  if (await page.$('.ship-board .slip-safety')) fail('with 1 region a slip shows a safety sticker count');
+  if ((await page.$eval('.ship-board .ship-slip', s => s.getAttribute('aria-label'))).includes('safety')) fail('with 1 region a slip says safety stickers');
+  const g1 = await slipGap();
+  if (g1.some(g => !(g > 0))) fail('with 1 region the small slip\'s SHIP TO touches the town line: ' + g1.map(g => g.toFixed(2)));
+  if (name === 'phone') await zoomShot('.ship-board .ship-slip', 'slip-small-1-region');
+  await openSupplies();
+  if (await page.$(TILE)) fail('with 1 region the menu has a Safety stickers tile');
+  const rules1 = await page.$$eval('.ship-menu-supplies .ship-rule', r => r.length);
+  if (rules1 !== 4) fail(`with 1 region the Packing Rules bar has ${rules1} lines`);
+  await page.keyboard.press('Escape');
+  await approve(); await packOpen(it); await closeBox(); await stamp('gnomerica');
+  const lt1 = await labelTop();
+  if (!(lt1.room >= 0) || !lt1.fits) fail('with 1 region the label\'s town line is clipped: ' + JSON.stringify(lt1));
+  await page.keyboard.press('Escape');
+  await handToDriver(page); await page.waitForTimeout(800);
+  { const s0 = await page.evaluate(() => GW.game.s.stonks); await send();
+    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, why: GW.game.s.lastShift.rows.map(x => x.why.join('+')).join('|') }));
+    if (r.why !== '' || r.stonks !== s0 + 10) fail(`with 1 region a right box scored ${r.stonks - s0} "${r.why}"`); }
+  await closeCard();
+
+  // ---- regions 2 ----
+  await page.evaluate(() => { GW.game.s.regions = 2; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); GW.CONFIG.shipping.orders.count = 3; });
+  const d2 = await deal(20);
+  if (d2.length < 60 || d2.some(n => !(n >= 5 && n <= 10)) || !d2.includes(5) || !d2.includes(10)) fail('with 2 regions the counts were ' + [...new Set(d2)].sort().join());
+  if (await page.evaluate(() => GW.CONFIG.shipping.fleet.gnohio.driver.scale) !== 1.08) fail('the Gnohio driver is not 1.08');
+  await arrive();
+  { const sl = await page.evaluate(() => [...document.querySelectorAll('.ship-board .ship-slip:not(.slip-note)')].map((s, i) => {
+      const o = GW.ship.orders()[i], c = s.querySelector('.slip-safety-n');
+      return { want: o.safety, shown: c && +c.textContent, said: s.getAttribute('aria-label').includes(o.safety + ' safety stickers'), pic: !!s.querySelector('.slip-safety-pic') }; }));
+    if (!sl.length || sl.some(x => x.shown !== x.want || !x.said || !x.pic)) fail('a board slip\'s count: ' + JSON.stringify(sl)); }
+  const g2 = await slipGap();
+  if (g2.some(g => !(g > 0))) fail('with 2 regions the small slip\'s SHIP TO touches the town line: ' + g2.map(g => g.toFixed(2)));
+  await shot('board'); await zoomShot('.ship-board', 'board');
+  await zoomShot('.ship-board .ship-slip', 'slip-small');
+  { const b = await page.locator('.ship-board .ship-slip').nth(0).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
+  await page.waitForTimeout(300);
+  { const op = await page.evaluate(() => { const x = document.querySelector('.ship-slip-view .ship-slip .slip-safety-n'); return x && +x.textContent; });
+    if (op !== await page.evaluate(() => GW.ship.orders()[0].safety)) fail('the open slip shows ' + op); }
+  await shot('slip-open');
+  await page.keyboard.press('Escape');
+  await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => {}); await closeCard();
+
+  // One order a board, always asking for 7.
+  await shelfOnly();
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.count = [7, 7]; });
+  await arrive(); await approve(); await packOpen(it);
+  const rid = await page.evaluate(() => GW.ship.orders()[0].place.region);
+  { const rules2 = await page.$$eval('.ship-menu-supplies .ship-rule', r => r.map(x => x.textContent));
+    if (rules2.length !== 5 || !/Safety stickers/.test(rules2[4]) || !(await page.$('.ship-menu-supplies .ship-rule:last-child img[src*="safety_"]'))) fail('the Packing Rules bar: ' + rules2.join('|')); }
+  { const heads = await page.$$eval('.ship-menu-supplies .ship-menu-grid', g => g.map(x => [...x.querySelectorAll('.supply-tile')].map(t => t.dataset.supply).join(',')));
+    if (!heads.some(h => h === 'sticker:fragile,sticker:heavy,safety:safety')) fail('the Stickers section: ' + heads.join(' / ')); }
+  if ((await tile()).badge !== null || (await tile()).minus) fail('the tile shows a badge or minus with none on: ' + JSON.stringify(await tile()));
+  await dragTo(TILE, BOX);                                  // an open box shakes it off
+  if ((await bench()).safety !== 0) fail('a drag onto an open box put a sticker on');
+  await tap(TILE);                                          // none on: only picked up
+  if ((await bench()).safety !== 0) fail('a tap with none on put a sticker on');
+  await closeBox();
+  await openSupplies();
+  await dragTo(TILE, BOX);
+  let b = await bench(), t = await tile();
+  if (b.safety !== 1 || t.badge !== '1' || !t.minus) fail(`a drag onto the closed box: ${b.safety} on, badge ${t.badge}, minus ${t.minus}`);
+  if (t.mw < 44 || t.mh < 30) fail(`the minus button is ${t.mw}x${t.mh} px`);
+  const pool = await page.evaluate(() => GW.CONFIG.shipping.pack.safety.pool);
+  for (let k = 0; k < 11; k++) await tap(TILE);
+  b = await bench(); t = await tile();
+  if (b.safety !== 10 || t.badge !== '10') fail(`12 taps left ${b.safety} on, badge ${t.badge}`);
+  if (new Set(b.designs).size !== 10 || b.designs.some(d => !pool.includes(d))) fail('the designs: ' + b.designs.join());
+  await shot('menu-safety');
+  await tap(TILE + ' .safety-minus');
+  b = await bench();
+  if (b.safety !== 9 || (await tile()).badge !== '9') fail(`minus left ${b.safety}`);
+  const kept = b.designs.join();
+  await page.keyboard.press('Escape');
+  await tap(BOX);                                           // a tap on the box still reopens it
+  if (await page.evaluate(() => GW.ship.boxState()) !== 'open') fail('a tap on the box did not reopen it');
+  if (!await page.$eval(BOX + ' .box-safety-set', s => s.hidden)) fail('the stickers show on the open box');
+  await openSupplies(); await tap(TILE); await tap(TILE + ' .safety-minus');
+  if ((await bench()).safety !== 9) fail('a tap or minus changed an open box');
+  await page.keyboard.press('Escape');
+  await tap(BOX);
+  { const v = await page.evaluate(sel => { const s = document.querySelector(sel + ' .box-safety-set'); return { hidden: s.hidden, n: s.children.length, d: [...s.children].map(p => p.dataset.design).join() }; }, BOX);
+    if (v.hidden || v.n !== 9 || v.d !== kept) fail('after reopening and closing: ' + JSON.stringify(v)); }
+  // Bottom row first, from the right.
+  { const p = await page.$$eval(BOX + ' .box-safety', ps => ps.map(x => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.bottom]; }));
+    const okRow = p.slice(0, 5).every((q, i) => Math.abs(q[1] - p[0][1]) < 0.6 && (i === 0 || q[0] < p[i - 1][0])) && p[5][1] < p[0][1] - 1 && Math.abs(p[5][0] - p[0][0]) < 0.6;
+    if (!okRow) fail('the sticker rows: ' + JSON.stringify(p.map(q => q.map(v => +v.toFixed(1))))); }
+  await stamp(rid);
+  await page.keyboard.press('Escape');
+  for (const n of [5, 7, 10]) { await setTo(n); await page.keyboard.press('Escape'); await page.waitForTimeout(250); await shot(`box-${n}`); await zoomShot(BOX, `box-${n}`); }
+  const lt2 = await labelTop();
+  if (!(lt2.room >= 0) || !lt2.fits) fail('with 2 regions the label\'s town line is clipped: ' + JSON.stringify(lt2));
+  await zoomShot(BOX + ' .box-addr', 'label');
+  await setTo(7); await page.keyboard.press('Escape');
+  await handToDriver(page); await page.waitForTimeout(800);
+  const pts = await page.evaluate(r => GW.CONFIG.shipping.score.regions[r] || GW.CONFIG.shipping.score.regions.gnomerica, rid);
+  const score = async (want, wantWhy, wantCard) => {
+    const s0 = await page.evaluate(() => GW.game.s.stonks); await send();
+    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, why: GW.game.s.lastShift.rows.map(x => x.why.join('+')).join('|'), log: GW.game.s.lastShift.rows[0].log }));
+    const card = await page.$$eval('.ship-card .card-why', e => e.map(x => x.textContent).join('|'));
+    if (r.why !== wantWhy || r.stonks - s0 !== want || card !== wantCard) fail(`scored ${r.stonks - s0} "${r.why}" (card "${card}"), expected ${want} "${wantWhy}" ("${wantCard}")`);
+    return r;
+  };
+  const right = await score(pts.right, '', '');
+  // Each later trip: none, 6, and 8 (8 with no stamp, so the card's main reason is the count's).
+  for (const [n, why, card, stamped] of [[0, 'No safety stickers', 'No safety stickers', true], [6, 'Wrong sticker count', 'Wrong sticker count', true],
+    [8, 'Wrong sticker count+No stamp', 'Wrong sticker count +1', false]]) {
+    await closeCard(); await shelfOnly(); await arrive(); await approve(); await packOpen(it); await closeBox();
+    if (n) { await openSupplies(); await dragTo(TILE, BOX); await setTo(n); }
+    if (stamped) await stamp(await page.evaluate(() => GW.ship.orders()[0].place.region));   // this trip's own region
+    await page.keyboard.press('Escape');
+    await handToDriver(page); await page.waitForTimeout(800);
+    await score(-pts.wrong, why, card);
+    if (n === 6) await shot('card-wrong-count');
+  }
+  await closeCard();
+  // The log's two sticker lines, only when true (40 logs each way through the hand-off's own builder).
+  { const L = await page.evaluate(() => { const P = GW.CONFIG.shipping, pk = P.log.packing, yes = pk.find(p => p.when === 'safetyRight').text, no = pk.find(p => p.when === 'safetyWrong').text;
+      const o = { place: { name: 'Grit Spit and Fellers', region: 'gnohio' }, item: GW.econ.itemDef(GW.CONFIG.items[0].id), qty: 1, safety: 7 }, rec = n => ({ item: o.item.id, count: 1, inside: ['peanuts'], outside: [], safety: n, stamp: 'gnohio' });
+      const count = (n, ord) => { let y = 0, w = 0; for (let k = 0; k < 40; k++) GW.ship.testLog(ord, rec(n), n === 7, []).forEach(l => { if (l[1] === yes) y++; if (l[1] === no) w++; }); return [y, w]; };
+      return { right: count(7, o), none: count(0, o), wrong: count(9, o), off: count(0, Object.assign({}, o, { safety: undefined })) }; });
+    if (!L.right[0] || L.right[1] || L.none[0] || !L.none[1] || L.wrong[0] || !L.wrong[1] || L.off[0] || L.off[1]) fail('the log\'s sticker lines: ' + JSON.stringify(L)); }
+  await page.evaluate(names => { GW.DESTINATIONS.places.forEach((p, i) => { p.name = names[i]; }); const P = GW.CONFIG.shipping; P.orders.count = 3; P.pack.safety.count = [5, 10]; GW.game.s.regions = 1; }, realNames);
+  console.log(`safety stickers (${name}): 1 region none; 2 regions counts ${Math.min(...d2)} to ${Math.max(...d2)}, drag, taps to 10, badge, minus, reopen kept; 7 right (+${pts.right}), none, 6, 8 wrong; log lines; slip gap ${Math.min(...g1, ...g2).toFixed(2)} em, label room ${Math.min(lt1.room, lt2.room).toFixed(2)} em`);
+}
+
+// ONLY=safety,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet safety calm) runs just
+// those checks after the basic run, for working on one part; a full run (no ONLY) is what every commit needs.
+const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
 (async () => {
   const browser = await chromium.launch();
   const errors = [];
@@ -1643,22 +1883,23 @@ async function fleetCheck(page, errors, name) {
     const after = await page.evaluate(() => GW.game.s.itemsMade);
     if (after < before) errors.push(`${name}: save did not survive reload (${before} -> ${after})`);
 
-    if (name === 'desktop') await restCheck(page, errors);
-    if (name === 'desktop') await packCheck(page, errors);
-    if (name === 'desktop') await polishCheck(page, errors);
-    if (name === 'desktop') await leaveCheck(page, errors);
-    if (name === 'desktop') await fakeCheck(page, errors);
-    await elfCheck(page, errors, name);
-    await tutorialCheck(page, errors, name);
-    await regionCheck(page, errors, name, touch);
-    await regionOrderCheck(page, errors, name);
-    await fleetCheck(page, errors, name);
+    if (name === 'desktop' && want('rest')) await restCheck(page, errors);
+    if (name === 'desktop' && want('pack')) await packCheck(page, errors);
+    if (name === 'desktop' && want('polish')) await polishCheck(page, errors);
+    if (name === 'desktop' && want('leave')) await leaveCheck(page, errors);
+    if (name === 'desktop' && want('fake')) await fakeCheck(page, errors);
+    if (want('elf')) await elfCheck(page, errors, name);
+    if (want('tutorial')) await tutorialCheck(page, errors, name);
+    if (want('region')) await regionCheck(page, errors, name, touch);
+    if (want('regionOrder')) await regionOrderCheck(page, errors, name);
+    if (want('fleet')) await fleetCheck(page, errors, name);
+    if (want('safety')) await safetyCheck(page, errors, name);
 
     const version = await page.textContent('.footer');
     console.log(`${name}: ok  taps=${taps}  items=${after}  ${version.trim()}`);
     await ctx.close();
   }
-  await calmCheck(browser, errors);
+  if (want('calm')) await calmCheck(browser, errors);
   await browser.close();
   if (errors.length) { console.log('\nPROBLEMS:\n' + errors.join('\n')); process.exit(1); }
   console.log('\nAll clear.  Screenshots in tools/out/');

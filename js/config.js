@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.103';
+GW.VERSION = '0.2.0-draft.104';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -270,8 +270,9 @@ GW.CONFIG = {
       },
       // Gnohio (2b): the truck is the same shape and view, a little taller for its length (1.64 to 1 against 1.70 to
       // 1).  It draws as long as Gnomerica's (its art's length matches), with its rear on the same spot (xTo) and its
-      // lowest point on the same floor line (wide 76.18, tall 66.47), so it stands about 4% taller.  The driver: 1.05
-      // times Gnomerica's height (Claudia's draft, approved by Nathan 2026-12-07; he judges it in his test).  His
+      // lowest point on the same floor line (wide 76.18, tall 66.47), so it stands about 4% taller.  The driver: 1.08
+      // times Gnomerica's height (2c: Claudia's 2b review, approved by Nathan 2026-12-07; 1.05 read the same size as
+      // Gnomerica's driver, since he is narrower).  The elf follows, since his scale is of the driver's height.  His
       // happy feet sit 2.5 px left of his grumpy pose's at 400 px tall.  The fake truck shares the real one's canvas:
       // 99.2% of the outlines match with no fit.  The elf's hat tip and the driver's hat top sit within 1 px of each
       // other at the same height, so scale 1; his happy feet sit 4.5 px left of his grumpy pose's.
@@ -282,7 +283,7 @@ GW.CONFIG = {
         },
         driver: {
           img: 'assets/packing/driver_gnohio_grumpy.webp',
-          scale: 1.05,
+          scale: 1.08,
           happy: { img: 'assets/packing/driver_gnohio_happy.webp', shiftX: 1.25 }
         },
         tnp: {
@@ -407,7 +408,11 @@ GW.CONFIG = {
       // The ITEM line ("500 × Toilet Paper" and its picture, 1h): `size` in cqw of the slip's width.  The name and
       // picture stay together; when they do not fit beside the count, the count takes the line above, and a name
       // still wider than the line shrinks to fit, never below `min`.
-      itemFont: { size: 6.4, min: 4.6 }
+      itemFont: { size: 6.4, min: 4.6 },
+      // The safety sticker count (2c), from pack.safety.from unlocked regions: in the lower right space the stamp corner
+      // left on town-only slips, a red `label` like SHIP TO and ITEM over the count and a small sticker picture
+      // (pack.safety.icon), on the board and full size.  spoken = what the slip's spoken label adds ({n} = the count).
+      safety: { label: 'SAFETY STICKERS', spoken: '{n} safety stickers' }
     },
     // Packing (layer 1d).  Orders are packed one at a time, left to right; the box on the bench belongs to the
     // active order.  A tap on the conveyor opens the item menu (the junk `groups`, in shelf order).  Dragging a tile
@@ -465,6 +470,45 @@ GW.CONFIG = {
         jolt: 1,
         pat: { f: 260, to: 190, dur: 0.07, vol: 0.12, noiseHz: 1800, noiseDur: 0.05, noiseVol: 0.08 }
       },
+      // Safety stickers (2c, Gnohio's rule; Gnohio drafts 2 and 3 and "Safety stickers, the details," approved by Nathan
+      // 2026-12-07).  From `from` unlocked regions, every order from every region asks for a count picked evenly from
+      // `count` (min, max), printed on its slip and kept for the trip.  The Stickers section gets a Safety stickers tile
+      // after FRAGILE and HEAVY (its picture: the `tile` stickers slightly overlapped, drawn in code).  Dragging it onto a
+      // closed box puts one on (an open box shakes it off); once the bench box has one, each tap on the tile adds one,
+      // up to `max`.  A tap past `max`, or with no closed box on the bench, only shakes the box; with none on the box, a
+      // tap only shows the tile picked up.  The tile's badge shows how many are on the bench box, and its minus button
+      // peels the last one off (on a closed box; an open one only shakes).  Scoring wants the exact count: none is
+      // "No safety stickers", any other count "Wrong sticker count".
+      // Each sticker is a design from `pool` (hazard 03 to 08 and 10 to 19; 01 and 02 are FRAGILE and HEAVY and 09 is
+      // the Soft tag) at random, none twice on one box while the pool lasts, kept with the box.  img = the game copy,
+      // {n} = the pool number.  icon = the slip's and the Packing Rules bar's picture.
+      // On the box face (v0.3, docs/DESIGNS.md): the lower right, in rows of `perRow` from the bottom right, filling the
+      // bottom row first so no sticker moves as more go on.  Only while the box is closed; kept when it is reopened.  The
+      // label may cover them.  Numbers in % of the box's square canvas: the box art runs x 55 to 345 and y 53 to 346 of
+      // 400, its face 3 to 97% across (63.7 to 336.3 px) and 21 to 97% down (114.5 to 337.2 px).  Each sticker is 6.5%
+      // of the box's width (18.85 px, `width` 4.71) with the stamp's 4.5% gap (13.05 px) from the face's right and
+      // bottom, so the first sticker's right edge is at 323.25 px (center 313.8 px, `right` 78.45) and its bottom at
+      // 324.2 px (`bottom` 81.04).  step = [one column to the left, one row up]: the width plus the 2% gap (24.65 px,
+      // 6.16) and a sticker's height (18.85 x 128 / 90 = 26.8 px) plus the gap (32.6 px, 8.15).  Each goes on with
+      // FRAGILE's press and pat (`stickers.pressMs`, `.jolt`, `.pat`).
+      // Words: name = the tile's, minus = its button's spoken label, badge = the badge's spoken label ({n} = the count).
+      safety: {
+        from: 2,
+        count: [5, 10],
+        max: 10,
+        pool: ['03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19'],
+        img: 'assets/packing/safety_{n}.webp',
+        tile: ['03', '05', '06'],
+        icon: 'assets/packing/safety_06.webp',
+        perRow: 5,
+        right: 78.45,
+        bottom: 81.04,
+        width: 4.71,
+        step: [6.16, 8.15],
+        name: 'Safety stickers',
+        minus: 'Peel one safety sticker off',
+        badge: '{n} on the box'
+      },
       // The "Packing Rules" bar at the top of the supplies menu (1i): one line per rule, its icon (an inside
       // supply's id or a tag's id) and its words.  Draft wording (Claudia).  It always shows, whatever the
       // instructions setting (Nathan, 2026-11-23, 1l; this replaced 1j's hiding).
@@ -480,7 +524,9 @@ GW.CONFIG = {
           { icon: 'peanuts', text: 'Every box: packing peanuts.' },
           { icon: 'breakable', text: 'Breakable: bubble wrap and a FRAGILE sticker.' },
           { icon: 'heavy', text: 'Heavy: a HEAVY sticker.' },
-          { icon: 'soft', text: 'Soft: nothing to worry about!' }
+          { icon: 'soft', text: 'Soft: nothing to worry about!' },
+          // From pack.safety.from unlocked regions (2c, draft wording, Claudia): the safety sticker picture.
+          { icon: 'safety', text: 'Safety stickers: exactly as many as the slip says.', safety: true }
         ]
       },
       // The box shaking off something meant for the other side: `times` swings `pct` % of its width each way over
@@ -571,6 +617,7 @@ GW.CONFIG = {
       perfectTnp: -5,
       reasons: { item: 'Wrong item', noStamp: 'No stamp', wrongStamp: 'Wrong stamp', notPacked: 'Not packed',
         noPeanuts: 'No peanuts', noBubble: 'No bubble wrap', noFragile: 'No FRAGILE', noHeavy: 'No HEAVY',
+        noSafety: 'No safety stickers', wrongSafety: 'Wrong sticker count',     // 2c
         deniedReal: 'Denied a real order', approvedFake: 'Approved a fake', missedFake: 'Missed a fake',
         notApproved: 'Not approved', shippedTnp: 'Shipped to TNP' },
       caught: 'Caught a fake!',          // a right row's line for a fake DENIED, in green
@@ -578,7 +625,7 @@ GW.CONFIG = {
       kept: 'Kept from TNP',             // a right row's line for an elf's order not handed over (1m), in green
       // The report card shows a row's main reason, the first of these that applies, then `more` for the rest
       // ("No peanuts +1", draft, Claudia).  {n} = how many more.  The screen-reader label lists them all.
-      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noStamp', 'wrongStamp'],
+      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noSafety', 'wrongSafety', 'noStamp', 'wrongStamp'],
       more: ' +{n}'
     },
     // When every order's box is handed to the driver (1n), the chain glows and sways gently and a brass tag by its handle shows
@@ -680,7 +727,9 @@ GW.CONFIG = {
       },
       // Packing lines, each used only when its `when` is true for the box: peanuts / noPeanuts (in the box or not),
       // bubble (bubble wrap in it), fragile / heavy (the sticker on it), heavyBare (a Heavy item with no HEAVY
-      // sticker), soft (a Soft item), many (the order's count is `manyAt` or more).
+      // sticker), soft (a Soft item), many (the order's count is `manyAt` or more), safetyRight / safetyWrong (2c: an
+      // order asking for safety stickers got exactly its count, or none or another count; Gnohio lore v0.1, approved by
+      // Nathan 2026-12-07).
       manyAt: 100,
       packing: [
         { when: 'peanuts', text: 'Hit a big bump.  The packing peanuts kept everything snug.' },
@@ -690,7 +739,9 @@ GW.CONFIG = {
         { when: 'heavy', text: 'Two gnomes lifted the HEAVY box together.  Teamwork!' },
         { when: 'heavyBare', text: 'Someone tried to lift the box with one hand.  Ouch.' },
         { when: 'soft', text: 'The box was very squishy.  The driver used it as a pillow at a red light.' },
-        { when: 'many', text: '{count} of them?  {town} must really need {item}.' }
+        { when: 'many', text: '{count} of them?  {town} must really need {item}.' },
+        { when: 'safetyRight', text: 'The box had so many safety stickers, the driver felt safer just looking at it.' },
+        { when: 'safetyWrong', text: 'The driver counted the safety stickers twice and frowned both times.' }
       ],
       // End lines by the box's result: right (one of the two, at random), item (Wrong item), noStamp (No stamp), and
       // other (any other miss).

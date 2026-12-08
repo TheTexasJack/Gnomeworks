@@ -1,6 +1,6 @@
 # Work order: Packing Line 2c, safety stickers, and the phone slip and label fixes (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-07.  **Approved by:** Nathan, 2026-12-07 ("Approved! ready to continue.")
 **Model:** Opus 5.5
 
@@ -70,4 +70,54 @@ Gnohio's rule.  From two unlocked regions, every slip prints how many safety sti
 - The smoke test passes and the screenshots exist.
 
 ## Result (filled in by Claude Code)
+
+Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-07, as **v0.2.0-draft.104**.  **Build time:** about 90 minutes, 22:12 to 23:42 CST.  The smoke test took about 60 minutes of that: two full runs (about 12.5 minutes each; the first caught the 2a and 2b checks failing, below) and four shorter runs of just the new or affected checks (3 to 10 minutes each).  Coding, art, and docs took the other 30.
+
+**Game copies** (`assets/packing/`, commands in `docs/ASSETS.md`): `safety_03` to `safety_08` and `safety_10` to `safety_19`, 16 files, 88 to 101 x 128, 6 to 7 KB each, made the way FRAGILE and HEAVY were (`art.py sheet --keep-shape --size 128 --pad 0`, cropped tight).  Hazard 01, 02, and 09 stay out of the pool.  Checklist 16 updated.
+
+**What was built** (all numbers and words in `CONFIG.shipping.pack.safety`, `slip.safety`, `score`, `pack.chart`, and `log`):
+
+- **The rule:** `safety.from: 2`.  From 2 unlocked regions every order (GRIP, glitter fake, and elf) gets a count picked evenly from `safety.count: [5, 10]`, kept for the trip.  With 1 region nothing in this order shows.
+- **The slip:** a red SAFETY STICKERS label (on two lines), the count in big bold type, and a small sticker (`safety_06`, the snowflake), in the lower right space the stamp corner left, on the board and full size.  The spoken label adds "7 safety stickers".  On the phone's small board slip the count is about 4 CSS px tall (12 device px at 3x) and reads in the close-up.
+- **The tile:** Safety stickers, after FRAGILE and HEAVY, its picture three pool stickers (03, 05, 06) slightly overlapped and turned, drawn in code; the drag ghost shows the same.  A drag onto a closed box puts one on, an open box shakes.  With at least one on, each tap adds one up to 10; past 10, or with the box open, a tap shakes.  With none on, a tap only shows the tile picked up.  A red badge in the tile's top right corner shows the count on the bench box.  The minus is a 52 x 32 px pill button under the tile's name and peels the last one off a closed box (an open box shakes).  Badge and minus hide at 0; the minus keeps its space, so the tile does not jump when the first one goes on.
+- **On the box:** each sticker is a random pool design, none twice on one box (16 designs, at most 10 stickers), kept with the box, so reopening, closing, a layout change, and the stack all show the same ones.  Box face v0.3 numbers: 6.5% of the box's width, the stamp's 4.5% gap from the face's right and bottom, 2% between, rows of 5.  They draw under the label, only while the box is closed, with FRAGILE's press, jolt, and pat.  Measured against the label at 10 stickers, the top row clears the label by about 9 px of the 400 px canvas, so the label does not cover them on the plain box.
+- **Scoring:** the exact count is right; none is "No safety stickers", any other count "Wrong sticker count", at the region's `wrong`.  The main-reason order is the order's list.  Elf trips are unchanged.
+- **Packing Rules bar:** from 2 regions, a fifth line with the snowflake sticker: "Safety stickers: exactly as many as the slip says."  It follows the bar's open and minimize rules.
+- **Shipping log:** the two approved lines (`safetyRight`, `safetyWrong`), each only when true.  The road lines wait for 2d.
+- **Phone fixes:** the small slip's SHIP TO gets 0.9% of the slip's height below it, so its letters end above the town's (measured gap 0.42 of the town's font size, both layouts, 1 and 2 regions).  Each label line gets `padding-top: .3em` inside its clip, so the long town line keeps its top edge.  The line's bottom stays on its ruled line, and the shrink-to-fit still works.
+- **Gnohio's driver:** `fleet.gnohio.driver.scale` 1.08.  The elf grows with him, since his scale is of the driver's height, so his hat tip still meets the driver's hat top.  The hand tag follows on its own.
+
+**Smoke test:** `node tools/smoke-test.js` passes ("All clear", desktop and phone).  The new `safetyCheck` runs on both layouts:
+
+- regions 1: 60 dealt orders with no count, no count on the slip or in its spoken label, no tile, 4 rule lines, and a right box scores right.
+- regions 2: 60 dealt orders all from 5 to 10, both ends seen.  Every board slip shows and says its count, and the open slip shows it too.  A drag onto an open box shakes and puts none on.  A tap with none on does nothing.  A drag onto the closed box puts one on, with badge 1 and the minus showing (at least 44 x 30 px).  11 more taps stop at 10 with badge 10 and 10 different designs.  Minus leaves 9.  A tap on the box reopens it, where the stickers hide and a tap or minus changes nothing.  Closing it shows the same 9 designs, with the bottom row filled first from the right.  The rule's fifth line has the sticker picture.  The Stickers section reads FRAGILE, HEAVY, Safety stickers.
+- Scoring with a count of 7: 7 scores the region's `right`.  None scores "No safety stickers".  6 scores "Wrong sticker count".  8 with no stamp scores "Wrong sticker count+No stamp", and the card shows "Wrong sticker count +1".
+- The log: 40 logs each through the hand-off's own builder (`GW.ship.testLog()`).  The right line shows only on a right count, the wrong line only on none or a wrong count, and neither shows on an order without a count.
+- The phone fixes, at "Grit Spit and Fellers" on every town, 1 region and 2: SHIP TO's letters end above the town line's (glyph measurements from a baseline probe), and the label's town line has room above its letters inside its clip and still fits its width.
+- The Gnohio driver's scale is 1.08.
+- **Changed in older checks:** `regionOrderCheck` (2a) and `fleetCheck` (2b) pack boxes at 2 regions without stickers, so they now turn the sticker rule off for their run (`pack.safety.from` 99).  Without that they failed with "No safety stickers", as they should.  `safetyCheck` covers the stickers.
+- **New for working on one part:** `ONLY=safety,fleet node tools/smoke-test.js` runs just the named checks.  A full run is still what every commit needs.
+- **What I did not check:** that the two layout checks would have failed on draft.103's CSS.  The draft.103 close-ups show the overlap, and the draft.104 close-ups show it gone.
+
+**Screenshots** (`tools/out/`, Day, regions 2, every town renamed "Grit Spit and Fellers"; `<l>` is `desktop` or `phone`; each `-closeup` is 4x):
+
+- The board with counts: `2c-<l>-board.png`, `2c-<l>-board-closeup.png`.
+- A slip full size: `2c-<l>-slip-open.png`.
+- The menu with the tile and its badge (10): `2c-<l>-menu-safety.png`.
+- A closed box with 5, 7, and 10 under the label: `2c-<l>-box-5.png`, `-box-7.png`, `-box-10.png`, each with a `-closeup`.
+- A report card with "Wrong sticker count": `2c-<l>-card-wrong-count.png`.  It shows the "Wrong sticker count" row of the 6-sticker trip.
+- The small slip at the longest town name: `2c-<l>-slip-small-closeup.png` (2 regions) and `2c-<l>-slip-small-1-region-closeup.png` (phone).
+- The label at the longest town name: `2c-<l>-label-closeup.png`.
+
+**How the menu fits on a phone:** the Stickers row is now taller, because the minus row stretches FRAGILE and HEAVY to match (about 96 px against the Packing row's 52).  On a 390 px phone the Packing and Stickers sections fill the menu, and Stamps needs a scroll, as it already did.  The pinned PACKING heading still shows over the tiles (already in TASKS).  For the layout pass: the minus could sit beside the badge instead of under the name, which would bring the row back to its old height.
+
+**Calls for Nathan (Claude Code's picks are in place):**
+
+1. **Bottom row first.**  The order says "rows of 5 from the bottom right, per box face v0.3".  The mock draws 7 as a full top row with 2 under it.  I fill the bottom row first, so no sticker jumps up a row when the 6th goes on.  It is a one-line change if you want the mock's look.
+2. **No repeated design on one box** while the pool lasts.  They are still picked at random.
+3. **The slip and rule picture** is the snowflake sticker (`safety.icon`).  The tile's three are 03, 05, and 06.  I kept the skull, radioactive, and explosive designs out of those pictures, though they stay in the pool.
+4. **Reload:** designs are kept with the box through reopening, layout changes, and the stack.  A page reload ends the trip, as before, so nothing from a trip survives a reload.
+5. **Minus on an open box shakes** and peels nothing, since the stickers are hidden then, like any outside mark.
+
+Nothing was installed.  FRAGILE, HEAVY, the stamps, the other box face corners, truck placement, the unlock, the tutorial, and the road lines are unchanged.
 

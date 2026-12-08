@@ -342,6 +342,7 @@ Work orders and drivers are two separate calls.
 - **A small minus button on the tile peels one off.**
 - **A tap on the box still reopens it,** as before.
 - Gnohio's shipping log lines (road and the two safety sticker packing lines) are approved: [lore/shipping-log-gnohio-v0.1.md](lore/shipping-log-gnohio-v0.1.md).
+- **Built in 2c (draft.104):** all of the above, from 2 unlocked regions (`CONFIG.shipping.pack.safety`), with the two packing log lines.  The stickers fill the box face's lower right from the bottom right, the bottom row first, so none moves as more go on.
 
 **The Gnohio build, in small orders (Claudia's draft, 2026-12-07):** 2a, orders, stamps, the slip, the label, and scoring follow the unlocked regions; 2b, Gnohio's truck, driver, fake truck, and elf, a random driver from the unlocked regions, and their placement pass; 2c, safety stickers; 2d, Gnohio's tutorial page with the unlock card, and Gnohio's shipping log lines; 2e, the real unlock (5 good shifts open Gnohio).
 
