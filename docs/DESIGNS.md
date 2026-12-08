@@ -274,7 +274,7 @@ Work orders and drivers are two separate calls.
 - **How much one package ships (1h, Nathan, 2026-11-23):** each shipped box takes its recorded count off the shelf, never below the display copy.  "Deduct it."
 - **Rotation:** a pile only drops by what was ordered, so the next shift can still be filled; a pile at 1 is skipped until it grows back.
 - **Score:** each correct order lifts our Stonks by an amount set by region difficulty, never by pile size.
-- **Reading a slip (approved 2026-11-22):** the order board shows the three slips small; tapping one opens it full size to read.  The region stamp corner stays visible at small size.
+- **Reading a slip (approved 2026-11-22):** the order board shows the three slips small; tapping one opens it full size to read.  ~~The region stamp corner stays visible at small size.~~  From Gnohio, slips show the town only, with no region name and no stamp corner (Nathan, 2026-12-07; see "Gnohio" below).
 
 **Ideas on the table (drafts, build in this order)**
 
@@ -326,7 +326,16 @@ Work orders and drivers are two separate calls.
 - **The unlock card's postcards (Nathan, 2026-11-23):** a stack of the region's three postcards, slightly fanned; a tap brings the next one to the top (Claudia's draft of the tap).  Every region has three.
 - **Build order (Nathan, 2026-11-23, approved):** the unlock card and the in-room map are built first with a test button only; real players cannot unlock Gnohio until the Gnohio build turns it on.
 - **The wall map (Nathan, 2026-11-23):** a hybrid.  His clean torn-parchment map (`art-masters/packing-line/05-wall-map/map_clean.png`) sits inside the room's empty upper parchment frame; Night uses the code dim like the slips.  Mocks v0.2 in `docs/art-style/references/`.
-- **Still Claudia's drafts for Gnohio:** slips show the town only, and the label's region line comes from the player's stamp.
+**Gnohio (Claudia's drafts, approved by Nathan 2026-12-07: "I like these.  These are all approved.")**
+
+1. **Town-only slips:** from Gnohio, slips show the town only, with no region name and no stamp corner, so the town is the reading challenge.  The box label's region line comes from the player's stamp.  (Replaces "the region stamp corner stays visible at small size," 2026-11-22.)
+2. **The safety sticker count is printed on the slip,** from 5 to 10.
+3. **One drag puts the first safety sticker on, then each tap adds one,** filling the box face's lower right in rows of 5 (box face v0.3).
+4. **Gnohio orders stay at 1 item.**  Multi-item boxes and the box contents screen start with Gnafrica, so Gnohio adds one new rule.
+5. **The unlock card is the unlock moment for now.**  The Daily Cog takes the job over when it is built, and the expedition comes later.
+6. **Gnohio's tutorial page (the safety sticker rule) shows with the unlock card,** so the new region and its new rule arrive on one screen.
+
+**The Gnohio build, in small orders (Claudia's draft, 2026-12-07):** 2a, orders, stamps, the slip, the label, and scoring follow the unlocked regions; 2b, Gnohio's truck, driver, fake truck, and elf, a random driver from the unlocked regions, and their placement pass; 2c, safety stickers; 2d, Gnohio's tutorial page with the unlock card, and Gnohio's shipping log lines; 2e, the real unlock (5 good shifts open Gnohio).
 
 **Good shift (Nathan, 2026-11-23, liked; count still a draft):** a shift where every row on the card scores ✔, so an approved glitter fake spoils it (Claudia's ruling on 1q call 3, approved by Nathan 2026-11-23).  TNP trips count neither way.  Claudia's draft: 5 good shifts open Gnohio (counted in the save, number in `js/config.js`).  The tutorial's first page explains it.
 
