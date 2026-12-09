@@ -8,8 +8,7 @@ Last updated 2026-12-09, at v0.2.0-draft.107 (2f).  **Paused by Nathan 2026-12-0
     - [x] Gnomerica (layer 1, 1a to 1r, draft.70 to draft.101).
     - [x] Gnohio (2a to 2e, draft.102 to draft.106, 2026-12-07 and 08).
     - [x] 2f (draft.107): warning stamps (SHARP, ELECTRONICS) replace the counted safety stickers (Nathan, 2026-12-09).  Reviewed by Claudia 2026-12-09.
-    - [ ] 2g: phone polish (the sideways sign, the Gnohio picture).  Drafted 2026-12-09, v0.2.
-    - [ ] **Parked until a tester hits it again (2026-12-09):** the map viewer on a pinch-zoomed page.  Nathan's first screenshot (06:02, the tabs cut off on the right) had the close button off screen; Claudia reproduced it with the page zoomed to 1.25 on a 412 px phone (visible width 330 px, button at x 356 to 402).  Nathan's retest (10:00, portrait and landscape, at fit and zoomed inside the map) showed the button every time.  The fix, if needed: size the viewer to `visualViewport`, plus a tap outside the map and the back button to close it.
+    - [ ] 2g: phone polish (the sideways sign, the map viewer on a page zoomed before it opens, the Gnohio picture).  Approved by Nathan 2026-12-09, v0.3.
     - [ ] After 1.0: a real landscape layout for phones (Nathan, 2026-12-09: "It can be after 1 since it's just layout cleanup").  The 2g sign promises it.
     - [ ] A housekeeping order first (the supplies menu layout pass, the smoke test running both layouts at once).
     - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
