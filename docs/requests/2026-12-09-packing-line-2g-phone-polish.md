@@ -1,6 +1,6 @@
 # Work order: Packing Line 2g, phone polish: the sideways sign, the map viewer on a zoomed page, and the Gnohio picture (v0.3)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09 (v0.2 trimmed the map viewer fix; v0.3 puts it back after Nathan reproduced it).  **Approved by:** Nathan, 2026-12-09 ("so yes, if you want to fix that.")
 **Model:** Opus 5.5
 
@@ -112,3 +112,12 @@ Phone fixes: the map always closes, and phones held sideways get a heads-up sign
 - The Packing Line is still in testing: add ?ship=1 to the end of the game's address.
 ```
 
+
+## Review (Claudia, 2026-12-09)
+
+Accepted as built.  Read the diff, the Result, and the release note.  The sign's words sit in a fixed space on the banner, so under Nathan's review rule it got one targeted cloud run (`ONLY=phone`): "All clear," and the cloud's 915 x 412 screenshot shows the sign clear of the cog counter.
+
+- The sign, the map viewer sized to what the player can see, the tap outside, the closing tap kept from the room, and the same fix for the book and the unlock card all match the order.  Reproducing the bug headless before fixing it was the right move.
+- **Call 1 (sideways, "Got it!" sits below the screen with no way to scroll, even without zoom):** this one is a trap, beyond a layout nicety, since a first-time page can leave a sideways player stuck.  **Ruling:** fix it in the next order (2h): the pages and the card scroll inside themselves when taller than the screen.  The real landscape layout still waits until after 1.0.
+- **Call 2 (SHARP reads as thin lines):** leave it.  Nathan judged the stamp readable even small (2026-12-09).  If it ever needs to stand out, a heavier stroke in the SVG does it at the same size on the box.
+- **The release note:** Claudia took out "Thanks Nathan for tracking it down," since Nathan posts the note himself (1,423 characters).  He can put it back if he wants it.

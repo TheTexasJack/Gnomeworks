@@ -8,7 +8,8 @@ Last updated 2026-12-09, at v0.2.0-draft.108 (2g).  **Paused by Nathan 2026-12-0
     - [x] Gnomerica (layer 1, 1a to 1r, draft.70 to draft.101).
     - [x] Gnohio (2a to 2e, draft.102 to draft.106, 2026-12-07 and 08).
     - [x] 2f (draft.107): warning stamps (SHARP, ELECTRONICS) replace the counted safety stickers (Nathan, 2026-12-09).  Reviewed by Claudia 2026-12-09.
-    - [x] 2g (draft.108): phone polish (the sideways sign, the map viewer on a page zoomed before it opens, the Gnohio picture).  The tutorial page and the unlock card got the same zoom fix.  Awaiting Claudia's review and Nathan's phone test.
+    - [x] 2g (draft.108): phone polish (the sideways sign, the map viewer on a page zoomed before it opens, the Gnohio picture).  The tutorial page and the unlock card got the same zoom fix.  Reviewed by Claudia 2026-12-09.
+    - [ ] 2h: sideways How to Ship pages and the unlock card scroll to their button (the 2g trap), and a faster smoke test.  Drafted 2026-12-09.
     - [ ] After 1.0: a real landscape layout for phones (Nathan, 2026-12-09: "It can be after 1 since it's just layout cleanup").  The 2g sign promises it.  Found in 2g: sideways (915 x 412, no zoom), the tutorial page and the unlock card are taller than the screen and their "Got it!" sits below the bottom edge, with no way to scroll to it.
     - [ ] A housekeeping order first (the supplies menu layout pass, the smoke test running both layouts at once).
     - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
