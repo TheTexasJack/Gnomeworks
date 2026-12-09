@@ -75,7 +75,7 @@ Four fixes to what 3a built, all from 3 unlocked regions (debug only until 3e). 
 4. **The widened block** applies to town-only slips only (every slip at 3 regions); a slip that still shows a stamp corner keeps the block's 2a width and uses the same line building.
 5. **Screenshot names** keep the `3a-` prefix of the pass they come from; the new ones are `-contents-3a1` and `-slip-longest`.
 
-**Release note** (`docs/releases/v0.2.0-draft.112.md`, 446 characters):
+**Release note** (`docs/releases/v0.2.0-draft.112.md`, 450 characters):
 
 ```
 **Gnomeworks v0.2.0-draft.112** (2026-12-09)
