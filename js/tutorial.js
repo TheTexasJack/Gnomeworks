@@ -126,6 +126,7 @@ GW.tutorial = (function () {
     }
     view.hidden = false;
     fitter.start();
+    panel.scrollTop = 0;                          // a page too tall for a sideways phone scrolls; each opens at its top (2h)
     shownAt = performance.now();
     gotIt.focus({ preventScroll: true });
   }

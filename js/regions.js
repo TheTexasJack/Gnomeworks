@@ -340,6 +340,7 @@ GW.regions = (function () {
     cRule.hidden = !cPage || (cMode === 'next' && cStep === 'card');
     cGot.textContent = cPage && cMode === 'next' && cStep === 'card' ? P.tutorial.next : P.tutorial.gotIt;
     cPanel.setAttribute('aria-label', onPage ? cPage.title : R.card.heading + ' ' + regionDef(cRegion).name);
+    cPanel.scrollTop = 0;                          // a card too tall for a sideways phone scrolls; each step opens at its top (2h)
   }
   // The stack: postcards in DOM order bottom to top; each takes the tilt of its place.
   function tiltStack() {
@@ -399,6 +400,7 @@ GW.regions = (function () {
     tiltStack();
     cEl.hidden = false;
     cFit.start();
+    cPanel.scrollTop = 0;
     cOpen = true;
     cShownAt = performance.now();
     cGot.focus({ preventScroll: true });

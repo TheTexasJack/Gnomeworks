@@ -2222,8 +2222,9 @@ async function gnohioCheck(page, errors, name, touch) {
   console.log(`gnohio (${name}): debug bar on screen; none at 1 region; card ${mode} (page text ${c.textPx ? c.textPx.toFixed(1) : '?'} px); seen after fakes; book 6 / 6; reset and old save once; road lines ${gn}/30`);
 }
 
-// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock calm) runs just
-// those checks after the basic run, for working on one part; a full run (no ONLY) is what every commit needs.
+// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock calm phone
+// sideways) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
+// commit needs.  calm, phone (the 2g phone polish), and sideways run as passes of their own beside the basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
 // Phone polish (2g).  The sideways sign: at 915 x 412 on a touch screen it shows over the banner, clear of the cog
 // counter, adds no height (the room's top stays put when it goes), and a tap hides it; at 412 x 915, 1280 x 800 (no
@@ -2350,84 +2351,305 @@ async function phoneCheck(browser, errors) {
   console.log('phone polish: sideways sign, zoomed map, book, and card ok');
 }
 
+// Sideways pages (2h).  At 915 x 412 on a touch screen with no zoom, a first How to Ship page (welcome, on a fresh
+// save) and Gnohio's unlock card (with its rule page) are taller than the screen: a finger swipe on the page scrolls
+// it until "Got it!" (or "Next ›") is on screen, and a tap on it works.  Every page in the book and each step of the
+// card can be scrolled to its button there, and a mouse wheel scrolls a page too (915 x 412 without touch).  At
+// 412 x 915 (touch) and 1280 x 800 no page and no card step scrolls, and each button sits inside its page, as at
+// draft.108.  Screenshots of the welcome page and the card at 915 x 412, at the top and scrolled to the button.
+async function sidewaysCheck(browser, errors) {
+  const fail = m => errors.push('sideways pages: ' + m);
+  // The page on screen: '.tut-view:not(.reg-view) .tut-page' (a How to Ship page) or '.reg-page' (the unlock card).
+  const TUT = '.tut-view:not(.reg-view) .tut-page', CARD = '.reg-page';
+  const measure = (page, sel) => page.evaluate(q => {
+    const p = document.querySelector(q), b = p.querySelector('.tut-got'), r = p.getBoundingClientRect(), g = b.getBoundingClientRect(), cs = getComputedStyle(p);
+    const inner = [r.top + parseFloat(cs.borderTopWidth), r.bottom - parseFloat(cs.borderBottomWidth)];
+    return { panel: [r.left, r.top, r.right, r.bottom], inner, btn: [g.left, g.top, g.right, g.bottom], text: b.textContent,
+      scroll: p.scrollTop, room: p.scrollHeight - p.clientHeight, vh: innerHeight, vw: innerWidth,
+      btnShows: g.top >= inner[0] - 1 && g.bottom <= inner[1] + 1 && g.top >= 0 && g.bottom <= innerHeight + 1 && g.height > 10 };
+  }, sel);
+  // A finger swipe up on the page's left edge (clear of the centered button), from 70% to 30% of its visible height.
+  const swipe = async (page, cdp, sel) => {
+    const m = await measure(page, sel);
+    const x = m.panel[0] + 40, top = Math.max(m.inner[0], 0), bot = Math.min(m.inner[1], m.vh), y0 = top + (bot - top) * 0.7, y1 = top + (bot - top) * 0.3;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+    for (let k = 1; k <= 8; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + (y1 - y0) * k / 8 }] }); await page.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(250);
+  };
+  // Swipes until the button shows (at most 8); returns the last measure.
+  const swipeToButton = async (page, cdp, sel) => {
+    let m = await measure(page, sel);
+    for (let k = 0; k < 8 && !m.btnShows; k++) { await swipe(page, cdp, sel); m = await measure(page, sel); }
+    return m;
+  };
+  const tapButton = async (page, m) => { await page.waitForTimeout(450); await page.touchscreen.tap((m.btn[0] + m.btn[2]) / 2, (m.btn[1] + m.btn[3]) / 2); await page.waitForTimeout(150); };
+  const start = async (ctx, query, seen) => {
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(`sideways pages page error: ${e.message}`));
+    await page.goto(URL + query);
+    await page.waitForTimeout(500);
+    await page.evaluate(seen => { GW.state.save = () => true; const T = GW.CONFIG.shipping.tutorial, s = GW.game.s; s.tutorial = { seen: {} };
+      if (seen) T.pages.forEach(p => { if (!p.region || seen === 'all') s.tutorial.seen[p.id] = true; }); }, seen);
+    await page.evaluate(() => { const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; });
+    await page.click('[data-view="shipping"]');
+    await page.waitForTimeout(400);
+    return page;
+  };
+  // Each page of the book and each step of the card at one size: can the button be brought on screen (scrolled to
+  // the end), and does anything scroll?  { id: { room, reach } }.
+  const everyPage = async (page) => {
+    const out = {};
+    await page.evaluate(() => GW.tutorial.openBook());
+    await page.waitForTimeout(200);
+    for (let k = 0; k < 12 && await page.evaluate(() => GW.tutorial.isOpen()); k++) {
+      const id = await page.evaluate(() => GW.tutorial.current());
+      const a = await measure(page, TUT);
+      await page.evaluate(q => { const p = document.querySelector(q); p.scrollTop = p.scrollHeight; }, TUT);
+      const b = await measure(page, TUT);
+      out[id] = { room: a.room, reach: b.btnShows, top: a.scroll };
+      await page.evaluate(q => { document.querySelector(q).scrollTop = 0; }, TUT);
+      if (await page.evaluate(() => { const b = document.querySelector('.tut-view:not(.reg-view) .tut-step:last-child'); return !b || b.disabled; })) break;
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(120);
+    }
+    await page.keyboard.press('Escape');
+    return out;
+  };
+  const sideways = { width: 915, height: 412 };
+
+  // 1. A first page by touch: the welcome page on a fresh save.
+  {
+    const ctx = await browser.newContext({ viewport: sideways, hasTouch: true, isMobile: true });
+    const page = await start(ctx, '?ship=1', null);
+    const cdp = await ctx.newCDPSession(page);
+    if (await page.evaluate(() => GW.tutorial.current()) !== 'welcome') fail('the welcome page did not show at 915 x 412');
+    else {
+      const a = await measure(page, TUT);
+      if (a.scroll !== 0) fail(`the welcome page did not open at its top (${a.scroll})`);
+      if (a.panel[1] < -1 || a.panel[3] > a.vh + 1) fail('the welcome page is taller than the screen: ' + JSON.stringify(a.panel));
+      await page.screenshot({ path: path.join(OUT, '2h-page-915x412-top.png') });
+      const b = await swipeToButton(page, cdp, TUT);
+      if (!b.btnShows) fail(`swipes did not bring "Got it!" on screen (scrolled ${b.scroll} of ${b.room}): ` + JSON.stringify(b));
+      if (a.room > 0 && b.scroll <= 0) fail('a swipe did not scroll the welcome page');
+      await page.screenshot({ path: path.join(OUT, '2h-page-915x412-button.png') });
+      if (a.room <= 0) console.log('sideways pages: note, the welcome page fits 915 x 412 without scrolling');
+      if (b.btnShows) {
+        await tapButton(page, b);
+        if (await page.evaluate(() => GW.tutorial.current()) === 'welcome') fail('a tap on "Got it!" after scrolling did not close the welcome page');
+        else if (!await page.evaluate(() => GW.tutorial.hasSeen('welcome'))) fail('the welcome page closed but is not seen');
+      }
+      var firstRoom = a.room;
+    }
+    // Every page of the book can be scrolled to its button.
+    await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); });
+    const all = await everyPage(page);
+    const ids = Object.keys(all);
+    if (ids.length !== await page.evaluate(() => GW.CONFIG.shipping.tutorial.pages.length)) fail('the book did not step through every page: ' + ids.join());
+    ids.filter(id => !all[id].reach || all[id].top !== 0).forEach(id => fail(`book page ${id} at 915 x 412: ` + JSON.stringify(all[id])));
+    // The book opened on a page scrolled down reopens at its top.
+    await ctx.close();
+    var bookRooms = ids.map(id => all[id].room);
+    var welcomeRoom = firstRoom;
+  }
+
+  // 2. Gnohio's unlock card by touch, every step to its button.
+  {
+    const ctx = await browser.newContext({ viewport: sideways, hasTouch: true, isMobile: true });
+    const page = await start(ctx, '?ship=1&debug=1', 'shifts');
+    const cdp = await ctx.newCDPSession(page);
+    await page.evaluate(() => [...document.querySelectorAll('.debug-bar button')].find(b => b.textContent === GW.CONFIG.shipping.regions.debug.unlock).click());
+    await page.waitForTimeout(500);
+    const cp = await page.evaluate(() => GW.regions.cardPage());
+    if (!await page.evaluate(() => GW.regions.cardOpen()) || !cp) fail('Gnohio\'s card with its rule page did not show at 915 x 412: ' + JSON.stringify(cp));
+    else {
+      const steps = [];
+      for (let k = 0; k < 3 && await page.evaluate(() => GW.regions.cardOpen()); k++) {
+        const step = (await page.evaluate(() => GW.regions.cardPage())).step;
+        const a = await measure(page, CARD);
+        if (a.scroll !== 0) fail(`the card's ${step} step did not open at its top (${a.scroll})`);
+        if (a.panel[1] < -1 || a.panel[3] > a.vh + 1) fail(`the card's ${step} step is taller than the screen: ` + JSON.stringify(a.panel));
+        if (k === 0) await page.screenshot({ path: path.join(OUT, '2h-card-915x412-top.png') });
+        const b = await swipeToButton(page, cdp, CARD);
+        if (!b.btnShows) { fail(`swipes did not bring "${b.text}" on the card's ${step} step on screen: ` + JSON.stringify(b)); break; }
+        if (a.room > 0 && b.scroll <= 0) fail(`a swipe did not scroll the card's ${step} step`);
+        if (k === 0) await page.screenshot({ path: path.join(OUT, '2h-card-915x412-button.png') });
+        steps.push(`${step} ${Math.round(a.room)} px${a.room > 0 ? ' scrolled' : ''} "${b.text}"`);
+        await tapButton(page, b);
+        const after = await page.evaluate(() => ({ open: GW.regions.cardOpen(), p: GW.regions.cardPage() }));
+        if (after.open && after.p && after.p.step === step) { fail(`a tap on "${b.text}" after scrolling did nothing on the card's ${step} step`); break; }
+      }
+      if (await page.evaluate(() => GW.regions.cardOpen())) fail('Gnohio\'s card is still open after its buttons');
+      if (!await page.evaluate(() => GW.tutorial.hasSeen('gnohio-warn'))) fail('Gnohio\'s rule page is not seen after the card');
+      var cardSteps = steps.join(', ');
+    }
+    await ctx.close();
+  }
+
+  // 3. A mouse wheel scrolls a page (915 x 412, no touch).
+  {
+    const ctx = await browser.newContext({ viewport: sideways });
+    const page = await start(ctx, '?ship=1', null);
+    const a = await measure(page, TUT);
+    if (a.room > 0) {
+      await page.mouse.move(a.panel[0] + 40, (Math.max(a.inner[0], 0) + Math.min(a.inner[1], a.vh)) / 2);
+      for (let k = 0; k < 6; k++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(80); }
+      await page.waitForTimeout(250);
+      const b = await measure(page, TUT);
+      if (!b.btnShows) fail('the mouse wheel did not bring "Got it!" on screen: ' + JSON.stringify(b));
+      else {
+        await page.waitForTimeout(450);
+        await page.mouse.click((b.btn[0] + b.btn[2]) / 2, (b.btn[1] + b.btn[3]) / 2);
+        await page.waitForTimeout(150);
+        if (await page.evaluate(() => GW.tutorial.current()) === 'welcome') fail('a click on "Got it!" after the wheel did not close the page');
+      }
+    }
+    await ctx.close();
+  }
+
+  // 4. Upright and desktop: nothing scrolls, every button inside its page, and the buttons work as before.
+  for (const [name, viewport, touch] of [['412x915', { width: 412, height: 915 }, true], ['1280x800', { width: 1280, height: 800 }, false]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+    const page = await start(ctx, '?ship=1&debug=1', 'all');
+    const all = await everyPage(page);
+    Object.keys(all).filter(id => all[id].room > 1 || !all[id].reach).forEach(id => fail(`book page ${id} at ${name} scrolls or hides its button: ` + JSON.stringify(all[id])));
+    await page.evaluate(() => { delete GW.game.s.tutorial.seen['gnohio-warn']; });
+    await page.evaluate(() => [...document.querySelectorAll('.debug-bar button')].find(b => b.textContent === GW.CONFIG.shipping.regions.debug.unlock).click());
+    await page.waitForTimeout(500);
+    for (let k = 0; k < 3 && await page.evaluate(() => GW.regions.cardOpen()); k++) {
+      const step = (await page.evaluate(() => GW.regions.cardPage() || { step: 'card' })).step;
+      const m = await measure(page, CARD);
+      if (m.room > 1 || !m.btnShows) { fail(`the card's ${step} step at ${name} scrolls or hides its button: ` + JSON.stringify(m)); break; }
+      await page.waitForTimeout(450);
+      const c = [(m.btn[0] + m.btn[2]) / 2, (m.btn[1] + m.btn[3]) / 2];
+      if (touch) await page.touchscreen.tap(c[0], c[1]); else await page.mouse.click(c[0], c[1]);
+      await page.waitForTimeout(150);
+    }
+    if (await page.evaluate(() => GW.regions.cardOpen())) fail(`Gnohio's card at ${name} did not close from its buttons`);
+    await ctx.close();
+  }
+  console.log(`sideways pages: 915 x 412 welcome ${Math.round(welcomeRoom || 0)} px to scroll, card ${cardSteps || '?'}; book pages ${(bookRooms || []).map(Math.round).join('/')} px, all reach "Got it!"; wheel ok; 412 x 915 and 1280 x 800 unchanged`);
+}
+
+// One pass: the basic run at one size (desktop 1400 x 900, or a 390 x 844 touch phone), then that size's checks.
+async function mainPass(browser, errors, name, viewport, touch) {
+  const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errors.push(`${name} page error: ${e.message}`));
+  page.on('console', m => { if (m.type() === 'error') errors.push(`${name} console: ${m.text()}`); });
+  page.on('requestfailed', r => {
+    const why = (r.failure() && r.failure().errorText) || 'unknown';
+    if (why === 'net::ERR_ABORTED') return;  // the page cancelled the load (image removed before it finished); the file exists
+    errors.push(`${name} missing file: ${r.url()} [${why}]`);
+  });
+
+  await page.goto(URL + '?debug=1');
+  await page.waitForTimeout(500);
+  // Every tutorial page seen (1q), so none covers the room in the checks below; tutorialCheck tries them.
+  await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); GW.state.save(GW.game.s); });
+  const box = await (await page.$('#machine')).boundingBox();
+  for (let i = 0; i < 30; i++) {
+    if (touch) await page.touchscreen.tap(box.x + box.width * 0.2, box.y + box.height * 0.45);
+    else await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.45);
+    await page.waitForTimeout(40);
+  }
+  const taps = await page.evaluate(() => GW.game.s.stats.taps);
+  if (taps < 20) errors.push(`${name}: only ${taps} taps registered`);
+
+  await page.evaluate(() => {
+    const s = GW.game.s; s.cogs = 1e12; s.cogsSeen = 1e12;
+    GW.CONFIG.producers.forEach(p => { for (let i = 0; i < 12; i++) GW.econ.buy(s, 'producer', p.id); });
+    GW.econ.buy(s, 'oneTime', 'two_hands'); GW.econ.buy(s, 'oneTime', 'w_sword');
+  });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: path.join(OUT, `${name}-machine.png`) });
+
+  await page.click('[data-view="floor"]');
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: path.join(OUT, `${name}-floor.png`) });
+
+  await page.evaluate(() => { GW.game.s.stats.legPity = 0; });
+  await page.click('.debug-bar button:nth-child(4)');   // spawn a shiny
+  await page.waitForTimeout(400);
+  const shiny = await page.$('.rare-popup');
+  if (!shiny) errors.push(`${name}: shiny did not appear`);
+  else await shiny.click({ force: true });
+
+  await page.evaluate(() => GW.state.save(GW.game.s));
+  const before = await page.evaluate(() => GW.game.s.itemsMade);
+  await page.reload();
+  await page.waitForTimeout(400);
+  const after = await page.evaluate(() => GW.game.s.itemsMade);
+  if (after < before) errors.push(`${name}: save did not survive reload (${before} -> ${after})`);
+
+  if (name === 'desktop' && want('rest')) await restCheck(page, errors);
+  if (name === 'desktop' && want('pack')) await packCheck(page, errors);
+  if (name === 'desktop' && want('polish')) await polishCheck(page, errors);
+  if (name === 'desktop' && want('leave')) await leaveCheck(page, errors);
+  if (name === 'desktop' && want('fake')) await fakeCheck(page, errors);
+  if (want('elf')) await elfCheck(page, errors, name);
+  if (want('tutorial')) await tutorialCheck(page, errors, name);
+  if (want('region')) await regionCheck(page, errors, name, touch);
+  if (want('regionOrder')) await regionOrderCheck(page, errors, name);
+  if (want('fleet')) await fleetCheck(page, errors, name);
+  if (want('warn')) await warnCheck(page, errors, name);
+  if (want('gnohio')) await gnohioCheck(page, errors, name, touch);
+  if (want('unlock')) await unlockCheck(page, errors, name, touch);
+
+  const version = await page.textContent('.footer');
+  console.log(`${name}: ok  taps=${taps}  items=${after}  ${version.trim()}`);
+  await ctx.close();
+}
+
+// The passes run at the same time (2h), each in its own browser, so a full run takes about as long as the longest
+// pass.  Each pass keeps its own lines and problems: its lines print together under its name when it finishes, and
+// the problems at the end are listed pass by pass.  SERIAL=1 runs them one after the other instead (to time them or
+// to chase a flaky check).
+const { AsyncLocalStorage } = require('async_hooks');
+const passLog = new AsyncLocalStorage();
+const rawLog = console.log.bind(console);
+console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.join(' ')); else rawLog(...a); };
+
 (async () => {
-  const browser = await chromium.launch();
-  const errors = [];
+  const t0 = Date.now();
+  const top = [];
   // Every CSS and JS link must carry the current version (run tools/stamp.js after bumping it).
   const ver = (fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8').match(/GW\.VERSION\s*=\s*'([^']+)'/) || [])[1];
   const links = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/(?:src|href)="(?:css|js)\/[^"]+"/g) || [];
-  links.filter(l => !l.includes('?v=' + ver + '"')).forEach(l => errors.push('index.html: stale or missing version stamp on ' + l + ' (run node tools/stamp.js)'));
-  for (const [name, viewport, touch] of [['desktop', { width: 1400, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
-    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
-    const page = await ctx.newPage();
-    page.on('pageerror', e => errors.push(`${name} page error: ${e.message}`));
-    page.on('console', m => { if (m.type() === 'error') errors.push(`${name} console: ${m.text()}`); });
-    page.on('requestfailed', r => {
-      const why = (r.failure() && r.failure().errorText) || 'unknown';
-      if (why === 'net::ERR_ABORTED') return;  // the page cancelled the load (image removed before it finished); the file exists
-      errors.push(`${name} missing file: ${r.url()} [${why}]`);
+  links.filter(l => !l.includes('?v=' + ver + '"')).forEach(l => top.push('index.html: stale or missing version stamp on ' + l + ' (run node tools/stamp.js)'));
+  const passes = [
+    ['desktop', (b, e) => mainPass(b, e, 'desktop', { width: 1400, height: 900 }, false)],
+    ['phone', (b, e) => mainPass(b, e, 'phone', { width: 390, height: 844 }, true)]
+  ];
+  if (want('calm')) passes.push(['calm motion', calmCheck]);
+  if (want('phone')) passes.push(['phone polish', phoneCheck]);
+  if (want('sideways')) passes.push(['sideways pages', sidewaysCheck]);
+  const run = ([label, fn]) => {
+    const lines = [], errors = [], start = Date.now();
+    return passLog.run(lines, async () => {
+      let browser = null;
+      try {
+        browser = await chromium.launch();
+        await fn(browser, errors);
+      } catch (e) {
+        errors.push(`${label}: the pass stopped: ${(e && e.stack) || e}`);
+      } finally {
+        if (browser) await browser.close().catch(() => {});
+      }
+      const secs = ((Date.now() - start) / 1000).toFixed(0);
+      rawLog(`\n== ${label} (${secs} s${errors.length ? ', ' + errors.length + ' problem' + (errors.length > 1 ? 's' : '') : ''}) ==`);
+      lines.forEach(l => rawLog(l));
+      return { label, errors };
     });
-
-    await page.goto(URL + '?debug=1');
-    await page.waitForTimeout(500);
-    // Every tutorial page seen (1q), so none covers the room in the checks below; tutorialCheck tries them.
-    await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); GW.state.save(GW.game.s); });
-    const box = await (await page.$('#machine')).boundingBox();
-    for (let i = 0; i < 30; i++) {
-      if (touch) await page.touchscreen.tap(box.x + box.width * 0.2, box.y + box.height * 0.45);
-      else await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.45);
-      await page.waitForTimeout(40);
-    }
-    const taps = await page.evaluate(() => GW.game.s.stats.taps);
-    if (taps < 20) errors.push(`${name}: only ${taps} taps registered`);
-
-    await page.evaluate(() => {
-      const s = GW.game.s; s.cogs = 1e12; s.cogsSeen = 1e12;
-      GW.CONFIG.producers.forEach(p => { for (let i = 0; i < 12; i++) GW.econ.buy(s, 'producer', p.id); });
-      GW.econ.buy(s, 'oneTime', 'two_hands'); GW.econ.buy(s, 'oneTime', 'w_sword');
-    });
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: path.join(OUT, `${name}-machine.png`) });
-
-    await page.click('[data-view="floor"]');
-    await page.waitForTimeout(2500);
-    await page.screenshot({ path: path.join(OUT, `${name}-floor.png`) });
-
-    await page.evaluate(() => { GW.game.s.stats.legPity = 0; });
-    await page.click('.debug-bar button:nth-child(4)');   // spawn a shiny
-    await page.waitForTimeout(400);
-    const shiny = await page.$('.rare-popup');
-    if (!shiny) errors.push(`${name}: shiny did not appear`);
-    else await shiny.click({ force: true });
-
-    await page.evaluate(() => GW.state.save(GW.game.s));
-    const before = await page.evaluate(() => GW.game.s.itemsMade);
-    await page.reload();
-    await page.waitForTimeout(400);
-    const after = await page.evaluate(() => GW.game.s.itemsMade);
-    if (after < before) errors.push(`${name}: save did not survive reload (${before} -> ${after})`);
-
-    if (name === 'desktop' && want('rest')) await restCheck(page, errors);
-    if (name === 'desktop' && want('pack')) await packCheck(page, errors);
-    if (name === 'desktop' && want('polish')) await polishCheck(page, errors);
-    if (name === 'desktop' && want('leave')) await leaveCheck(page, errors);
-    if (name === 'desktop' && want('fake')) await fakeCheck(page, errors);
-    if (want('elf')) await elfCheck(page, errors, name);
-    if (want('tutorial')) await tutorialCheck(page, errors, name);
-    if (want('region')) await regionCheck(page, errors, name, touch);
-    if (want('regionOrder')) await regionOrderCheck(page, errors, name);
-    if (want('fleet')) await fleetCheck(page, errors, name);
-    if (want('warn')) await warnCheck(page, errors, name);
-    if (want('gnohio')) await gnohioCheck(page, errors, name, touch);
-    if (want('unlock')) await unlockCheck(page, errors, name, touch);
-
-    const version = await page.textContent('.footer');
-    console.log(`${name}: ok  taps=${taps}  items=${after}  ${version.trim()}`);
-    await ctx.close();
+  };
+  let results;
+  if (process.env.SERIAL) { results = []; for (const p of passes) results.push(await run(p)); }
+  else results = await Promise.all(passes.map(run));
+  const groups = [top.length ? ['version stamps', top] : null].concat(results.map(r => r.errors.length ? [r.label, r.errors] : null)).filter(Boolean);
+  rawLog(`\nFull run ${((Date.now() - t0) / 1000).toFixed(0)} s${process.env.SERIAL ? ' (serial)' : ''}.`);
+  if (groups.length) {
+    rawLog('\nPROBLEMS:' + groups.map(([label, list]) => `\n[${label}]\n` + list.join('\n')).join('\n'));
+    process.exit(1);
   }
-  if (want('calm')) await calmCheck(browser, errors);
-  if (want('phone')) await phoneCheck(browser, errors);
-  await browser.close();
-  if (errors.length) { console.log('\nPROBLEMS:\n' + errors.join('\n')); process.exit(1); }
-  console.log('\nAll clear.  Screenshots in tools/out/');
+  rawLog('\nAll clear.  Screenshots in tools/out/');
 })();

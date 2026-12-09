@@ -49,3 +49,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.106](v0.2.0-draft.106.md) (2026-12-08): the first note.  It covers the whole Gnohio update, draft.102 to draft.106, since no notes went out for those versions.
 - [v0.2.0-draft.107](v0.2.0-draft.107.md) (2026-12-09): the warning stamps replace the safety stickers (2f).
 - [v0.2.0-draft.108](v0.2.0-draft.108.md) (2026-12-09): phone polish: the sideways sign, the map on a zoomed page, the Gnohio picture (2g).
+- [v0.2.0-draft.109](v0.2.0-draft.109.md) (2026-12-09): sideways How to Ship pages and the unlock card scroll to their button (2h).

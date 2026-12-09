@@ -1,6 +1,6 @@
 # Work order: Packing Line 2h, sideways pages that scroll, and a faster smoke test (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved")
 **Model:** Opus 5.5
 
@@ -46,4 +46,41 @@ Two small housekeeping fixes before Gnafrica.  A phone held sideways can always 
 - The smoke test passes, the screenshots exist, and the release note is in `docs/releases/`.
 
 ## Result (filled in by Claude Code)
+
+**v0.2.0-draft.109, 2026-12-09.**  Build time: about 35 minutes (10:55 to 11:30 CST), of which the two full smoke runs took 20 and 11 minutes (the "before" run went in the background while I built).
+
+**Sideways pages.**  `.tut-page`, shared by the How to Ship pages and the unlock card, already had `max-height: 100%` of its view; it now also has `overflow-y: auto`, `touch-action: pan-y`, `overscroll-behavior: contain`, and a thin scrollbar, so a page taller than the visible area scrolls inside its paper frame (the frame stays put, the content clips at its inner edge).  The page is its own scroller, so the view's `touch-action: none` does not block the swipe, and none of the window's capture listeners stop touchmove or wheel.  Each page drawn, each card step, and each card shown opens at its top (`scrollTop = 0` in `js/tutorial.js` `draw` and `js/regions.js` `drawStep` and `showCard`).  At 915 x 412 the welcome page has 161 px to scroll, the book's pages 191 to 303 px (the book adds the Back and Next row), and Gnohio's card (inline rule page there) 350 px.  The 2g zoom fix is untouched: the panel still fills only `screenPanel`'s visible area, and the 2g zoomed book and card check passes.  No new numbers or words, so nothing new in `js/config.js`.
+
+**Upright and desktop unchanged.**  Besides the new smoke checks, I shot the first book page and Gnohio's card (both steps on the phone) at 412 x 915 and 1280 x 800 on draft.108 and draft.109 and compared pixels: the 1280 x 800 page is identical; the others differ only by antialiasing, at most 2 to 7 levels of 255, plus 23 pixels on one tilted postcard edge on the 412 x 915 card (the scrollable page is drawn as its own layer).  Nothing visible.
+
+**Smoke test.**  The passes run at the same time, each in its own Chromium: desktop, phone, calm motion, phone polish (2g), and the new sideways pages.  Each pass's lines print together under `== <pass> (<seconds> s) ==` when it finishes, the final PROBLEMS list is grouped by pass, and a pass that throws is reported as a problem while the others finish.  `ONLY=` works as before and adds `sideways`; `SERIAL=1` runs the passes one after another.  No check was dropped or weakened, and no check went flaky running together, so none needed its own pass.
+- **Before** (draft.108's serial runner, full run on Beast): **20 min 10 s**.
+- **After** (full run on Beast): **11 min 13 s**, All clear.  Desktop 673 s, phone 508 s, sideways pages 18 s, calm motion 14 s, phone polish 11 s.  The desktop pass now sets the time; splitting it further would be the next gain if wanted.
+
+**New check, `sidewaysCheck` (`ONLY=sideways`).**  At 915 x 412 on a touch screen with no zoom: the welcome page on a fresh save opens at its top, finger swipes (real CDP touch events on the page's left edge) bring "Got it!" on screen, and a tap closes it and marks it seen; every page in the book can be scrolled to its button; Gnohio's card from the debug bar's unlock, every step swiped to its button and tapped, closes with its rule page seen; a mouse wheel scrolls the welcome page at 915 x 412 without touch, and a click on "Got it!" works.  At 412 x 915 (touch) and 1280 x 800, no book page and no card step scrolls, every button sits inside its page, and the card's buttons work.  Run against draft.108's CSS, the check fails as it should ("swipes did not bring "Got it!" on screen (scrolled 0 of 161)").
+
+**Screenshots** in `tools/out/` (on Beast, not committed):
+- `2h-page-915x412-top.png`: the welcome page at its top.
+- `2h-page-915x412-button.png`: the welcome page scrolled to "Got it!".
+- `2h-card-915x412-top.png`: Gnohio's card at its top.
+- `2h-card-915x412-button.png`: Gnohio's card scrolled to its rule page and "Got it!".
+
+**Docs:** `CHANGELOG.md`, `docs/ARCHITECTURE.md` (pages taller than the screen; the smoke test's passes), `docs/HANDOFF.md` (2h done; "How Claudia reviews": the names list and the new run time), `docs/TASKS.md`, `docs/releases/README.md`, and the release note `docs/releases/v0.2.0-draft.109.md` (994 characters):
+
+```
+**Gnomeworks v0.2.0-draft.109** (2026-12-09)
+Phones held sideways can always reach "Got it!" on the Packing Line's pages.
+
+**Fixed**
+- How to Ship pages and the new region card on a phone held sideways: they ran past the bottom of the screen, and "Got it!" (or "Next ›") could not be reached, so you had to turn the phone upright to go on.  Now the page scrolls inside its paper frame: swipe up on it (or use the mouse wheel) and tap the button.  Upright phones and desktops look the same as before.
+
+**Known issues**
+- The Santa hat shows a thin line inside its brim.  A fix is coming.
+- On phones, the supplies menu needs a little scrolling.  A tidier layout is coming.
+- Phones held sideways still squeeze the room.  A real sideways layout comes after 1.0; play upright for the best fit.
+
+**How to update**
+- Refresh the page (on a phone, pull down to reload).  The footer should read v0.2.0-draft.109.
+- The Packing Line is still in testing: add ?ship=1 to the end of the game's address.
+```
 

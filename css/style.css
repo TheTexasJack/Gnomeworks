@@ -228,11 +228,15 @@ body {
 /* the tutorial (1q): a page on document.body over everything, the slip paper as a nine-slice like the leave warning,
    with the slip's red stripes along the top.  Width from CONFIG.shipping.tutorial (never wider than the screen); it
    fits a 390 x 844 phone with no scrolling.  Night dims it like the slips.  The How to Ship button in the room shares
-   the brass tags' look and stays with instructions off (it is a button, not a tip). */
+   the brass tags' look and stays with instructions off (it is a button, not a tip).
+   A screen too short for the page (a phone held sideways, 2h) scrolls the page inside its paper frame, by touch or
+   mouse wheel, so "Got it!" can always be reached; the page is its own scroller, so the view's touch-action: none
+   does not stop the swipe.  Where the page fits nothing scrolls and nothing changes.  The unlock card shares it. */
 .tut-view { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 8px;
   box-sizing: border-box; background: rgba(20, 10, 4, .66); touch-action: none; overscroll-behavior: contain; }
 .tut-view[hidden] { display: none; }
 .tut-page { position: relative; box-sizing: border-box; width: var(--tut-w); max-height: 100%; border-style: solid; border-width: 22px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin;
   border-image-repeat: stretch; container-type: inline-size; font-family: var(--font); color: #3a2414;
   user-select: none; -webkit-user-select: none; filter: drop-shadow(0 .6vmin .8vmin rgba(0,0,0,.6)); }
 .night .tut-page { filter: brightness(var(--tut-night, .88)) drop-shadow(0 .6vmin .8vmin rgba(0,0,0,.6)); }
