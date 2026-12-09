@@ -1,6 +1,6 @@
 # Work order: Packing Line 2i, the supplies menu gets tabs (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09: "approved!"
 **Model:** Opus 5.5
 
@@ -59,3 +59,46 @@ The supplies menu shows one section at a time under four tabs, **Rules, Packing,
 
 ## Result (filled in by Claude Code)
 
+Built 2026-12-09 by Claude Code (Opus 5.5) on Beast as v0.2.0-draft.110.
+
+**What was built**
+
+- **Tabs:** Rules, Packing, Stickers, Stamps across the top of the supplies menu (`pack.supplies.sections`, words in config).  Dark wood tabs, the chosen one in the menu's parchment, joined to its page.  One page shows at a time; a section with nothing in it has no tab.  The tab bar sits above the scrolling list, outside its pointer handling, so it never scrolls or starts a drag.
+- **Rules:** the Packing Rules list under its "Packing Rules" heading, with no chevron or minimizing.  It scrolls inside the menu (at 412 x 915 it is 21 px taller than the window; at 390 x 844, 42 px).  It shows with instructions off.
+- **Packing and Stickers:** today's tiles at today's size.
+- **Stamps:** five across on both phones, all ten with no scrolling, every name inside its tile ("Gno Dao Cradle" on two lines).
+- **Opening tab:** Rules the very first time, then Packing with no box or an open one and Stickers with a closed one; a tapped tab stays until the menu closes.  "Kept in the save" is done the way the bar's first showing was, in this browser's storage, under the bar's old key (`supplies.seenKey: 'gnomeworks.rules'`), so a player who already saw the bar is not shown Rules first again.  The old "min"/"open" value is no longer read.  `pack.chart.storeKey`, `turnMs`, and `barMinPx` are gone.
+- Drags, taps, and finger scrolls work the same from every tab.  The junk menu, the tiles' art, and what each supply does are unchanged.  The menu is no taller and has not moved.
+
+**Nathan's call during the build (2026-12-09):** the menu is narrower on a 1280 x 800 desktop (228 px) than on a phone (332 px), so five across left 39 px tiles and "Gnufoundland" could not fit at a readable size.  Asked; Nathan chose "Fewer columns": five across wherever a stamp tile can be at least 54 px wide (`supplies.stampMinPx`), and as many columns as fit in a narrower menu, which scrolls.  At 1280 x 800 that is 3 across (Stamps scrolls); on a sideways phone, 2 across.  At 1920 x 1080 it is 5 across with no scrolling.  The tab words shrink with the menu, so they fit sideways too.
+
+**Worth knowing**
+
+- At 412 x 915 "ELECTRONICS stamp" runs slightly past its tile's edges on the Stickers tab.  It did the same before this change (Claudia's mock shows it too), and the order kept those tiles at today's size, so I left it.  It could go in the housekeeping order.
+
+**Smoke test**
+
+- New `tabsCheck` pass (`ONLY=tabs`), at 412 x 915 and 390 x 844 (touch) and 1280 x 800: the tab order; one page at a time; an empty Stickers section has no tab; a fresh browser opens on Rules, no box and an open box on Packing, a closed box on Stickers; a tapped Stamps tab stays through a drag and is gone after the menu closes (in `polishCheck`); ten stamps, names inside their tiles, five across with no scrolling on the phones; the Rules tab scrolls by finger (phones) and wheel (desktop) and shows with instructions off; a drag from the tab bar picks up nothing; peanuts, FRAGILE, SHARP, and the Gnufoundland stamp each land on the box from their own tab.
+- `packCheck`'s heading and bar checks now check the tabs and the Rules page; `polishCheck`'s minimize checks now check the opening tab after a reload.  A new `toTab()` helper taps a tile's tab before any check touches the tile, so the older checks drag as before.
+- Full run: all clear, 677 s (11 min 17 s; the desktop pass sets the time).
+
+**Screenshots** (in `tools/out/`): `2i-412x915-rules.png`, `-packing`, `-stickers`, `-stamps`; `2i-390x844-rules.png`, `-packing`, `-stickers`, `-stamps`; `2i-1280x800-rules.png`, `-packing`, `-stickers`, `-stamps`, and `2i-1280x800-menu.png` (the Stamps tab with the box closed and stamped).
+
+**Time:** about 31 minutes from the pull to this Result, of which the full smoke test was 11 min 17 s (plus about 3 minutes of `ONLY=tabs` runs while building).
+
+**Release note** (`docs/releases/v0.2.0-draft.110.md`, 1014 characters):
+
+```
+**Gnomeworks v0.2.0-draft.110** (2026-12-09)
+The Packing Line's supplies menu now has tabs, so a phone shows every region stamp at once.
+
+**Changed**
+- The supplies menu (tap the computer) has four tabs: Rules, Packing, Stickers, and Stamps.  One shows at a time, so there is no more scrolling past the rules to find a stamp.
+- The menu opens on the tab you most likely need: the Packing Rules the very first time, then Packing while the box is open and Stickers once it is closed.  Tap any tab to switch; dragging onto the box works the same from every tab.
+- Stamps sit five across on a phone, so all ten region stamps fit on one screen.  On a desktop the menu is narrower, so the stamps sit three across and scroll a little.
+- The Packing Rules are their own tab now, with no arrow to open or close them.
+
+**Known issues**
+- The Santa hat shows a thin line inside its brim.  A fix is coming.
+- Phones held sideways still squeeze the room.  A real sideways layout comes after 1.0; play upright for the best fit.
+```

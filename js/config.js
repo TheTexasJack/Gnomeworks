@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.109';
+GW.VERSION = '0.2.0-draft.110';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -434,17 +434,29 @@ GW.CONFIG = {
     // active order.  A tap on the conveyor opens the item menu (the junk `groups`, in shelf order).  Dragging a tile
     // with more than orders.keep on the shelf onto the open box puts the order's count of that item in (1h), or
     // everything the shelf can spare if it has fewer.
-    // A tap on the computer opens the supplies menu (1g): `supplies.sections` in order, each with a heading, an
-    // empty one not shown, under the "Packing Rules" bar (1i), which always shows, first in the menu (1l).  Layer 1 has Packing (the `inside` supplies, 1i), Stickers (the `stickers`, 1j), and Stamps (every
-    // unlocked region's stamp in the unlock order, 2a: the save's `regions`, the first that many of GW.DESTINATIONS.regions).  Dragging a sticker or a stamp onto a closed box puts it on; an inside supply goes into the
+    // A tap on the computer opens the supplies menu (1g).  Since 2i it shows one section at a time under a tab
+    // for each of `supplies.sections`, in order: Rules (the "Packing Rules" chart, 1i, whatever the instructions
+    // setting, 1l), then Packing (the `inside` supplies, 1i), Stickers (the `stickers`, 1j), and Stamps (every
+    // unlocked region's stamp in the unlock order, 2a: the save's `regions`, the first that many of GW.DESTINATIONS.regions).  A
+    // section with nothing in it has no tab.  The menu opens on `supplies.first` the very first time it ever opens
+    // (kept in this browser under `supplies.seenKey`, the key the old Rules bar used, so a player who has seen that
+    // bar counts as having seen the menu), then on `whenOpen` while the bench box is open or there is none, and on
+    // `whenClosed` once it is closed.  A tab the player taps stays chosen until the menu closes.  Dragging a sticker or a stamp onto a closed box puts it on; an inside supply goes into the
     // open box.  Anything dropped on the wrong side (a sticker or stamp on an open box, junk or an inside supply on
     // a closed one) only shakes the box (`shake`).  menuLabel and supplies.label name the two menus for screen
     // readers.
     // Nothing ships and the shelf does not change until the hand-off (1e).
     pack: {
       menuLabel: 'Junk from the conveyor',
-      supplies: { label: 'Supplies from the computer', sections: [{ id: 'packing', name: 'Packing' },
-        { id: 'stickers', name: 'Stickers' }, { id: 'stamps', name: 'Stamps' }] },
+      supplies: { label: 'Supplies from the computer', tabsLabel: 'Supplies sections',
+        sections: [{ id: 'rules', name: 'Rules' }, { id: 'packing', name: 'Packing' },
+          { id: 'stickers', name: 'Stickers' }, { id: 'stamps', name: 'Stamps' }],
+        first: 'rules', whenOpen: 'packing', whenClosed: 'stickers', seenKey: 'gnomeworks.rules',
+        // The Stamps tab (2i): stampCols stamps across, so a phone shows all ten regions' stamps with no scrolling;
+        // more when they fit at the usual tile size.  A tile is never narrower than stampMinPx (every region's name
+        // fits at that width), so a narrower menu (a 1280 x 800 desktop, a sideways phone) gets as many columns as
+        // fit and scrolls (Nathan, 2026-12-09).
+        stampCols: 5, stampMinPx: 54 },
       // The packing tags (1i): each junk item's `pack` in CONFIG.items, shown as its icon (the approved 15b art, the
       // same pictures as the FRAGILE and HEAVY stickers) in a corner of its tile in the item menu, in the chart, and
       // beside the item's picture on the open box.  Never on the work order slip: reading the order is the challenge.
@@ -526,17 +538,12 @@ GW.CONFIG = {
         log: ['The box had so many safety stickers, the driver felt safer just looking at it.',
           'The driver counted the safety stickers twice and frowned both times.']
       },
-      // The "Packing Rules" bar at the top of the supplies menu (1i): one line per rule, its icon (an inside
-      // supply's id or a tag's id) and its words.  Draft wording (Claudia).  It always shows, whatever the
-      // instructions setting (Nathan, 2026-11-23, 1l; this replaced 1j's hiding).
-      // A tap on its heading bar opens or minimizes it (1k): open the first time it shows, minimized from then on
-      // unless the player opens it.  The choice is kept in this browser under storeKey.  turnMs = the chevron's turn.
-      // barMinPx = the bar's height, big enough for a finger.
+      // The "Packing Rules" chart, the supplies menu's Rules tab (1i, a tab since 2i): its heading, then one line per
+      // rule, its icon (an inside supply's id or a tag's id) and its words.  Draft wording (Claudia).  It always
+      // shows, whatever the instructions setting (Nathan, 2026-11-23, 1l; this replaced 1j's hiding).  The tab
+      // replaced 1k's minimizing bar and its chevron; the bar's old saved choice is no longer read.
       chart: {
         title: 'Packing Rules',
-        storeKey: 'gnomeworks.rules',
-        turnMs: 200,
-        barMinPx: 40,
         rows: [
           { icon: 'peanuts', text: 'Every box: packing peanuts.' },
           { icon: 'breakable', text: 'Breakable: bubble wrap and a FRAGILE sticker.' },

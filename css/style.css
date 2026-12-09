@@ -560,23 +560,26 @@ body {
 /* a junk tile's packing tag (1i), in its top right corner */
 #ship .ship-tile .tile-tag { position: absolute; top: 3px; right: 3px; height: 24px; width: auto; pointer-events: none;
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
-/* the "Packing Rules" bar at the top of the supplies menu (1i): live text, one line per rule with its icon */
-#ship .ship-rules { margin: 2px 2px 8px; padding: 0 8px; border-radius: 6px; background: rgba(255, 248, 228, .72);
+/* the supplies menu's tabs (2i): dark wood tabs, the chosen one in the menu's parchment and joined to its page below.
+   Only the chosen tab's page shows; the bar itself never scrolls or starts a drag. */
+#ship .ship-tabs { display: flex; gap: 4px; padding: 0 2px; flex: none; border-bottom: 2px solid #f1cf9c; }
+#ship .ship-menu-supplies { container-type: inline-size; }
+#ship .ship-tab { flex: 1 1 auto; min-width: 0; min-height: 34px; margin: 0 0 -2px; padding: 4px 3px 3px; border: 1px solid #3a1d0a; border-bottom: 0;
+  border-radius: 8px 8px 0 0; background: linear-gradient(#6b3a1a, #4a240c); color: #f3dfb8; font: bold clamp(.55rem, 4.6cqi, .85rem)/1.1 var(--font);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, .25); }
+#ship .ship-tab.is-on { background: #f1cf9c; color: #4a2a10; border-color: rgba(110, 60, 20, .55); box-shadow: none; position: relative; z-index: 1; }
+#ship .ship-tab:focus-visible { outline: 2px solid #ffd34d; outline-offset: -3px; }
+#ship .ship-menu-supplies .ship-menu-list { padding-top: 6px; }
+#ship .ship-pane[hidden] { display: none; }
+/* the Stamps tab (2i): --cols stamps across (more when they fit at the usual 76 px), names allowed two lines; a tile
+   never narrower than --min-w, so a narrow menu gets fewer columns and scrolls */
+#ship .ship-pane-stamps .ship-menu-grid { grid-template-columns: repeat(auto-fill,
+  minmax(max(var(--min-w, 54px), min(76px, (100% - (var(--cols, 5) - 1) * 6px) / var(--cols, 5))), 1fr)); }
+/* the "Packing Rules" chart (1i), the Rules tab's page: its heading, then live text, one line per rule with its icon */
+#ship .ship-rules { margin: 0 2px 8px; padding: 0 8px 7px; border-radius: 6px; background: rgba(255, 248, 228, .72);
   border: 1px solid rgba(110, 60, 20, .45); font-family: var(--font); color: #3a2414; }
-/* its heading bar is the tap target (1k): the title, and a thin chevron at the right end that points down while
-   the chart is minimized and turns up while it is open */
-#ship .ship-rules-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
-  min-height: var(--bar-min, 40px); padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit;
-  cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
-#ship .ship-rules-head:focus-visible { outline: 2px solid #8a5a2b; outline-offset: 1px; border-radius: 4px; }
-#ship .ship-rules-title { font-weight: bold; font-size: .95rem; color: #4a2a10; }
-#ship .ship-rules-chev { width: 20px; height: 20px; flex: none; fill: none; stroke: #4a2a10; stroke-width: 2;
-  stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); transition: transform var(--turn-ms, 200ms) ease; }
-#ship .ship-rules.is-min .ship-rules-chev { transform: rotate(0deg); }
-#ship .ship-rules-rows { padding: 0 0 7px; }
-#ship .ship-rules.is-min .ship-rules-rows { display: none; }
-@media (prefers-reduced-motion: reduce) { #ship .ship-rules-chev { transition: none; } }
-/* the same under Calm motion (js/motion.js) */ :where(html.calm) #ship .ship-rules-chev { transition: none; }
+#ship .ship-rules-title { font-weight: bold; font-size: .95rem; color: #4a2a10; padding: 8px 0 4px; }
 #ship .ship-rule { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: .85rem; line-height: 1.2; }
 #ship .ship-rule-icon { width: 30px; height: 26px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 /* the warning stamp rule (2f): both stamps side by side in one line's icon space */

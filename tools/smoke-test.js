@@ -14,6 +14,18 @@ const URL = 'file://' + path.join(ROOT, 'index.html');
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 
+// The supplies menu shows one tab at a time (2i): before the test touches a supply tile, a real tap on its tab
+// brings its page up when another tab is showing.
+async function toTab(page, sel) {
+  if (typeof sel !== 'string' || !sel.includes('supply-tile')) return;
+  const tab = await page.evaluate(q => { const t = document.querySelector(q), p = t && t.closest('.ship-pane');
+    return p && p.hidden && !p.closest('.ship-menu').hidden ? p.dataset.tab : null; }, sel);
+  if (!tab) return;
+  const b = await page.locator(`.ship-menu-supplies .ship-tab[data-tab="${tab}"]`).boundingBox();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(60);
+}
+
 // The factory rests in the Shipping view (docs/EVENTS.md): counts hold still, nothing starts or expires,
 // a running event resumes on leaving, and the time is paid once, on leaving or on a reload in the room.
 const gnomeClicks = s => Object.keys(s.clicks).filter(k => k !== 'tap').reduce((n, k) => n + s.clicks[k], 0);
@@ -81,10 +93,10 @@ async function restCheck(page, errors) {
 // one order that, packed with peanuts and stamped but no HEAVY sticker, reads "No HEAVY".
 async function packCheck(page, errors) {
   const fail = m => errors.push('packing: ' + m);
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const shown = sel => page.evaluate(q => { const el = document.querySelector(q); return !!el && !el.hidden && getComputedStyle(el).display !== 'none'; }, sel);
   const dragTo = async (from, to) => {
-    await page.locator(from).scrollIntoViewIfNeeded();
+    await toTab(page, from); await page.locator(from).scrollIntoViewIfNeeded();
     const a = await mid(from), b = await mid(to);
     await page.mouse.move(a.x, a.y); await page.mouse.down();
     for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
@@ -161,14 +173,16 @@ async function packCheck(page, errors) {
       // A stamp dropped on the open, empty box does nothing.
       c = await mid('.ship-computer'); await page.mouse.click(c.x, c.y);
       if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') { fail('the computer did not open the supplies menu'); return; }
-      if (await page.$$eval('.ship-menu-supplies .ship-menu-head', h => h.map(x => x.textContent).join()) !== 'Packing,Stickers,Stamps') fail('the supplies menu does not show Packing, Stickers, and Stamps');
+      // The tabs (2i): Rules, Packing, Stickers, Stamps; a fresh browser opens on Rules, its page alone showing.
+      if (await page.$$eval('.ship-menu-supplies .ship-tab', h => h.map(x => x.textContent).join()) !== 'Rules,Packing,Stickers,Stamps') fail('the supplies menu tabs are not Rules, Packing, Stickers, Stamps');
+      if (await page.evaluate(() => GW.ship.supplyTab()) !== 'rules') fail('a fresh browser did not open the supplies menu on Rules');
+      if (await page.$$eval('.ship-menu-supplies .ship-pane', p => p.filter(x => !x.hidden).map(x => x.dataset.tab).join()) !== 'rules') fail('more than the Rules page shows');
       if (await page.$$eval('.ship-menu-supplies .ship-rules .ship-rule', r => r.length) !== 4) fail('the Packing rules chart does not show 4 rules');
       if (!await shown('.ship-menu-supplies .ship-rules')) fail('the chart is hidden with instructions on');
-      if (await page.evaluate(() => document.querySelector('.ship-rules').classList.contains('is-min'))) fail('the chart was minimized on its first showing in a fresh browser');
+      if (await page.$eval('.ship-menu-supplies .ship-rules-title', t => t.textContent) !== 'Packing Rules' || await page.$('.ship-menu-supplies svg')) fail('the Rules page is not headed "Packing Rules" without a chevron');
       await page.evaluate(() => document.documentElement.classList.add('no-hints'));
-      if (!await shown('.ship-menu-supplies .ship-rules')) fail('the Packing Rules bar hid with instructions off (it always shows, 1l)');
+      if (!await shown('.ship-menu-supplies .ship-rules')) fail('the Packing Rules hid with instructions off (they always show, 1l)');
       await page.evaluate(() => document.documentElement.classList.remove('no-hints'));
-      if (await page.$eval('.ship-menu-supplies .ship-menu-list', l => l.firstElementChild.classList.contains('ship-rules')) !== true) fail('the Packing Rules bar is not first in the menu');
       await dragTo('.supply-tile[data-supply="stamp:gnomerica"]', '.ship-box:not(.is-stacked)');
       if (await page.evaluate(() => GW.ship.boxState()) !== 'open') fail('a stamp changed an open box');
       await dragTo('.supply-tile[data-supply="sticker:heavy"]', '.ship-box:not(.is-stacked)');
@@ -249,7 +263,7 @@ async function packCheck(page, errors) {
         if (pics.join() !== (st ? st + '@' + slot : '')) fail(tag + `the box shows stickers "${pics.join()}"`);
       }
       if (shift === 1 && o === orders[0]) {
-        await page.locator('.supply-tile[data-supply="stamp:gnomerica"]').scrollIntoViewIfNeeded();
+        await toTab(page, '.supply-tile[data-supply="stamp:gnomerica"]'); await page.locator('.supply-tile[data-supply="stamp:gnomerica"]').scrollIntoViewIfNeeded();
         c = await mid('.supply-tile[data-supply="stamp:gnomerica"]'); await page.mouse.click(c.x, c.y);   // a tap on the tile alone does nothing
         if (await page.evaluate(() => GW.ship.boxState()) !== 'closed' || !await page.evaluate(() => GW.ship.menuOpen())) fail('a tap on the stamp tile did something');
       }
@@ -471,7 +485,7 @@ async function logProblem(page, tnp) {
 // After a shift (1o): the left clipboard reopens the report card (same rows, nothing scored), the right one opens the
 // Shipping Log with one row per shipped box, a tap opens a box's log, and Escape steps back, then closes.
 async function clipCheck(page, fail, orders) {
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const s0 = await page.evaluate(() => GW.game.s.stonks + ',' + GW.game.s.shifts);
   // The news glows (1p): off with instructions off, on again with them on; each stops once its clipboard opens.
   await page.evaluate(() => document.documentElement.classList.add('no-hints'));
@@ -545,7 +559,7 @@ async function stampSlip(page, i, v) {
 // then shows both lines and both numbers.
 async function fakeCheck(page, errors) {
   const fail = m => errors.push('fakes: ' + m);
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const s = () => page.evaluate(() => ({ stonks: GW.game.s.stonks, tnp: GW.game.s.tnp, shifts: GW.game.s.shifts }));
   const trip = async (shelf) => {
     await page.evaluate(n => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = n === 'socks' ? (it.id === 'socks' ? 40 : 0) : it.group === 'monsters' ? 0 : 40; }), shelf);
@@ -597,7 +611,7 @@ async function fakeCheck(page, errors) {
   // Packed and handed over (1p), so it ships on GRIP's truck with its own log.
   const fid = await page.evaluate(k => GW.ship.orders()[k].item.id, k2);
   let fc = await mid('.ship-conveyor'); await page.mouse.click(fc.x, fc.y);
-  await page.locator(`.ship-menu-items .ship-tile[data-item="${fid}"]`).scrollIntoViewIfNeeded();
+  await toTab(page, `.ship-menu-items .ship-tile[data-item="${fid}"]`); await page.locator(`.ship-menu-items .ship-tile[data-item="${fid}"]`).scrollIntoViewIfNeeded();
   const fa = await mid(`.ship-menu-items .ship-tile[data-item="${fid}"]`), fb = await mid('.ship-box:not(.is-stacked)');
   await page.mouse.move(fa.x, fa.y); await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(fa.x + (fb.x - fa.x) * i / 8, fa.y + (fb.y - fa.y) * i / 8);
@@ -650,7 +664,7 @@ async function fakeCheck(page, errors) {
 // chance never give 3 TNP trips in a row, and none come before shift 4.
 async function elfCheck(page, errors, name) {
   const fail = m => errors.push(`elves (${name}): ` + m);
-  const mid = async (sel, n = 0) => { const b = await page.locator(sel).nth(n).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async (sel, n = 0) => { await toTab(page, sel); const b = await page.locator(sel).nth(n).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const s = () => page.evaluate(() => ({ stonks: GW.game.s.stonks, tnp: GW.game.s.tnp }));
   const Sc = await page.evaluate(() => GW.CONFIG.shipping.score);
   const pull = async () => { const c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y); };
@@ -689,7 +703,7 @@ async function elfCheck(page, errors, name) {
   await stampSlip(page, 0, 'approved');
   const id = await page.evaluate(() => GW.ship.orders()[0].item.id), n0 = await page.evaluate(i => GW.game.s.items[i], id), qty = await page.evaluate(() => GW.ship.orders()[0].qty);
   let c = await mid('.ship-conveyor'); await page.mouse.click(c.x, c.y);
-  await page.locator(`.ship-menu-items .ship-tile[data-item="${id}"]`).scrollIntoViewIfNeeded();
+  await toTab(page, `.ship-menu-items .ship-tile[data-item="${id}"]`); await page.locator(`.ship-menu-items .ship-tile[data-item="${id}"]`).scrollIntoViewIfNeeded();
   const a = await mid(`.ship-menu-items .ship-tile[data-item="${id}"]`), b = await mid('.ship-box:not(.is-stacked)');
   await page.mouse.move(a.x, a.y); await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
@@ -740,12 +754,12 @@ async function elfCheck(page, errors, name) {
 
 // Leaving mid-trip (1f): a view button shows the warning; Stay keeps the trip; Send it off scores the shift, shows
 // the card, and lands on the tapped view once the card closes.  Leaving after the chain is pulled waits for the card.
-// The polish (1k): after a reload the "Packing rules" chart starts minimized, its bar opens it with a code-drawn
-// chevron (no text), and the choice is kept; the door rolls up before the truck comes in and the trip completes.
+// The polish (1k): the door rolls up before the truck comes in and the trip completes.  The supplies menu (2i): after
+// its first opening it opens on Packing while the box is open, and a tapped tab stays only until the menu closes.
 async function polishCheck(page, errors) {
   const fail = m => errors.push('polish: ' + m);
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
-  const isMin = () => page.evaluate(() => document.querySelector('.ship-menu-supplies .ship-rules').classList.contains('is-min'));
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const tab = () => page.evaluate(() => GW.ship.supplyTab());
   const openRoom = async () => {
     await page.reload(); await page.waitForTimeout(400);
     await page.click('[data-view="shipping"]'); await page.waitForTimeout(300);
@@ -759,10 +773,9 @@ async function polishCheck(page, errors) {
   try { await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 8000 }); } catch (e) { fail('the trip did not arrive with the rolling door'); return; }
   if (await page.evaluate(() => !document.querySelector('.ship-door').hidden)) fail('the rolled-up door still shows');
   c = await mid('.ship-computer'); await page.mouse.click(c.x, c.y);
-  if (!await isMin()) fail('the chart was not minimized after a reload');
-  if (await page.evaluate(() => { const b = document.querySelector('.ship-rules-head'); return !b.querySelector('svg.ship-rules-chev') || b.textContent.trim() !== GW.CONFIG.shipping.pack.chart.title; })) fail('the chart bar is not its title and a drawn chevron');
-  c = await mid('.ship-rules-head'); await page.mouse.click(c.x, c.y);
-  if (await isMin() || await page.evaluate(() => document.querySelector('.ship-rules-head').getAttribute('aria-expanded')) !== 'true') fail('a tap on the bar did not open the chart');
+  if (await tab() !== 'packing') fail('after a reload, an open box opened the supplies menu on ' + await tab());
+  c = await mid('.ship-tab[data-tab="rules"]'); await page.mouse.click(c.x, c.y);
+  if (await tab() !== 'rules') fail('a tap on the Rules tab did not show it');
   await page.keyboard.press('Escape');
   c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);    // send him off unpacked: the door rolls down after the truck
   try { await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 12000 }); } catch (e) { fail('no report card after the door rolled down'); return; }
@@ -772,14 +785,135 @@ async function polishCheck(page, errors) {
   c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
   await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 8000 });
   c = await mid('.ship-computer'); await page.mouse.click(c.x, c.y);
-  if (await isMin()) fail('the player\'s choice to open the chart was not kept');
-  c = await mid('.ship-rules-head'); await page.mouse.click(c.x, c.y);   // leave it minimized
-  console.log('polish: the chart (open first, minimized after a reload, kept when opened) and the rolling door ok');
+  if (await tab() !== 'packing') fail('the tapped Rules tab outlasted the menu closing');
+  await page.keyboard.press('Escape');
+  console.log('polish: the supplies menu\'s opening tab after a reload and the rolling door ok');
+}
+
+// The supplies menu's tabs (2i), at 412 x 915 and 390 x 844 (touch) and 1280 x 800, with all ten regions: the tabs
+// in order, one page at a time, an empty section's tab hidden; the opening tab (Rules the first time, then Packing
+// with no box or an open one, Stickers with a closed one; a tapped tab stays until the menu closes); the Stamps tab
+// (all ten with no scrolling on the phones, every name inside its tile); the Rules tab scrolling (a finger on the
+// phones, the wheel on desktop) and showing with instructions off; the tab bar never starting a drag; and a drag
+// from each tab (peanuts, FRAGILE, SHARP, a region stamp) landing on the box.  Screenshots of each tab.
+async function tabsCheck(browser, errors) {
+  for (const [name, viewport, touch] of [['412x915', { width: 412, height: 915 }, true], ['390x844', { width: 390, height: 844 }, true], ['1280x800', { width: 1280, height: 800 }, false]]) {
+    const fail = m => errors.push(`supplies tabs (${name}): ` + m);
+    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => fail('page error: ' + e.message));
+    const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+    const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); await page.waitForTimeout(80); };
+    const dragTo = async (from, to) => {
+      await toTab(page, from); await page.locator(from).first().scrollIntoViewIfNeeded();
+      const a = await mid(from), b = await mid(to);
+      await page.mouse.move(a.x, a.y); await page.mouse.down();
+      for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
+      await page.mouse.up(); await page.waitForTimeout(200);
+    };
+    const BOX = '.ship-box:not(.is-stacked)', LIST = '.ship-menu-supplies .ship-menu-list';
+    const tab = () => page.evaluate(() => GW.ship.supplyTab());
+    const panes = () => page.$$eval('.ship-menu-supplies .ship-pane', p => p.filter(x => !x.hidden && x.offsetParent).map(x => x.dataset.tab).join());
+    const bench = () => page.evaluate(() => GW.ship.bench());
+    const shot = f => page.screenshot({ path: path.join(OUT, `2i-${name}-${f}.png`) });
+    const openSupplies = async () => { if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') await tap('.ship-computer'); };
+    await page.goto(URL + '?ship=1&debug=1');
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 10; s.shifts = 0;
+      GW.CONFIG.shipping.fakes.elfChance = 0; GW.CONFIG.shipping.orders.count = 1;
+      GW.CONFIG.items.forEach(i => { s.items[i.id] = i.id === 'scissors' ? 40 : 0; }); GW.DESTINATIONS.places.forEach(p => { p.buys = ['scissors']; }); });
+    await page.click('[data-view="shipping"]'); await page.waitForTimeout(400);
+    await page.addStyleTag({ content: '.debug-bar { display: none !important; }' });   // it covers the belt on a phone
+
+    // First opening: Rules, the tabs in order, one page at a time.
+    await tap('.ship-computer');
+    if (await tab() !== 'rules') fail('a fresh browser opened on ' + await tab());
+    if (await page.$$eval('.ship-menu-supplies .ship-tab', t => t.map(x => x.textContent).join()) !== 'Rules,Packing,Stickers,Stamps') fail('the tabs are not Rules, Packing, Stickers, Stamps');
+    if (await panes() !== 'rules') fail('pages showing: ' + await panes());
+    await page.evaluate(() => document.documentElement.classList.add('no-hints'));
+    if (await panes() !== 'rules' || await page.$$eval('.ship-pane-rules .ship-rule', r => r.length) !== 5) fail('the Rules tab does not show its 5 rules with instructions off');
+    await page.evaluate(() => document.documentElement.classList.remove('no-hints'));
+    const sz = await page.$eval(LIST, l => ({ sh: l.scrollHeight, ch: l.clientHeight }));
+    if (sz.sh > sz.ch + 1) {                                 // the Rules page scrolls inside the menu
+      const r = await page.locator('.ship-pane-rules').boundingBox(), x = r.x + r.width / 2, y = r.y + Math.min(r.height, sz.ch) - 20;
+      if (touch) {
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 12 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else { await page.mouse.move(x, y); await page.mouse.wheel(0, 200); }
+      await page.waitForTimeout(200);
+      if (!(await page.$eval(LIST, l => l.scrollTop) > 0)) fail('the Rules tab did not scroll');
+      await page.$eval(LIST, l => { l.scrollTop = 0; });
+    } else console.log(`supplies tabs (${name}): the rules fit without scrolling`);
+    await shot('rules');
+    for (const t of ['packing', 'stickers', 'stamps']) {
+      await tap(`.ship-tab[data-tab="${t}"]`);
+      if (await tab() !== t || await panes() !== t) fail(`a tap on ${t} shows ${await panes()}`);
+      await shot(t);
+    }
+    // All ten stamps, every name inside its tile; no scrolling on the phones.
+    const st = await page.evaluate(sel => { const l = document.querySelector(sel), tiles = [...l.querySelectorAll('.ship-pane-stamps .supply-tile')];
+      const out = tiles.filter(t => { const n = t.querySelector('.tile-name'), r = document.createRange(); r.selectNodeContents(n);
+        const a = r.getBoundingClientRect(), b = t.getBoundingClientRect(); return a.left < b.left || a.right > b.right; }).map(t => t.querySelector('.tile-name').textContent);
+      const lr = l.getBoundingClientRect(), low = tiles.filter(t => t.getBoundingClientRect().bottom > lr.bottom + 1).length;
+      return { n: tiles.length, out, scroll: l.scrollHeight > l.clientHeight + 1, low, cols: getComputedStyle(tiles[0].parentNode).gridTemplateColumns.split(' ').length }; }, LIST);
+    if (st.n !== 10) fail(`the Stamps tab has ${st.n} stamps`);
+    if (st.out.length) fail('names outside their tiles: ' + st.out.join(', '));
+    if (touch && (st.scroll || st.low || st.cols < 5)) fail(`the Stamps tab does not show all ten at once (${st.cols} across, ${st.low} below the window)`);
+    console.log(`supplies tabs (${name}): stamps ${st.cols} across${st.scroll ? ', scrolling' : ', no scrolling'}`);
+    // An empty section has no tab.
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { const K = GW.CONFIG.shipping.pack; window._st = [K.stickers.list, K.warn.list]; K.stickers.list = []; K.warn.list = []; });
+    await tap('.ship-computer');
+    if (await page.$$eval('.ship-menu-supplies .ship-tab', t => t.map(x => x.dataset.tab).join()) !== 'rules,packing,stamps') fail('an empty Stickers section kept its tab');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { const K = GW.CONFIG.shipping.pack; K.stickers.list = window._st[0]; K.warn.list = window._st[1]; });
+    // No box: Packing.  A tapped tab stays while the menu is open.
+    await tap('.ship-computer');
+    if (await tab() !== 'packing') fail('with no box the menu opened on ' + await tab());
+    await page.keyboard.press('Escape');
+    await tap('.ship-chain');
+    await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => fail('the driver did not arrive'));
+    await page.waitForTimeout(200);
+    { const b = await page.locator('.ship-board .ship-slip').nth(0).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
+      const btn = await page.locator('.ship-slip-view .slip-stamp-btn[data-verdict="approved"]').boundingBox(); await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2);
+      await page.waitForTimeout(350); await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
+    await tap('.ship-computer');
+    if (await tab() !== 'packing') fail('with an open box the menu opened on ' + await tab());
+    await tap('.ship-tab[data-tab="stamps"]');
+    await dragTo('.supply-tile[data-supply="stamp:gnomerica"]', BOX);   // the open box shakes it off; the tab stays
+    if (await tab() !== 'stamps') fail('the tapped Stamps tab did not stay while the menu was open');
+    { const a = await page.locator('.ship-tab[data-tab="packing"]').boundingBox(), b = await page.locator(BOX).boundingBox();   // the tab bar never starts a drag
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+      for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + a.width / 2 + (b.x + b.width / 2 - a.x - a.width / 2) * i / 8, a.y + a.height / 2 + (b.y + b.height / 2 - a.y - a.height / 2) * i / 8);
+      const ghost = await page.$('.ship-ghost'); await page.mouse.up(); await page.waitForTimeout(150);
+      if (ghost || (await bench()).inside.length) fail('a drag from the tab bar picked something up'); }
+    await dragTo('.supply-tile[data-supply="supply:peanuts"]', BOX);   // from Packing
+    if ((await bench()).inside.join() !== 'peanuts') fail('peanuts from the Packing tab did not land: ' + JSON.stringify(await bench()));
+    await page.keyboard.press('Escape');
+    await tap('.ship-conveyor');
+    await dragTo('.ship-menu-items .ship-tile[data-item="scissors"]', BOX);
+    await page.keyboard.press('Escape');
+    await tap(BOX);
+    if (await page.evaluate(() => GW.ship.boxState()) !== 'closed') fail('the box did not close');
+    await tap('.ship-computer');
+    if (await tab() !== 'stickers') fail('with a closed box the menu opened on ' + await tab());
+    await dragTo('.supply-tile[data-supply="sticker:fragile"]', BOX);
+    await dragTo('.supply-tile[data-supply="warn:sharp"]', BOX);
+    await dragTo('.supply-tile[data-supply="stamp:gnufoundland"]', BOX);   // from Stamps (toTab taps it)
+    const b = await bench();
+    if (b.outside.join() !== 'fragile,sharp' || b.stamp !== 'gnufoundland') fail('drags from Stickers and Stamps: ' + JSON.stringify(b));
+    if (name === '1280x800') { await tap('.ship-tab[data-tab="stamps"]'); await shot('menu'); }
+    await page.keyboard.press('Escape');
+    await ctx.close();
+  }
+  console.log('supplies tabs: order, opening tab, Stamps fit, Rules scroll, drags from every tab ok');
 }
 
 async function leaveCheck(page, errors) {
   const fail = m => errors.push('leaving: ' + m);
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const open = async () => { const c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
     await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 8000 }); };
   await page.goto(URL + '?debug=1&ship=1');
@@ -839,7 +973,7 @@ async function leaveCheck(page, errors) {
 // popped up on its own counts as opened), and the card's clipboard does not glow while that card is on its way.
 async function tutorialCheck(page, errors, name) {
   const fail = m => errors.push(`tutorial (${name}): ` + m);
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); };
   const cur = () => page.evaluate(() => GW.tutorial.current());
   const seen = () => page.evaluate(() => GW.tutorial.seenList().join());
@@ -911,7 +1045,7 @@ async function tutorialCheck(page, errors, name) {
   await page.keyboard.press('Escape');                                   // stampSlip's Escape was the page's to swallow
   const item = await page.evaluate(() => GW.ship.orders()[0].item.id);
   await tap('.ship-conveyor');
-  await page.locator(`.ship-menu-items .ship-tile[data-item="${item}"]`).scrollIntoViewIfNeeded();
+  await toTab(page, `.ship-menu-items .ship-tile[data-item="${item}"]`); await page.locator(`.ship-menu-items .ship-tile[data-item="${item}"]`).scrollIntoViewIfNeeded();
   { const a = await mid(`.ship-menu-items .ship-tile[data-item="${item}"]`), b = await mid('.ship-box:not(.is-stacked)');
     await page.mouse.move(a.x, a.y); await page.mouse.down();
     for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
@@ -941,7 +1075,7 @@ async function tutorialCheck(page, errors, name) {
   const packSoft = async n => { for (let i = 0; i < n; i++) {
     const it = await page.evaluate(() => GW.ship.orders()[GW.ship.activeOrder()].item.id);
     await tap('.ship-conveyor');
-    await page.locator(`.ship-menu-items .ship-tile[data-item="${it}"]`).scrollIntoViewIfNeeded();
+    await toTab(page, `.ship-menu-items .ship-tile[data-item="${it}"]`); await page.locator(`.ship-menu-items .ship-tile[data-item="${it}"]`).scrollIntoViewIfNeeded();
     const drag = async (from) => { const a = await mid(from), b = await mid('.ship-box:not(.is-stacked)');
       await page.mouse.move(a.x, a.y); await page.mouse.down();
       for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8);
@@ -949,12 +1083,12 @@ async function tutorialCheck(page, errors, name) {
     await drag(`.ship-menu-items .ship-tile[data-item="${it}"]`);
     await page.keyboard.press('Escape');                                 // the menu covers the computer on desktop
     await tap('.ship-computer');
-    await page.locator('.supply-tile[data-supply="supply:peanuts"]').scrollIntoViewIfNeeded();
+    await toTab(page, '.supply-tile[data-supply="supply:peanuts"]'); await page.locator('.supply-tile[data-supply="supply:peanuts"]').scrollIntoViewIfNeeded();
     await drag('.supply-tile[data-supply="supply:peanuts"]');
     await page.keyboard.press('Escape');
     await tap('.ship-box:not(.is-stacked)');
     await tap('.ship-computer');
-    await page.locator('.supply-tile[data-supply="stamp:gnomerica"]').scrollIntoViewIfNeeded();
+    await toTab(page, '.supply-tile[data-supply="stamp:gnomerica"]'); await page.locator('.supply-tile[data-supply="stamp:gnomerica"]').scrollIntoViewIfNeeded();
     await drag('.supply-tile[data-supply="stamp:gnomerica"]');
     await page.keyboard.press('Escape');
     await handToDriver(page);
@@ -1310,9 +1444,9 @@ async function regionCheck(page, errors, name, touch) {
 // comes from a region with no destinations.  Screenshots at regions 2, Day, with the longest town name.
 async function regionOrderCheck(page, errors, name) {
   const fail = m => errors.push(`region orders (${name}): ` + m);
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const dragTo = async (from, to) => {
-    await page.locator(from).scrollIntoViewIfNeeded();
+    await toTab(page, from); await page.locator(from).scrollIntoViewIfNeeded();
     const a = await mid(from), b = await mid(to);
     await page.mouse.move(a.x, a.y); await page.mouse.down();
     for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
@@ -1394,7 +1528,7 @@ async function regionOrderCheck(page, errors, name) {
     const tiles = await stampTiles();
     if (tiles.join() !== 'stamp:gnomerica,stamp:gnohio') fail(tag + 'the menu holds ' + tiles.join());
     await dragTo('.supply-tile[data-supply="supply:peanuts"]', '.ship-box:not(.is-stacked)');
-    if (st === 'gnomerica') { await page.locator('.supply-tile[data-supply="stamp:gnohio"]').scrollIntoViewIfNeeded(); await shot('menu-stamps'); }
+    if (st === 'gnomerica') { await toTab(page, '.supply-tile[data-supply="stamp:gnohio"]'); await page.locator('.supply-tile[data-supply="stamp:gnohio"]').scrollIntoViewIfNeeded(); await shot('menu-stamps'); }
     await page.keyboard.press('Escape');
     c = await mid('.ship-box:not(.is-stacked)'); await page.mouse.click(c.x, c.y);
     const addr = () => page.evaluate(() => { const a = document.querySelector('.ship-box:not(.is-stacked) .box-addr'), t = a.querySelector('.addr-town');
@@ -1448,13 +1582,13 @@ async function regionOrderCheck(page, errors, name) {
 async function fleetCheck(page, errors, name) {
   const fail = m => errors.push(`fleet (${name}): ` + m);
   const lay = name === 'desktop' ? 'wide' : 'tall';
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); };
   const arrive = async () => { await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }); await page.waitForTimeout(150); };
   const sendOff = async () => { await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.cardOpen() || GW.ship.tripState() === 'closed', null, { timeout: 15000 }).catch(() => fail('the trip did not end'));
     await page.keyboard.press('Escape'); await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {}); };
   const shelf = only => page.evaluate(o => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = o ? (it.id === o ? 40 : 0) : it.group === 'monsters' ? 0 : 40; }), only || null);
-  const drag = async (from) => { await page.locator(from).first().scrollIntoViewIfNeeded(); const a = await mid(from), b = await mid('.ship-box:not(.is-stacked)');
+  const drag = async (from) => { await toTab(page, from); await page.locator(from).first().scrollIntoViewIfNeeded(); const a = await mid(from), b = await mid('.ship-box:not(.is-stacked)');
     await page.mouse.move(a.x, a.y); await page.mouse.down();
     for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8);
     await page.mouse.up(); };
@@ -1610,12 +1744,12 @@ async function fleetCheck(page, errors, name) {
 // close-ups of the small slip and the label.
 async function warnCheck(page, errors, name) {
   const fail = m => errors.push(`warning stamps (${name}): ` + m);
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const tap = async sel => {
     if (!await page.locator(sel).first().isVisible()) { await page.screenshot({ path: path.join(OUT, `2f-${name}-fail.png`) }); throw new Error(`warning stamps (${name}): ${sel} is not visible`); }
-    await page.locator(sel).first().scrollIntoViewIfNeeded(); const c = await mid(sel); await page.mouse.click(c.x, c.y); };
+    await toTab(page, sel); await page.locator(sel).first().scrollIntoViewIfNeeded(); const c = await mid(sel); await page.mouse.click(c.x, c.y); };
   const dragTo = async (from, to) => {
-    await page.locator(from).first().scrollIntoViewIfNeeded();
+    await toTab(page, from); await page.locator(from).first().scrollIntoViewIfNeeded();
     const a = await mid(from), b = await mid(to);
     await page.mouse.move(a.x, a.y); await page.mouse.down();
     for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
@@ -1765,8 +1899,7 @@ async function warnCheck(page, errors, name) {
     if (!heads.some(h => h === 'sticker:fragile,sticker:heavy,warn:sharp,warn:electronics')) fail('the Stickers section: ' + heads.join(' / '));
     const words = await page.$$eval(`${SHARP} .tile-name, ${ELEC} .tile-name`, e => e.map(x => x.textContent).join());
     if (words !== W.list.map(w => w.name).join()) fail('the tiles read ' + words); }
-  await page.evaluate(sel => { const g = document.querySelector(sel).closest('.ship-menu-grid'), list = g.parentNode;   // the Stickers heading at the top
-    list.scrollTop += g.previousElementSibling.getBoundingClientRect().top - list.getBoundingClientRect().top; }, SHARP);
+  await toTab(page, SHARP);                                  // the Stickers tab (2i)
   await page.waitForTimeout(150);
   await shot('menu-stickers');
   await page.keyboard.press('Escape');
@@ -1850,11 +1983,11 @@ async function unlockCheck(page, errors, name, touch) {
   const lay = name === 'desktop' ? 'wide' : 'tall';
   const RG = await page.evaluate(() => GW.CONFIG.shipping.regions), CG = await page.evaluate(() => GW.CONFIG.shipping.card.good);
   const prog = (h) => CG.progress.replace('{have}', h).replace('{need}', 5).replace('{region}', 'Gnohio');
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); };
   const arrive = async () => { await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }); await page.waitForTimeout(150); };
   const shelf = () => page.evaluate(() => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.id === 'socks' ? 40 : 0; }));
-  const drag = async (from) => { await page.locator(from).first().scrollIntoViewIfNeeded(); const a = await mid(from), b = await mid('.ship-box:not(.is-stacked)');
+  const drag = async (from) => { await toTab(page, from); await page.locator(from).first().scrollIntoViewIfNeeded(); const a = await mid(from), b = await mid('.ship-box:not(.is-stacked)');
     await page.mouse.move(a.x, a.y); await page.mouse.down();
     for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8);
     await page.mouse.up(); };
@@ -2016,7 +2149,7 @@ async function gnohioCheck(page, errors, name, touch) {
   const PID = 'gnohio-warn';      // Gnohio's page id since 2f (the warning stamps; 2d's safety sticker page was 'gnohio')
   const pg = T.pages.find(p => p.id === PID);
   if (!pg || pg.region !== 'gnohio' || T.pages.map(p => p.id).indexOf(PID) !== T.pages.map(p => p.id).indexOf('fakes') + 1) fail('no gnohio page right after the fakes page');
-  const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); };
   const shot = f => page.screenshot({ path: path.join(OUT, `2d-${name}-${f}.png`) });
   const both = async f => { await page.evaluate(() => GW.theme.set('day')); await page.waitForTimeout(150); await shot(f);
@@ -2196,7 +2329,7 @@ async function gnohioCheck(page, errors, name, touch) {
     if (o.reg === 'gnohio') {
       await stampSlip(page, 0, 'approved');
       await tap('.ship-conveyor');
-      await page.locator(`.ship-menu-items .ship-tile[data-item="${o.item}"]`).first().scrollIntoViewIfNeeded();
+      await toTab(page, `.ship-menu-items .ship-tile[data-item="${o.item}"]`); await page.locator(`.ship-menu-items .ship-tile[data-item="${o.item}"]`).first().scrollIntoViewIfNeeded();
       const a = await mid(`.ship-menu-items .ship-tile[data-item="${o.item}"]`), b = await mid('.ship-box:not(.is-stacked)');
       await page.mouse.move(a.x, a.y); await page.mouse.down(); for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8); await page.mouse.up();
       await page.keyboard.press('Escape');
@@ -2222,7 +2355,7 @@ async function gnohioCheck(page, errors, name, touch) {
   console.log(`gnohio (${name}): debug bar on screen; none at 1 region; card ${mode} (page text ${c.textPx ? c.textPx.toFixed(1) : '?'} px); seen after fakes; book 6 / 6; reset and old save once; road lines ${gn}/30`);
 }
 
-// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock calm phone
+// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock calm phone tabs
 // sideways) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
 // commit needs.  calm, phone (the 2g phone polish), and sideways run as passes of their own beside the basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -2624,6 +2757,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('calm')) passes.push(['calm motion', calmCheck]);
   if (want('phone')) passes.push(['phone polish', phoneCheck]);
   if (want('sideways')) passes.push(['sideways pages', sidewaysCheck]);
+  if (want('tabs')) passes.push(['supplies tabs', tabsCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

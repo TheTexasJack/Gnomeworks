@@ -1634,6 +1634,12 @@ GW.ship = (function () {
     frame.style.borderImageSlice = K.menuFrame.slice + ' fill';
     frame.style.borderImageRepeat = 'stretch';
     m.el.appendChild(frame);
+    if (kind === 'supplies') {                    // the tab bar (2i), above the list
+      m.tabs = div('ship-tabs');
+      m.tabs.setAttribute('role', 'tablist');
+      m.tabs.setAttribute('aria-label', K.supplies.tabsLabel);
+      m.el.appendChild(m.tabs);
+    }
     m.list = div('ship-menu-list');
     m.el.appendChild(m.list);
     m.list.addEventListener('pointerdown', function (e) { menuDown(e, m); });
@@ -1706,23 +1712,12 @@ GW.ship = (function () {
     w.appendChild(img('', s.img));
     return w;
   }
-  // The "Packing Rules" bar (1i), live text, one line per rule with its icon.  It always shows, first in the menu (1l).  Its heading bar opens or minimizes
-  // it (1k): open the first time it shows, minimized after that unless the player opens it, kept in this browser.
-  function rulesPref() { try { return localStorage.getItem(K.chart.storeKey); } catch (e) { return null; } }
-  function setRulesPref(v) { try { localStorage.setItem(K.chart.storeKey, v); } catch (e) {} }
+  // The "Packing Rules" chart (1i), live text, one line per rule with its icon: the Rules tab's page (2i), under its
+  // heading.  It always shows, whatever the instructions setting (1l).
   function makeChart() {
-    var Ch = K.chart, el = div('ship-rules'), bar = U.el('button', 'ship-rules-head'), rows = div('ship-rules-rows');
-    bar.type = 'button';
-    bar.appendChild(U.el('span', 'ship-rules-title', Ch.title));
-    bar.appendChild(chevron());
-    bar.addEventListener('click', function (e) { if (e.detail === 0) toggleRules(el); });   // keys; taps go through menuUp
-    el.appendChild(bar);
+    var Ch = K.chart, el = div('ship-rules'), rows = div('ship-rules-rows');
+    el.appendChild(div('ship-rules-title', Ch.title));
     el.appendChild(rows);
-    el.style.setProperty('--turn-ms', Ch.turnMs + 'ms');
-    el.style.setProperty('--bar-min', Ch.barMinPx + 'px');
-    var pref = rulesPref();
-    if (pref === null) setRulesPref('min');      // this first showing is open; later ones start minimized
-    setRulesOpen(el, pref === null || pref === 'open');
     Ch.rows.forEach(function (r) {
       if (r.warn && !warnOn()) return;            // the warning stamp rule from pack.warn.from regions (2f)
       var row = div('ship-rule'), sp = K.inside.filter(function (x) { return x.id === r.icon; })[0], tg = K.tags[r.icon];
@@ -1736,49 +1731,74 @@ GW.ship = (function () {
     });
     return el;
   }
-  function setRulesOpen(el, on) {
-    el.classList.toggle('is-min', !on);
-    el.firstChild.setAttribute('aria-expanded', on ? 'true' : 'false');
-  }
-  function toggleRules(el) {
-    var on = el.classList.contains('is-min');
-    setRulesOpen(el, on);
-    setRulesPref(on ? 'open' : 'min');
-    GW.sfx.click();
-  }
-  // A thin chevron drawn in code (no font glyph): points down; the css turns it up while the chart is open.
-  function chevron() {
-    var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'ship-rules-chev'); svg.setAttribute('aria-hidden', 'true');
-    path.setAttribute('d', 'M6 9l6 6 6-6');
-    svg.appendChild(path);
-    return svg;
-  }
-  // The chart, then headed sections like the item menu's groups; an empty section is not shown.
-  function fillSupplies(list) {
-    list.textContent = '';
-    list.appendChild(makeChart());
+  // The supplies menu's tabs (2i): one page per section, only the chosen one showing.  A section with nothing in it
+  // gets no tab.  The tab bar sits above the scrolling list, so it never scrolls or starts a drag.
+  var supplyTab = null;
+  function menuSeen() { try { return localStorage.getItem(K.supplies.seenKey) !== null; } catch (e) { return true; } }
+  function setMenuSeen() { try { localStorage.setItem(K.supplies.seenKey, 'seen'); } catch (e) {} }
+  function fillSupplies(m) {
+    var list = m.list, bar = m.tabs;
+    list.textContent = ''; bar.textContent = '';
     K.supplies.sections.forEach(function (sec) {
-      var things = supplies(sec.id);
-      if (!things.length) return;
-      var grid = section(list, sec.name);
-      things.forEach(function (s) {
-        var t = div('shelf-tile ship-tile supply-tile');
-        t.dataset.supply = s.kind + ':' + s.id;
-        t.appendChild(supplyIcon(s));
-        t.appendChild(div('tile-name', s.name));
-        t.appendChild(div('tile-count', ''));
-        t.setAttribute('aria-label', s.name + ' ' + sec.name);
-        grid.appendChild(t);
+      var page = div('ship-pane ship-pane-' + sec.id);
+      page.dataset.tab = sec.id;
+      page.id = 'ship-pane-' + sec.id;
+      page.setAttribute('role', 'tabpanel');
+      if (sec.id === 'rules') page.appendChild(makeChart());
+      else {
+        var things = supplies(sec.id);
+        if (!things.length) return;
+        var grid = div('ship-menu-grid');
+        if (sec.id === 'stamps') { grid.style.setProperty('--cols', K.supplies.stampCols); grid.style.setProperty('--min-w', K.supplies.stampMinPx + 'px'); }
+        page.appendChild(grid);
+        things.forEach(function (s) {
+          var t = div('shelf-tile ship-tile supply-tile');
+          t.dataset.supply = s.kind + ':' + s.id;
+          t.appendChild(supplyIcon(s));
+          t.appendChild(div('tile-name', s.name));
+          t.appendChild(div('tile-count', ''));
+          t.setAttribute('aria-label', s.name + ' ' + sec.name);
+          grid.appendChild(t);
+        });
+      }
+      list.appendChild(page);
+      var tab = U.el('button', 'ship-tab', sec.name);
+      tab.type = 'button';
+      tab.dataset.tab = sec.id;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', page.id);
+      tab.addEventListener('click', function () {
+        if (supplyTab === sec.id) return;
+        showTab(sec.id); GW.sfx.click();
       });
+      bar.appendChild(tab);
     });
+  }
+  function showTab(id) {
+    var m = menus.supplies;
+    supplyTab = id;
+    Array.prototype.forEach.call(m.list.children, function (p) { p.hidden = p.dataset.tab !== id; });
+    Array.prototype.forEach.call(m.tabs.children, function (t) {
+      var on = t.dataset.tab === id;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    m.list.scrollTop = 0;
+  }
+  // The tab the menu opens on: Rules the very first time, then Packing while the box is open (or there is none) and
+  // Stickers once it is closed; the first tab there is if that one has nothing in it.
+  function openingTab() {
+    var want = !menuSeen() ? K.supplies.first : boxState === 'closed' ? K.supplies.whenClosed : K.supplies.whenOpen;
+    setMenuSeen();
+    var tabs = menus.supplies.tabs;
+    return tabs.querySelector('[data-tab="' + want + '"]') ? want : tabs.firstChild.dataset.tab;
   }
   function openMenu(kind) {
     if (menuKind === kind) return;
     closeMenu();
     var m = menus[kind];
     if (kind === 'items') { fillItems(m.list); beltTip = false; updateReady(); }
-    else fillSupplies(m.list);
+    else { fillSupplies(m); showTab(openingTab()); }
     m.el.hidden = false; menuKind = kind;
     m.list.scrollTop = 0;
     GW.sfx.click();
@@ -1807,7 +1827,6 @@ GW.ship = (function () {
     endDrag();
     var t = e.target.closest('.ship-tile');
     drag = { id: e.pointerId, m: m, x0: e.clientX, y0: e.clientY, scroll0: m.list.scrollTop, thing: tileThing(t, m), tile: t,
-      bar: e.target.closest('.ship-rules-head'),
       touch: e.pointerType !== 'mouse', mode: 'press', hold: null, ghost: null };
     if (drag.thing) t.classList.add('is-held');
     try { m.list.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1838,7 +1857,6 @@ GW.ship = (function () {
   // junk or an inside supply on a closed one).
   function menuUp(e) {
     if (!drag || e.pointerId !== drag.id) return;
-    if (drag.mode === 'press' && drag.bar) toggleRules(drag.bar.parentNode);   // a tap (not a scroll) on the chart's bar
     if (drag.mode === 'drag' && overBox(e.clientX, e.clientY)) {
       var th = drag.thing;
       if (!fits(th)) shakeBox();
@@ -2099,7 +2117,7 @@ GW.ship = (function () {
     enabled: enabled, setActive: setActive, redraw: redraw,
     isOpen: function () { return open; }, tripState: function () { return trip; },
     orders: function () { return orders.slice(); }, slipOpen: function () { return slipOpen; },
-    menuOpen: function () { return !!menuKind; }, menuKind: function () { return menuKind; }, boxState: function () { return boxState; },
+    menuOpen: function () { return !!menuKind; }, menuKind: function () { return menuKind; }, supplyTab: function () { return menuKind === 'supplies' ? supplyTab : null; }, boxState: function () { return boxState; },
     activeOrder: function () { return boxFor; }, cardOpen: function () { return cardOpen; },
     // The stamps on the orders (1l): 'approved', 'denied', or null for each.
     verdicts: function () { return orders.map(function (o, i) { return verdicts[i] || null; }); },
