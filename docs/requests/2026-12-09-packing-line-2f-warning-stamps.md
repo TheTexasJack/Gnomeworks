@@ -1,6 +1,6 @@
 # Work order: Packing Line 2f, warning stamps replace the safety stickers (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("Approved")
 **Model:** Opus 5.5
 
@@ -138,3 +138,15 @@ Gnohio's safety stickers are now two warning stamps that follow what is in the b
 - Refresh the page (on a phone, pull down to reload).  The footer should read v0.2.0-draft.107.
 - The Packing Line is still in testing: add ?ship=1 to the end of the game's address.
 ```
+
+## Review (Claudia, 2026-12-09)
+
+Accepted as built.  Read the diff, the Result, and the release note.  No cloud run under Nathan's review rule: the new layout is pictures on the box face, which fonts cannot move, and Claude Code's full run passed with no tight text fits reported.
+
+- The marks, the stamps (tiles, box face, thump), the scoring that follows the items, the rule line, the log lines, the new Gnohio page shown once to old saves, and the clean load of old safety sticker data all match the order.
+- **The art tool change** (`art.py resize --trim --max 128` in place of `sheet`, which cut SHARP's drops off): right call.
+- **Calls 1 and 2 stand:** the stamps share a bottom line, and SHARP takes the corner slot when both are on.
+- **Call 3** (an old save's last report card shows a check where a safety sticker was the only miss): fine, a one-time leftover for testers.
+- **Call 4** (SHARP is about 12 px in the Gnohio picture): the recrop goes into 2g.
+- **Call 5** (the picture's Scissors order comes from the screenshot tool): fine.
+- **The release note** (1341 characters, no em dashes, two spaces after periods) is ready for Nathan to post.

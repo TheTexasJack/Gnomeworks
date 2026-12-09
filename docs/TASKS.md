@@ -7,7 +7,9 @@ Last updated 2026-12-09, at v0.2.0-draft.107 (2f).  **Paused by Nathan 2026-12-0
 - [ ] The shipping lane done, all ten regions (Nathan, 2026-12-07).  See HANDOFF, "The 1.0 line."
     - [x] Gnomerica (layer 1, 1a to 1r, draft.70 to draft.101).
     - [x] Gnohio (2a to 2e, draft.102 to draft.106, 2026-12-07 and 08).
-    - [x] 2f (draft.107): warning stamps (SHARP, ELECTRONICS) replace the counted safety stickers (Nathan, 2026-12-09).  Waiting on Claudia's review and Nathan's test.
+    - [x] 2f (draft.107): warning stamps (SHARP, ELECTRONICS) replace the counted safety stickers (Nathan, 2026-12-09).  Reviewed by Claudia 2026-12-09.
+    - [ ] 2g: phone polish (the map viewer on a zoomed phone page, the sideways sign, the Gnohio picture).  Drafted 2026-12-09.
+    - [ ] After 1.0: a real landscape layout for phones (Nathan, 2026-12-09: "It can be after 1 since it's just layout cleanup").  The 2g sign promises it.
     - [ ] A housekeeping order first (the supplies menu layout pass, the smoke test running both layouts at once).
     - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
