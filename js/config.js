@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.106';
+GW.VERSION = '0.2.0-draft.107';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -413,14 +413,11 @@ GW.CONFIG = {
       // phone's small board slip the town is about 2.5 px tall, where each font's rounding moves the letters by a pixel
       // or more, so 2c's .9cqh left the two touching in some fonts (Palatino's look-alikes most).  On a small slip the
       // SHIP TO block rises by up to `shipLift` cqh toward the red rule, and the ITEM block moves down by the rest of
-      // the extra space; the town line can only go down so far before it meets the region stamp corner (1 region) or
-      // the safety sticker count (2 regions).  A full size slip, where .9cqh is already about that much, is unchanged.
+      // the extra space; the town line can only go down so far before it meets the region stamp corner (1 region).  A
+      // full size slip, where .9cqh is already about that much, is unchanged.  (2c's safety sticker count left the
+      // slip in 2f.)
       shipGap: 3,
-      shipLift: 1.2,
-      // The safety sticker count (2c), from pack.safety.from unlocked regions: in the lower right space the stamp corner
-      // left on town-only slips, a red `label` like SHIP TO and ITEM over the count and a small sticker picture
-      // (pack.safety.icon), on the board and full size.  spoken = what the slip's spoken label adds ({n} = the count).
-      safety: { label: 'SAFETY STICKERS', spoken: '{n} safety stickers' }
+      shipLift: 1.2
     },
     // Packing (layer 1d).  Orders are packed one at a time, left to right; the box on the bench belongs to the
     // active order.  A tap on the conveyor opens the item menu (the junk `groups`, in shelf order).  Dragging a tile
@@ -478,44 +475,45 @@ GW.CONFIG = {
         jolt: 1,
         pat: { f: 260, to: 190, dur: 0.07, vol: 0.12, noiseHz: 1800, noiseDur: 0.05, noiseVol: 0.08 }
       },
-      // Safety stickers (2c, Gnohio's rule; Gnohio drafts 2 and 3 and "Safety stickers, the details," approved by Nathan
-      // 2026-12-07).  From `from` unlocked regions, every order from every region asks for a count picked evenly from
-      // `count` (min, max), printed on its slip and kept for the trip.  The Stickers section gets a Safety stickers tile
-      // after FRAGILE and HEAVY (its picture: the `tile` stickers slightly overlapped, drawn in code).  Dragging it onto a
-      // closed box puts one on (an open box shakes it off); once the bench box has one, each tap on the tile adds one,
-      // up to `max`.  A tap past `max`, or with no closed box on the bench, only shakes the box; with none on the box, a
-      // tap only shows the tile picked up.  The tile's badge shows how many are on the bench box, and its minus button
-      // peels the last one off (on a closed box; an open one only shakes).  Scoring wants the exact count: none is
-      // "No safety stickers", any other count "Wrong sticker count".
-      // Each sticker is a design from `pool` (hazard 03 to 08 and 10 to 19; 01 and 02 are FRAGILE and HEAVY and 09 is
-      // the Soft tag) at random, none twice on one box while the pool lasts, kept with the box.  img = the game copy,
-      // {n} = the pool number.  icon = the slip's and the Packing Rules bar's picture.
-      // On the box face (v0.3, docs/DESIGNS.md): the lower right, in rows of `perRow` from the bottom right, filling the
-      // bottom row first so no sticker moves as more go on.  Only while the box is closed; kept when it is reopened.  The
-      // label may cover them.  Numbers in % of the box's square canvas: the box art runs x 55 to 345 and y 53 to 346 of
-      // 400, its face 3 to 97% across (63.7 to 336.3 px) and 21 to 97% down (114.5 to 337.2 px).  Each sticker is 6.5%
-      // of the box's width (18.85 px, `width` 4.71) with the stamp's 4.5% gap (13.05 px) from the face's right and
-      // bottom, so the first sticker's right edge is at 323.25 px (center 313.8 px, `right` 78.45) and its bottom at
-      // 324.2 px (`bottom` 81.04).  step = [one column to the left, one row up]: the width plus the 2% gap (24.65 px,
-      // 6.16) and a sticker's height (18.85 x 128 / 90 = 26.8 px) plus the gap (32.6 px, 8.15).  Each goes on with
-      // FRAGILE's press and pat (`stickers.pressMs`, `.jolt`, `.pat`).
-      // Words: name = the tile's, minus = its button's spoken label, badge = the badge's spoken label ({n} = the count).
-      safety: {
+      // Warning stamps (2f, Gnohio's rule; DESIGNS.md "Warning stamps," approved by Nathan 2026-12-09; they replaced
+      // 2c's counted safety stickers).  From `from` unlocked regions the Stickers section adds the `list` tiles after
+      // FRAGILE and HEAVY.  Each behaves like FRAGILE: free and unlimited, dragged onto a closed box (an open box shakes
+      // it off), a second drop changes nothing, and reopening keeps it.  `mark` = the item mark that needs it (an
+      // item's `marks` in CONFIG.items, separate from its one packing tag), scored as `reason` from `from` regions; on
+      // any other item it does nothing.  No icon shows an item's marks anywhere: players judge sharp or electronic from
+      // the item itself.  img = the game copy (Claudia's one-color outline stamps, 16b), name = the tile's words.
+      // On the box face (v0.3's one-gap rule): the lower right, side by side at FRAGILE and HEAVY's size and gap, drawn
+      // on top like them, only while the box is closed.  slots = [x center, y bottom] in % of the box's square canvas,
+      // the first nearest the corner; one stamp alone takes the first, two go in menu order (SHARP in the corner).  The
+      // face runs 63.7 to 336.3 px across and 114.5 to 337.2 px down the 400 px canvas; the stamp's gap (13.05 px) from
+      // its right and bottom puts the corner slot's right edge at 323.25 px and both bottoms at 324.15 px (81.04%).
+      // FRAGILE's size: 24.6 px wide (`width` 6.16) and 34 px tall (`height` 8.5); each stamp fits inside that box
+      // (SHARP is wider than tall, so it draws 24.6 by 22.3 px; ELECTRONICS draws 20.2 by 34 px), centered across it
+      // and standing on its bottom.  With FRAGILE's 2% gap (5.8 px) the corner slot's center is 310.95 px (77.74%) and
+      // the next 280.55 px (70.14%).  The label (x 31.9 to 68.1%, y 44.6 to 64%) clears them.
+      // Each goes on with FRAGILE's press and jolt (`stickers.pressMs`, `.jolt`) and `thump`, a stamp thump lighter
+      // than the region stamp's (GW.sfx.thump: 120 Hz falling to 60, 0.16 s at 0.28, noise 350 Hz for 0.08 s at
+      // 0.18): its tone (Hz, falling to `to`), length (s), and loudness, and a short noise.
+      warn: {
         from: 2,
-        count: [5, 10],
-        max: 10,
-        pool: ['03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19'],
-        img: 'assets/packing/safety_{n}.webp',
-        tile: ['03', '05', '06'],
-        icon: 'assets/packing/safety_06.webp',
-        perRow: 5,
-        right: 78.45,
-        bottom: 81.04,
-        width: 4.71,
-        step: [6.16, 8.15],
-        name: 'Safety stickers',
-        minus: 'Peel one safety sticker off',
-        badge: '{n} on the box'
+        list: [
+          { id: 'sharp', name: 'SHARP stamp', img: 'assets/packing/warn_sharp.webp', mark: 'sharp', reason: 'noSharp' },
+          { id: 'electronics', name: 'ELECTRONICS stamp', img: 'assets/packing/warn_electronics.webp', mark: 'electronics', reason: 'noElectronics' }
+        ],
+        slots: [[77.74, 81.04], [70.14, 81.04]],
+        width: 6.16,
+        height: 8.5,
+        thump: { f: 150, to: 80, dur: 0.1, vol: 0.18, noiseHz: 500, noiseDur: 0.06, noiseVol: 0.12 }
+      },
+      // A save from before 2f may hold 2c's safety sticker words in its last shift (the report card's reasons and the
+      // log's lines).  On load they are dropped (js/state.js): these reasons leave each saved row's list (a row left
+      // with none reads as a check), these log lines leave each saved log, and the old safety sticker page's id
+      // (`page`) leaves the seen pages.
+      oldSafety: {
+        page: 'gnohio',
+        reasons: ['No safety stickers', 'Wrong sticker count'],
+        log: ['The box had so many safety stickers, the driver felt safer just looking at it.',
+          'The driver counted the safety stickers twice and frowned both times.']
       },
       // The "Packing Rules" bar at the top of the supplies menu (1i): one line per rule, its icon (an inside
       // supply's id or a tag's id) and its words.  Draft wording (Claudia).  It always shows, whatever the
@@ -533,8 +531,8 @@ GW.CONFIG = {
           { icon: 'breakable', text: 'Breakable: bubble wrap and a FRAGILE sticker.' },
           { icon: 'heavy', text: 'Heavy: a HEAVY sticker.' },
           { icon: 'soft', text: 'Soft: nothing to worry about!' },
-          // From pack.safety.from unlocked regions (2c, draft wording, Claudia): the safety sticker picture.
-          { icon: 'safety', text: 'Safety stickers: exactly as many as the slip says.', safety: true }
+          // From pack.warn.from unlocked regions (2f, draft wording, Claudia): both warning stamp pictures.
+          { icon: 'warn', text: 'Sharp or electronic?  Stamp it SHARP or ELECTRONICS.', warn: true }
         ]
       },
       // The box shaking off something meant for the other side: `times` swings `pct` % of its width each way over
@@ -629,7 +627,7 @@ GW.CONFIG = {
       perfectTnp: -5,
       reasons: { item: 'Wrong item', noStamp: 'No stamp', wrongStamp: 'Wrong stamp', notPacked: 'Not packed',
         noPeanuts: 'No peanuts', noBubble: 'No bubble wrap', noFragile: 'No FRAGILE', noHeavy: 'No HEAVY',
-        noSafety: 'No safety stickers', wrongSafety: 'Wrong sticker count',     // 2c
+        noSharp: 'No SHARP stamp', noElectronics: 'No ELECTRONICS stamp',     // 2f
         deniedReal: 'Denied a real order', approvedFake: 'Approved a fake', missedFake: 'Missed a fake',
         notApproved: 'Not approved', shippedTnp: 'Shipped to TNP' },
       caught: 'Caught a fake!',          // a right row's line for a fake DENIED, in green
@@ -637,7 +635,7 @@ GW.CONFIG = {
       kept: 'Kept from TNP',             // a right row's line for an elf's order not handed over (1m), in green
       // The report card shows a row's main reason, the first of these that applies, then `more` for the rest
       // ("No peanuts +1", draft, Claudia).  {n} = how many more.  The screen-reader label lists them all.
-      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noSafety', 'wrongSafety', 'noStamp', 'wrongStamp'],
+      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noSharp', 'noElectronics', 'noStamp', 'wrongStamp'],
       more: ' +{n}'
     },
     // When every order's box is handed to the driver (1n), the chain glows and sways gently and a brass tag by its handle shows
@@ -700,7 +698,7 @@ GW.CONFIG = {
       font: 4.6,
       fontMin: 2.6,
       // How a log is built (docs/lore/shipping-log-v0.1.md, approved by Nathan 2026-11-23; copied exactly, change
-      // them there first; Gnohio's are in shipping-log-gnohio-v0.1.md): the start line, then `roadCount` (min, max) road lines from the box's region's and the general
+      // them there first; Gnohio's are in shipping-log-gnohio-v0.2.md): the start line, then `roadCount` (min, max) road lines from the box's region's and the general
       // lines (no repeats), then `packCount` (min, max) packing lines whose condition is true, shuffled together,
       // then the end line for the box's result.  Times start at `startMin` (minutes after midnight, 08:00) and step
       // `stepMin` (min, max) minutes per line, rounded to `stepRound`.  {town} = the order's town, {item} its item,
@@ -731,7 +729,7 @@ GW.CONFIG = {
           'The road went downhill.  Then it went downhill again.  The workers say it always does.',
           'Brassleaf oaks lined the road.  Their leaves jingled in the wind.'
         ],
-        // Gnohio's road lines (2d): docs/lore/shipping-log-gnohio-v0.1.md, approved by Nathan 2026-12-07.
+        // Gnohio's road lines (2d): docs/lore/shipping-log-gnohio-v0.2.md, approved by Nathan 2026-12-07.
         gnohio: [
           'Waited at a little bridge while a line of Moomoos crossed.  One mooed at the truck.',
           'A Bawker chased the truck for a mile.  Then it gave up and laid an egg.',
@@ -761,9 +759,9 @@ GW.CONFIG = {
       },
       // Packing lines, each used only when its `when` is true for the box: peanuts / noPeanuts (in the box or not),
       // bubble (bubble wrap in it), fragile / heavy (the sticker on it), heavyBare (a Heavy item with no HEAVY
-      // sticker), soft (a Soft item), many (the order's count is `manyAt` or more), safetyRight / safetyWrong (2c: an
-      // order asking for safety stickers got exactly its count, or none or another count; Gnohio lore v0.1, approved by
-      // Nathan 2026-12-07).
+      // sticker), soft (a Soft item), many (the order's count is `manyAt` or more), warnRight / warnMissing (2f, from
+      // pack.warn.from regions: a box whose item needs a warning stamp has every one it needs, or is missing one; Gnohio
+      // lore v0.2, Claudia's drafts approved by Nathan with work order 2f, 2026-12-09).
       manyAt: 100,
       packing: [
         { when: 'peanuts', text: 'Hit a big bump.  The packing peanuts kept everything snug.' },
@@ -774,8 +772,8 @@ GW.CONFIG = {
         { when: 'heavyBare', text: 'Someone tried to lift the box with one hand.  Ouch.' },
         { when: 'soft', text: 'The box was very squishy.  The driver used it as a pillow at a red light.' },
         { when: 'many', text: '{count} of them?  {town} must really need {item}.' },
-        { when: 'safetyRight', text: 'The box had so many safety stickers, the driver felt safer just looking at it.' },
-        { when: 'safetyWrong', text: 'The driver counted the safety stickers twice and frowned both times.' }
+        { when: 'warnRight', text: 'The driver saw the warning stamps and carried the box extra carefully.' },
+        { when: 'warnMissing', text: 'A warning stamp was missing, so the driver had to guess what was inside.' }
       ],
       // End lines by the box's result: right (one of the two, at random), item (Wrong item), noStamp (No stamp), and
       // other (any other miss).
@@ -887,9 +885,11 @@ GW.CONFIG = {
         // A region's page (2d): `region` = the region whose unlock card first shows it (CONFIG.shipping.regions.card.
         // rulePage), so it never shows at 1 region.  Gnohio's: draft words by Claudia, approved by Nathan with work
         // order 2d (2026-12-08); its picture is made by tools/tutorial-shots.js (node tools/tutorial-shots.js gnohio).
-        { id: 'gnohio', region: 'gnohio', title: 'New in Gnohio: safety stickers!', pic: 'assets/tutorial/gnohio.webp',
-          alt: 'An open work order asking for 7 safety stickers, beside a closed box with 7 safety stickers on it.',
-          text: 'Every order now says how many safety stickers its box needs.  Drag the safety stickers onto the closed box, then tap them to add more.  Put on exactly that many.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region.' }
+        // 2f: the warning stamp page (Claudia's words, approved by Nathan with work order 2f, 2026-12-09) took a new id,
+        // so a save that saw 2c's safety sticker page ('gnohio') sees this one once; the old id is no page now.
+        { id: 'gnohio-warn', region: 'gnohio', title: 'New in Gnohio: warning stamps!', pic: 'assets/tutorial/gnohio.webp',
+          alt: 'An open work order for Scissors, beside a closed box with the SHARP stamp on it.',
+          text: 'Anything sharp gets the SHARP stamp, and anything electronic gets the ELECTRONICS stamp.  Drag them onto the closed box.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region.' }
       ],
       book: {
         label: 'How to Ship',
@@ -1035,6 +1035,8 @@ GW.CONFIG = {
   ],
 
   // Emoji items use the bundled Twemoji art in assets/emoji.  img paths override it.
+  // pack = the item's one packing tag (1i: breakable, heavy, soft).  marks = its warning marks (2f: 'sharp',
+  // 'electronics'), each needing its warning stamp from CONFIG.shipping.pack.warn.from regions.  No icon shows marks.
   items: [
     // Laundry & Clothing
     { id: "socks", name: "Socks", group: "laundry", tier: "common", emoji: "🧦", pack: 'soft' },
@@ -1051,7 +1053,7 @@ GW.CONFIG = {
     { id: "coat", name: "Coat", group: "laundry", tier: "common", emoji: "🧥", pack: 'soft' },
     // Bathroom Disasters
     { id: "toilet", name: "Toilet", group: "bathroom", tier: "common", emoji: "🚽", pack: 'heavy' },
-    { id: "poop_knife", name: "Poop Knife", group: "bathroom", tier: "uncommon", emoji: "🔪" },
+    { id: "poop_knife", name: "Poop Knife", group: "bathroom", tier: "uncommon", emoji: "🔪", marks: ['sharp'] },
     { id: "plunger", name: "Plunger", group: "bathroom", tier: "common", emoji: "🪠" },
     { id: "tp", name: "Toilet Paper", group: "bathroom", tier: "common", emoji: "🧻", pack: 'soft' },
     { id: "soap", name: "Soap", group: "bathroom", tier: "common", emoji: "🧼" },
@@ -1060,41 +1062,41 @@ GW.CONFIG = {
     { id: "bucket", name: "Bucket", group: "bathroom", tier: "common", emoji: "🪣" },
     { id: "bathtub", name: "Bathtub", group: "bathroom", tier: "uncommon", emoji: "🛁", pack: 'heavy' },
     { id: "lotion", name: "Lotion", group: "bathroom", tier: "common", emoji: "🧴" },
-    { id: "razor", name: "Razor", group: "bathroom", tier: "common", emoji: "🪒" },
+    { id: "razor", name: "Razor", group: "bathroom", tier: "common", emoji: "🪒", marks: ['sharp'] },
     { id: "comb", name: "Hair Pick", group: "bathroom", tier: "common", emoji: "🪮" },
     // Office Nonsense
     { id: "pencil", name: "Pencil", group: "office", tier: "common", emoji: "✏️" },
     { id: "pen", name: "Pen", group: "office", tier: "common", emoji: "🖊️" },
     { id: "crayon", name: "Crayon", group: "office", tier: "common", emoji: "🖍️" },
     { id: "paperclip", name: "Paperclip", group: "office", tier: "common", emoji: "📎" },
-    { id: "pushpin", name: "Pushpin", group: "office", tier: "common", emoji: "📌" },
-    { id: "scissors", name: "Scissors", group: "office", tier: "uncommon", emoji: "✂️" },
+    { id: "pushpin", name: "Pushpin", group: "office", tier: "common", emoji: "📌", marks: ['sharp'] },
+    { id: "scissors", name: "Scissors", group: "office", tier: "uncommon", emoji: "✂️", marks: ['sharp'] },
     { id: "ruler", name: "Ruler", group: "office", tier: "common", emoji: "📏" },
     { id: "triangle", name: "Triangle Ruler", group: "office", tier: "common", emoji: "📐" },
     { id: "books", name: "Stack of Books", group: "office", tier: "uncommon", emoji: "📚", pack: 'heavy' },
     { id: "wastebasket", name: "Wastebasket", group: "office", tier: "common", emoji: "🗑️" },
     { id: "clipboard", name: "Clipboard", group: "office", tier: "common", emoji: "📋" },
-    { id: "printer", name: "Printer", group: "office", tier: "common", emoji: "🖨️", pack: 'heavy' },
+    { id: "printer", name: "Printer", group: "office", tier: "common", emoji: "🖨️", pack: 'heavy', marks: ['electronics'] },
     // Workshop Junk
     { id: "cog", name: "Spare Cog", group: "workshop", tier: "common", emoji: "⚙️" },
     { id: "bolt", name: "Nut and Bolt", group: "workshop", tier: "common", emoji: "🔩" },
     { id: "wrench", name: "Wrench", group: "workshop", tier: "common", emoji: "🔧" },
     { id: "hammer", name: "Hammer", group: "workshop", tier: "common", emoji: "🔨" },
     { id: "screwdriver", name: "Screwdriver", group: "workshop", tier: "common", emoji: "🪛" },
-    { id: "saw", name: "Saw", group: "workshop", tier: "common", emoji: "🪚" },
+    { id: "saw", name: "Saw", group: "workshop", tier: "common", emoji: "🪚", marks: ['sharp'] },
     { id: "magnet", name: "Magnet", group: "workshop", tier: "common", emoji: "🧲" },
     { id: "toolbox", name: "Toolbox", group: "workshop", tier: "uncommon", emoji: "🧰", pack: 'heavy' },
     { id: "brick", name: "Brick", group: "workshop", tier: "common", emoji: "🧱", pack: 'heavy' },
     { id: "ladder", name: "Ladder", group: "workshop", tier: "uncommon", emoji: "🪜", pack: 'heavy' },
     { id: "clamp", name: "Clamp", group: "workshop", tier: "common", emoji: "🗜️" },
-    { id: "hook", name: "Hook", group: "workshop", tier: "common", emoji: "🪝" },
+    { id: "hook", name: "Hook", group: "workshop", tier: "common", emoji: "🪝", marks: ['sharp'] },
     // Kitchen Experiments
     { id: "spoon", name: "Spoon", group: "kitchen", tier: "common", emoji: "🥄" },
     { id: "beans", name: "Can o' Beans", group: "kitchen", tier: "common", emoji: "🥫" },
     { id: "salt", name: "Salt Shaker", group: "kitchen", tier: "common", emoji: "🧂", pack: 'breakable' },
     { id: "teapot", name: "Teapot", group: "kitchen", tier: "uncommon", emoji: "🫖", pack: 'breakable' },
     { id: "bowl", name: "Bowl", group: "kitchen", tier: "common", emoji: "🥣", pack: 'breakable' },
-    { id: "fork_knife", name: "Fork and Knife", group: "kitchen", tier: "common", emoji: "🍴" },
+    { id: "fork_knife", name: "Fork and Knife", group: "kitchen", tier: "common", emoji: "🍴", marks: ['sharp'] },
     { id: "potato", name: "Potato", group: "kitchen", tier: "common", emoji: "🥔" },
     { id: "cheese", name: "Wedge of Cheese", group: "kitchen", tier: "uncommon", emoji: "🧀" },
     { id: "pretzel", name: "Pretzel", group: "kitchen", tier: "common", emoji: "🥨" },
@@ -1117,16 +1119,16 @@ GW.CONFIG = {
     // Questionable Inventions
     { id: "test_tube", name: "Test Tube", group: "inventions", tier: "common", emoji: "🧪", pack: 'breakable' },
     { id: "petri", name: "Petri Dish", group: "inventions", tier: "common", emoji: "🧫", pack: 'breakable' },
-    { id: "battery", name: "Battery", group: "inventions", tier: "common", emoji: "🔋" },
-    { id: "dead_battery", name: "Dead Battery", group: "inventions", tier: "common", emoji: "🪫" },
-    { id: "lightbulb", name: "Lightbulb", group: "inventions", tier: "common", emoji: "💡", pack: 'breakable' },
-    { id: "plug", name: "Plug", group: "inventions", tier: "common", emoji: "🔌" },
+    { id: "battery", name: "Battery", group: "inventions", tier: "common", emoji: "🔋", marks: ['electronics'] },
+    { id: "dead_battery", name: "Dead Battery", group: "inventions", tier: "common", emoji: "🪫", marks: ['electronics'] },
+    { id: "lightbulb", name: "Lightbulb", group: "inventions", tier: "common", emoji: "💡", pack: 'breakable', marks: ['electronics'] },
+    { id: "plug", name: "Plug", group: "inventions", tier: "common", emoji: "🔌", marks: ['electronics'] },
     { id: "extinguisher", name: "Fire Extinguisher", group: "inventions", tier: "uncommon", emoji: "🧯", pack: 'heavy' },
     { id: "firecracker", name: "Firecracker", group: "inventions", tier: "uncommon", emoji: "🧨" },
-    { id: "alarm_clock", name: "Alarm Clock", group: "inventions", tier: "common", emoji: "⏰" },
-    { id: "control_knobs", name: "Control Knobs", group: "inventions", tier: "common", emoji: "🎛️" },
+    { id: "alarm_clock", name: "Alarm Clock", group: "inventions", tier: "common", emoji: "⏰", marks: ['electronics'] },
+    { id: "control_knobs", name: "Control Knobs", group: "inventions", tier: "common", emoji: "🎛️", marks: ['electronics'] },
     { id: "microscope", name: "Microscope", group: "inventions", tier: "common", emoji: "🔬", pack: 'breakable' },
-    { id: "dish", name: "Satellite Dish", group: "inventions", tier: "common", emoji: "📡" },
+    { id: "dish", name: "Satellite Dish", group: "inventions", tier: "common", emoji: "📡", marks: ['electronics'] },
     // Absolutely Random
     { id: "mousetrap", name: "Mousetrap", group: "random", tier: "common", emoji: "🪤" },
     { id: "log", name: "Log", group: "random", tier: "common", emoji: "🪵", pack: 'heavy' },
@@ -1193,8 +1195,8 @@ GW.CONFIG = {
     { id: 'plop_golden', name: 'Goldplop',  group: 'plops', family: 'plop', variant: 'golden', tier: 'legendary', img: 'assets/plops/plop_golden.webp' },
     // Legendary Treasures (popups only)
     { id: 'purple_underpants', name: 'Lucky Purple Underpants', group: 'treasures', tier: 'legendary', img: 'assets/treasures/purple_underpants.png', pixel: true },
-    { id: 'diamond_pick', name: 'Diamond Pickaxe', group: 'treasures', tier: 'legendary', img: 'assets/treasures/diamond_pick.webp' },
-    { id: 'magic_sword', name: 'Magical Sword', group: 'treasures', tier: 'legendary', img: 'assets/treasures/magic_sword.webp' },
+    { id: 'diamond_pick', name: 'Diamond Pickaxe', group: 'treasures', tier: 'legendary', img: 'assets/treasures/diamond_pick.webp', marks: ['sharp'] },
+    { id: 'magic_sword', name: 'Magical Sword', group: 'treasures', tier: 'legendary', img: 'assets/treasures/magic_sword.webp', marks: ['sharp'] },
     // Only from beating the Banana Monster in a hunt (never from shinies).
     { id: 'banana_trophy', name: 'Banana Monster Trophy', group: 'treasures', tier: 'legendary', img: 'assets/treasures/banana_trophy.webp', huntOnly: true }
   ],

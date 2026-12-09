@@ -1,6 +1,6 @@
-# Shipping log lines: Gnohio (v0.1, Claudia's draft, 2026-12-07)
+# Shipping log lines: Gnohio (v0.2; v0.1 Claudia's draft, 2026-12-07; v0.2 warning stamp lines, 2026-12-09)
 
-**Status:** Approved by Nathan, 2026-12-07 ("Approved.").  These lines join [shipping-log-v0.1.md](shipping-log-v0.1.md) and go into `CONFIG.shipping.log`: the two packing lines in work order 2c, the road lines in 2d.
+**Status:** Approved by Nathan, 2026-12-07 ("Approved.").  These lines join [shipping-log-v0.1.md](shipping-log-v0.1.md) and go into `CONFIG.shipping.log`: the road lines in 2d, and the two packing lines in 2c.  **v0.2 (2026-12-09):** the safety sticker packing lines are replaced by two warning stamp lines (Claudia's drafts, approved by Nathan with work order 2f), built in 2f (draft.107).
 
 Same rules as the main doc: plain, short sentences so Elana can read them, and flavor only.  Gnohio facts come from the gazetteer (v0.27) and Alex's region notes: rivers, farms, small bridges, River's Belt and its lucky brick, the riverboats and the Postmaster's Bell, the treants' forbidden grove, Fort Gnomehagen, the Museum of the World's Largest Piece of Confetti, every road leading downhill to a sandwich shop, apple blossoms, fishing, Multi-eared Qurn, Ulmabeans, Moomoos, Oinkers, Bawkers, and the Tickhop, Potamice, and Bloomlet.
 
@@ -23,9 +23,11 @@ Same rules as the main doc: plain, short sentences so Elana can read them, and f
 - Apple blossoms blew across the road like pink snow.
 - A fishing pole stuck out from every bridge.  Somebody caught a boot.
 
-## Packing (only when true; for 2c's safety stickers)
+## Packing (only when true; the warning stamps, 2f)
 
 | When | Line |
 | --- | --- |
-| Safety stickers right | The box had so many safety stickers, the driver felt safer just looking at it. |
-| Safety stickers missing or wrong | The driver counted the safety stickers twice and frowned both times. |
+| The box needed a warning stamp and has every one it needs (`warnRight`) | The driver saw the warning stamps and carried the box extra carefully. |
+| One it needs is missing (`warnMissing`) | A warning stamp was missing, so the driver had to guess what was inside. |
+
+Replaced in v0.2, kept for the record (2c's counted safety stickers, draft.104 to draft.106): "The box had so many safety stickers, the driver felt safer just looking at it." (right count) and "The driver counted the safety stickers twice and frowned both times." (none or a wrong count).

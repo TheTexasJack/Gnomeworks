@@ -38,7 +38,7 @@ Every shipped box gets its own log: about 8 entries with a clock time, picked at
 
 ## Road: Gnohio
 
-Gnohio's 16 road lines are in [shipping-log-gnohio-v0.1.md](shipping-log-gnohio-v0.1.md) (approved by Nathan 2026-12-07).  A Gnohio box draws from them and the general lines below, as a Gnomerica box does from its own (in the game since 2d).
+Gnohio's 16 road lines are in [shipping-log-gnohio-v0.2.md](shipping-log-gnohio-v0.2.md) (approved by Nathan 2026-12-07).  A Gnohio box draws from them and the general lines below, as a Gnomerica box does from its own (in the game since 2d).
 
 ## Road: anywhere
 

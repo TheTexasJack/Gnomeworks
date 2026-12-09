@@ -55,6 +55,7 @@ GW.state = (function () {
     if (saved.tutorial === undefined || !saved.tutorial || typeof saved.tutorial !== 'object') saved.tutorial = { seen: GW.tutorial.oldSeen(saved.shifts || 0) };
     // Regions (1r): saves from before it start at 1 (below, from fresh); a broken count goes back to 1.
     if (saved.regions !== undefined && !(saved.regions >= 1 && saved.regions <= C.shipping.regions.max)) saved.regions = 1;
+    dropSafety(saved);
     Object.keys(base).forEach(function (k) {
       if (saved[k] === undefined) saved[k] = base[k];
       else if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
@@ -64,6 +65,25 @@ GW.state = (function () {
       }
     });
     return saved;
+  }
+
+  // 2c's counted safety stickers became the warning stamps in 2f: a save from before keeps none of their words.  Its
+  // last shift's report card rows lose the two old reasons (a row left with none reads as a check) and its logs lose
+  // the two old lines (CONFIG.shipping.pack.oldSafety), and the old safety sticker page leaves the seen pages.
+  function dropSafety(saved) {
+    var O = C.shipping.pack.oldSafety, L = saved.lastShift;
+    if (saved.tutorial && saved.tutorial.seen) delete saved.tutorial.seen[O.page];
+    if (!L || !Array.isArray(L.rows)) return;
+    L.rows.forEach(function (row) {
+      if (!row || typeof row !== 'object') return;
+      delete row.safety;
+      if (Array.isArray(row.why)) {
+        var n = row.why.length;
+        row.why = row.why.filter(function (w) { return O.reasons.indexOf(w) < 0; });
+        if (n && !row.why.length) row.ok = true;
+      }
+      if (Array.isArray(row.log)) row.log = row.log.filter(function (l) { return !Array.isArray(l) || O.log.indexOf(l[1]) < 0; });
+    });
   }
 
   function valid(s) {

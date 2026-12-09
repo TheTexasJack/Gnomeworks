@@ -69,11 +69,10 @@
    unlocked regions with an entry in CONFIG.shipping.fleet, whatever regions its orders come from.  A region's entry
    can carry its own truck size and stop (over the layout's numbers), its driver's height, the fake truck's fit, and
    the elf's scale; the hand tag rises with a taller driver.  The debug bar can pick the region and force the elf.
-   Safety stickers (2c, Gnohio's rule): from CONFIG.shipping.pack.safety.from unlocked regions, every order asks for a
-   count of safety stickers (5 to 10), printed on its slip.  The Stickers section's Safety stickers tile puts the first
-   on by a drag onto the closed box, then each tap on the tile adds one (up to 10); its badge shows the count and its
-   minus button peels one off.  They sit in the box face's lower right in rows of 5, each a random design kept with the
-   box, and scoring wants the exact count. */
+   Warning stamps (2f, Gnohio's rule, replacing 2c's counted safety stickers): from CONFIG.shipping.pack.warn.from
+   unlocked regions, the Stickers section adds SHARP and ELECTRONICS stamps after FRAGILE and HEAVY.  They go on a
+   closed box like FRAGILE (free, once each, kept when it is reopened) and sit in the box face's lower right.  Scoring
+   follows the item's marks (CONFIG.items `marks`): a sharp item needs SHARP and an electronic one ELECTRONICS. */
 window.GW = window.GW || {};
 
 GW.ship = (function () {
@@ -87,7 +86,6 @@ GW.ship = (function () {
   var K = P.pack, conveyor, computer, packLayer, boxEl = null, menus = {}, menuKind = null, stacked = [];
   var beltGlow, beltImg, beltTag, screenGlow, screenImg, beltTip = false;
   var packed = [], boxItem = null, boxCount = 0, boxState = 'none', boxIn = {}, boxOut = {};
-  var boxSafe = [];               // the safety stickers on the bench box (2c): each one's design, in the order they went on
   var verdicts = [], boxFor = -1, slipIndex = -1;
   // verdicts[i] = 'approved' | 'denied' | undefined, the stamp on order i (1l); boxFor = the order the bench box
   // belongs to (-1 with no box); slipIndex = the order open full size (-1 for none or the note)
@@ -329,11 +327,10 @@ GW.ship = (function () {
       list.push(o);
     }
     if (!tnpTrip) addFakes(list);          // an elf's own slips have no glitter (1m)
-    if (safetyOn()) list.forEach(function (o) { o.safety = between(K.safety.count); });   // every order, every region (2c)
     return list;
   }
-  // Safety stickers (2c): from pack.safety.from unlocked regions.
-  function safetyOn() { return GW.regions.count() >= K.safety.from; }
+  // Warning stamps (2f): from pack.warn.from unlocked regions.
+  function warnOn() { return GW.regions.count() >= K.warn.from; }
   // Glitter fakes (1l): from the player's startShift-th shift on, up to perBoard of the board's orders become fakes,
   // each with its own chance.  A fake is made like any order, so it reads as a normal order from a real town.
   function fakesOn() { return (GW.game.s.shifts || 0) + 1 >= P.fakes.startShift; }
@@ -412,18 +409,9 @@ GW.ship = (function () {
     what.appendChild(line);
     el.appendChild(what);
     if (!only) el.appendChild(img('slip-stamp', S.stampImg.replace('{region}', region.id)));
-    // The safety sticker count (2c), in the space the stamp corner left: the red label, then the count and a sticker.
-    if (order.safety) {
-      var safe = div('slip-block slip-safety'), count = div('slip-safety-count');
-      safe.appendChild(div('slip-label', S.safety.label));
-      count.appendChild(U.el('span', 'slip-safety-n', String(order.safety)));
-      count.appendChild(img('slip-safety-pic', K.safety.icon));
-      safe.appendChild(count);
-      el.appendChild(safe);
-    }
     if (verdict) el.appendChild(verdictMark(verdict));
     el.setAttribute('aria-label', 'Work order: ship ' + order.qty + ' ' + order.item.name + ' to ' + order.place.name + (only ? '' : ', ' + region.name) +
-      (order.safety ? ', ' + S.safety.spoken.replace('{n}', order.safety) : '') + (verdict ? ', ' + verdict.toUpperCase() : ''));
+      (verdict ? ', ' + verdict.toUpperCase() : ''));
     return el;
   }
   // The APPROVED or DENIED stamp on a slip, placed as in the approved mock (CONFIG.shipping.approval).
@@ -614,7 +602,7 @@ GW.ship = (function () {
     if (boxEl && verdicts[boxFor] !== 'approved') {
       endBoxDrag(false);
       boxEl.remove(); boxEl = null; boxFor = -1;
-      boxItem = null; boxCount = 0; boxState = 'none'; boxIn = {}; boxOut = {}; boxSafe = []; boxStamp = null;
+      boxItem = null; boxCount = 0; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
     }
     if (boxEl && boxState === 'open' && !boxItem && !insideList().length && activeIndex() >= 0) boxFor = activeIndex();
     nextBox();
@@ -645,8 +633,6 @@ GW.ship = (function () {
       body.appendChild(pic);
     });
     body.appendChild(label);
-    // The safety stickers (2c) go in here, under the label (it may cover them), drawn by showBox.
-    body.appendChild(div('box-safety-set'));
     // The shipping label (1o), above the box and below the stickers and the stamp: shown while the box is closed (css).
     var A = K.addr, addr = div('box-addr');
     addr.style.setProperty('--addr-room', 'calc(' + A.room.em + 'em + ' + A.room.px + 'px)');
@@ -669,6 +655,14 @@ GW.ship = (function () {
       body.appendChild(pic);
     });
     el.style.setProperty('--sticker-w', St.width + '%'); el.style.setProperty('--sticker-tilt', St.tilt + 'deg');
+    // The warning stamps (2f), on top like the stickers, placed in their lower right slots by showBox.
+    var W = K.warn;
+    W.list.forEach(function (w) {
+      var pic = img('box-warn', w.img);
+      pic.dataset.warn = w.id; pic.hidden = true; pic.alt = w.name;
+      body.appendChild(pic);
+    });
+    el.style.setProperty('--warn-w', W.width + '%'); el.style.setProperty('--warn-h', W.height + '%');
     var mark = img('box-mark'); mark.hidden = true;
     body.appendChild(mark);
     el.appendChild(body);
@@ -703,34 +697,23 @@ GW.ship = (function () {
       var sl = slots[Math.min(k++, slots.length - 1)];
       pic.style.left = sl[0] + '%'; pic.style.top = sl[1] + '%';
     });
-    drawSafety(boxEl, boxSafe, closed);
-    boxEl.classList.toggle('is-stickered', closed && (k > 0 || boxSafe.length > 0));
+    // The warning stamps (2f) the same way in the lower right, the first slot nearest the corner.
+    var wk = 0;
+    K.warn.list.forEach(function (w) {
+      var pic = boxEl.querySelector('.box-warn[data-warn="' + w.id + '"]');
+      pic.hidden = !closed || !boxOut[w.id];
+      if (!boxOut[w.id]) return;
+      var sl = K.warn.slots[Math.min(wk++, K.warn.slots.length - 1)];
+      pic.style.left = sl[0] + '%'; pic.style.top = sl[1] + '%';
+    });
+    boxEl.classList.toggle('is-stickered', closed && (k > 0 || wk > 0));
     // The region stamp (1n) shows like the stickers: only while the box is closed, kept when it is reopened.
     var mark = boxPart('box-mark');
     if (boxStamp) mark.src = P.slip.stampImg.replace('{region}', boxStamp);
     mark.hidden = !closed || !boxStamp;
     boxEl.classList.toggle('is-stamped', closed && !!boxStamp);
     addrText(boxEl, orders[boxFor], boxStamp);
-    safetyTile();
     updateReady();
-  }
-  // The safety stickers on a box (2c): one picture per sticker, in rows of perRow from the face's bottom right (the
-  // bottom row first), shown only while the box is closed.  Each keeps the design it was given.
-  function drawSafety(el, list, closed) {
-    var Sf = K.safety, set = el.querySelector('.box-safety-set'), pics = set.children;
-    while (pics.length > list.length) set.removeChild(set.lastChild);
-    for (var k = 0; k < list.length; k++) {
-      var pic = pics[k];
-      if (!pic) {
-        pic = img('box-safety');
-        pic.style.left = (Sf.right - (k % Sf.perRow) * Sf.step[0]) + '%';
-        pic.style.top = (Sf.bottom - Math.floor(k / Sf.perRow) * Sf.step[1]) + '%';
-        pic.style.width = Sf.width + '%';
-        set.appendChild(pic);
-      }
-      if (pic.dataset.design !== list[k]) { pic.dataset.design = list[k]; pic.src = Sf.img.replace('{n}', list[k]); }
-    }
-    set.hidden = !closed || !list.length;
   }
   // The shipping label's three lines for order o (1o): the town, the region, and "via GRIP".  A line too long for
   // the label shrinks its own text to fit (sizes in cqw of the label, so the fit holds as the box grows or shrinks).
@@ -760,7 +743,7 @@ GW.ship = (function () {
   }
   function resetPack() {
     endBoxDrag(false);
-    packed = []; verdicts = []; boxFor = -1; boxItem = null; boxCount = 0; boxState = 'none'; boxIn = {}; boxOut = {}; boxSafe = []; boxStamp = null;
+    packed = []; verdicts = []; boxFor = -1; boxItem = null; boxCount = 0; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
     if (boxEl) { boxEl.remove(); boxEl = null; }
     stacked.forEach(function (el) { el.remove(); }); stacked = [];
   }
@@ -769,7 +752,7 @@ GW.ship = (function () {
     if (boxEl || trip !== 'here' || activeIndex() < 0) return;
     var L = layout();
     boxFor = activeIndex();
-    boxItem = null; boxCount = 0; boxState = 'open'; boxIn = {}; boxOut = {}; boxSafe = []; boxStamp = null;
+    boxItem = null; boxCount = 0; boxState = 'open'; boxIn = {}; boxOut = {}; boxStamp = null;
     boxEl = makeBox();
     setBoxPlace(boxEl, L.box.x, L.box.y, L.box.h, 0);
     boxEl.addEventListener('pointerdown', boxDown);       // a tap opens or closes it; a drag hands it over (1n)
@@ -824,48 +807,26 @@ GW.ship = (function () {
     boxEl.firstChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + St.jolt + '%) scaleY(' + (1 - St.jolt / 100) + ')' }, { transform: 'translateY(0)' }],
       { duration: K.thumpMs, easing: 'ease-out' });
   }
-  // One safety sticker onto the closed box (2c), a design from the pool at random (none twice on a box while the pool
-  // lasts), with FRAGILE's press, jolt, and pat.  A box already at max, or not closed, only shakes.
-  function addSafety() {
-    var Sf = K.safety, St = K.stickers;
-    if (boxState !== 'closed' || boxSafe.length >= Sf.max) { shakeBox(); return; }
-    var free = Sf.pool.filter(function (n) { return boxSafe.indexOf(n) < 0; }), from = free.length ? free : Sf.pool;
-    boxSafe.push(from[Math.floor(Math.random() * from.length)]);
+  // A warning stamp onto the closed box (2f): like a sticker (once each; an open box shakes it off), it presses on
+  // with FRAGILE's press and jolt and a light stamp thump (warn.thump).
+  function addWarn(id) {
+    if (boxState !== 'closed' || boxOut[id]) return;
+    var St = K.stickers;
+    boxOut[id] = true;
     showBox();
-    GW.sfx.pat(St.pat);
+    var pic = boxEl.querySelector('.box-warn[data-warn="' + id + '"]'), turn = 'translate(-50%, -100%) ';
+    GW.sfx.pat(K.warn.thump);
     if (GW.calm()) return;
-    var pic = boxEl.querySelector('.box-safety-set').lastChild, turn = 'translate(-50%, -100%) ';
     pic.animate([{ transform: turn + 'scale(1.5)', opacity: 0 }, { transform: turn + 'scale(1)', opacity: 1 }], { duration: St.pressMs, easing: 'ease-out' });
     boxEl.firstChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + St.jolt + '%) scaleY(' + (1 - St.jolt / 100) + ')' }, { transform: 'translateY(0)' }],
       { duration: K.thumpMs, easing: 'ease-out' });
   }
-  // A tap on the Safety stickers tile (2c): adds one once the bench box has at least one.  With none on the box it
-  // only shows the tile picked up; past max, or with no closed box on the bench, it only shakes the box.
-  function tapSafety() {
-    if (!boxEl || !boxSafe.length) return;
-    addSafety();
-  }
-  // The tile's minus button (2c): peels the last sticker off the closed bench box; an open box only shakes.
-  function peelSafety() {
-    if (!boxEl || !boxSafe.length) return;
-    if (boxState !== 'closed') { shakeBox(); return; }
-    boxSafe.pop();
-    GW.sfx.click();
-    showBox();
-  }
-  // The tile's badge and minus button follow the bench box (2c): both hidden while it has none.
-  function safetyTile() {
-    var t = menus.supplies && menus.supplies.list.querySelector('.safety-tile');
-    if (!t) return;
-    var n = boxEl ? boxSafe.length : 0, badge = t.querySelector('.safety-badge');
-    badge.textContent = String(n);
-    badge.hidden = t.querySelector('.safety-minus').hidden = !n;
-    badge.setAttribute('aria-label', K.safety.badge.replace('{n}', n));
-  }
-  // The stickers on the box, in menu order (1j).
-  function outsideList() { return K.stickers.list.filter(function (st) { return boxOut[st.id]; }).map(function (st) { return st.id; }); }
+  // The stickers on the box, in menu order (1j), then the warning stamps (2f).
+  function outsideList() { return K.stickers.list.concat(K.warn.list).filter(function (st) { return boxOut[st.id]; }).map(function (st) { return st.id; }); }
   // The inside supplies in the box, in menu order.
   function insideList() { return K.inside.filter(function (sp) { return boxIn[sp.id]; }).map(function (sp) { return sp.id; }); }
+  // Whether an item carries a warning mark (2f: CONFIG.items `marks`).  Never shown; it only scores.
+  function hasMark(def, mark) { return !!(def && def.marks && def.marks.indexOf(mark) >= 0); }
   // A packing tag's icon for an item (1i), or null when the item has no tag.
   function tagIcon(item, cls) {
     var t = item && item.pack && K.tags[item.pack];
@@ -961,16 +922,15 @@ GW.ship = (function () {
     var d = boxDrag, el = boxEl, i = boxFor, r = box.getBoundingClientRect();
     var from = { x: parseFloat(el.style.left) + d.dx / r.width * 100, y: parseFloat(el.style.top) + d.dy / r.height * 100, h: parseFloat(el.style.height), tilt: 0 };
     endBoxDrag(false);
-    packed[i] = { item: boxItem.id, count: boxCount, inside: insideList(), outside: outsideList(), safety: boxSafe.length, stamp: boxStamp };
+    packed[i] = { item: boxItem.id, count: boxCount, inside: insideList(), outside: outsideList(), stamp: boxStamp };
     var L = layout(), spot = stackSpot(L, stacked.length);
     setBoxPlace(el, spot.x, spot.y, spot.h, spot.tilt);
     el.classList.add('is-stacked');
     stacked.push(el);
-    boxEl = null; boxFor = -1; boxItem = null; boxState = 'none'; boxIn = {}; boxOut = {}; boxSafe = []; boxStamp = null;
+    boxEl = null; boxFor = -1; boxItem = null; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
     dropBox(el, from, spot);
     showBoard();
     nextBox();
-    safetyTile();
     updateReady();
   }
   // The driver sets the box on the stack (1o): one eased arc from where it was dropped (a short rise, then down), its
@@ -1103,7 +1063,7 @@ GW.ship = (function () {
   // by its stamp alone, and a real order DENIED or unstamped never reaches the box checks.
   function scoreShift() {
     var Sc = P.score, R = Sc.reasons, Fk = Sc.fake, rows = [], delta = 0, tnp = 0, shipped = [], a = boxFor;
-    var bench = a >= 0 && boxState === 'closed' && boxItem ? { item: boxItem.id, count: boxCount, inside: insideList(), outside: outsideList(), safety: boxSafe.length, stamp: boxStamp } : null;
+    var bench = a >= 0 && boxState === 'closed' && boxItem ? { item: boxItem.id, count: boxCount, inside: insideList(), outside: outsideList(), stamp: boxStamp } : null;
     if (tnpTrip) return scoreTnp(bench);
     orders.forEach(function (o, i) {
       var v = verdicts[i], rec = v === 'approved' ? packed[i] || (i === a ? bench : null) : null, miss = {}, note = null;
@@ -1128,10 +1088,9 @@ GW.ship = (function () {
         if (inside.indexOf('peanuts') < 0) miss.noPeanuts = true;
         if (def && def.pack === 'breakable' && inside.indexOf('bubble') < 0) miss.noBubble = true;
         K.stickers.list.forEach(function (st) { if (def && def.pack === st.need && outside.indexOf(st.id) < 0) miss[st.reason] = true; });
-        if (o.safety) {                            // the exact count from the slip (2c)
-          if (!rec.safety) miss.noSafety = true;
-          else if (rec.safety !== o.safety) miss.wrongSafety = true;
-        }
+        if (warnOn()) K.warn.list.forEach(function (w) {   // the warning stamps follow the item's marks (2f)
+          if (hasMark(def, w.mark) && outside.indexOf(w.id) < 0) miss[w.reason] = true;
+        });
         if (!rec.stamp) miss.noStamp = true;
         else if (rec.stamp !== o.place.region) miss.wrongStamp = true;
         shipped.push(rec);
@@ -1316,8 +1275,10 @@ GW.ship = (function () {
     var road = tnp ? Lg.tnp.road : (Lg.road[o.place.region] || []).concat(Lg.road.any);
     var on = { peanuts: inside.indexOf('peanuts') >= 0, noPeanuts: inside.indexOf('peanuts') < 0, bubble: inside.indexOf('bubble') >= 0,
       fragile: outside.indexOf('fragile') >= 0, heavy: outside.indexOf('heavy') >= 0, heavyBare: def.pack === 'heavy' && outside.indexOf('heavy') < 0,
-      soft: def.pack === 'soft', many: o.qty >= Lg.manyAt,
-      safetyRight: !!o.safety && rec.safety === o.safety, safetyWrong: !!o.safety && rec.safety !== o.safety };
+      soft: def.pack === 'soft', many: o.qty >= Lg.manyAt };
+    // The warning stamps (2f): only on a box whose item needs one, from pack.warn.from regions.
+    var needs = warnOn() ? K.warn.list.filter(function (w) { return hasMark(def, w.mark); }) : [];
+    if (needs.length) on[needs.every(function (w) { return outside.indexOf(w.id) >= 0; }) ? 'warnRight' : 'warnMissing'] = true;
     var packing = Lg.packing.filter(function (p) { return on[p.when]; }).map(function (p) { return p.text; });
     var middle = shuffled(pickN(road, between(Lg.roadCount)).concat(pickN(packing, between(Lg.packCount))));
     var fake = !tnp && !!o.fake;
@@ -1732,7 +1693,9 @@ GW.ship = (function () {
     });
     if (sid === 'stickers') return K.stickers.list.map(function (st) {
       return { kind: 'sticker', side: 'outside', id: st.id, name: st.name, img: st.img };
-    }).concat(safetyOn() ? [{ kind: 'safety', side: 'outside', id: 'safety', name: K.safety.name }] : []);   // 2c
+    }).concat(warnOn() ? K.warn.list.map(function (w) {   // the warning stamps (2f)
+      return { kind: 'warn', side: 'outside', id: w.id, name: w.name, img: w.img };
+    }) : []);
     if (sid === 'stamps') return unlockedRegions().map(function (r) {
       return { kind: 'stamp', side: 'outside', id: r.id, name: r.name, img: P.slip.stampImg.replace('{region}', r.id) };
     });
@@ -1740,10 +1703,7 @@ GW.ship = (function () {
   }
   function supplyIcon(s) {
     var w = U.el('span', 'item-icon supply-icon');
-    if (s.kind === 'safety') {                  // three pool stickers slightly overlapped, drawn in code (2c)
-      w.classList.add('safety-icon');
-      K.safety.tile.forEach(function (n, k) { var p = img('safety-icon-' + k, K.safety.img.replace('{n}', n)); w.appendChild(p); });
-    } else w.appendChild(img('', s.img));
+    w.appendChild(img('', s.img));
     return w;
   }
   // The "Packing Rules" bar (1i), live text, one line per rule with its icon.  It always shows, first in the menu (1l).  Its heading bar opens or minimizes
@@ -1764,10 +1724,13 @@ GW.ship = (function () {
     if (pref === null) setRulesPref('min');      // this first showing is open; later ones start minimized
     setRulesOpen(el, pref === null || pref === 'open');
     Ch.rows.forEach(function (r) {
-      if (r.safety && !safetyOn()) return;        // the safety sticker rule from pack.safety.from regions (2c)
+      if (r.warn && !warnOn()) return;            // the warning stamp rule from pack.warn.from regions (2f)
       var row = div('ship-rule'), sp = K.inside.filter(function (x) { return x.id === r.icon; })[0], tg = K.tags[r.icon];
-      var pic = img('ship-rule-icon', sp ? sp.img : tg ? tg.img : r.icon === 'safety' ? K.safety.icon : '');
-      row.appendChild(pic);
+      if (r.icon === 'warn') {                    // both warning stamps' pictures (2f)
+        var pair = U.el('span', 'ship-rule-icon ship-rule-pair');
+        K.warn.list.forEach(function (w) { pair.appendChild(img('', w.img)); });
+        row.appendChild(pair);
+      } else row.appendChild(img('ship-rule-icon', sp ? sp.img : tg ? tg.img : ''));
       row.appendChild(U.el('span', 'ship-rule-text', r.text));
       rows.appendChild(row);
     });
@@ -1806,19 +1769,9 @@ GW.ship = (function () {
         t.appendChild(div('tile-name', s.name));
         t.appendChild(div('tile-count', ''));
         t.setAttribute('aria-label', s.name + ' ' + sec.name);
-        if (s.kind === 'safety') {                // the count on the bench box and the minus button (2c)
-          t.classList.add('safety-tile');
-          t.appendChild(U.el('span', 'safety-badge'));
-          var minus = U.el('button', 'safety-minus');
-          minus.type = 'button';
-          minus.setAttribute('aria-label', K.safety.minus);
-          minus.addEventListener('click', function (e) { if (e.detail === 0) peelSafety(); });   // keys; taps go through menuUp
-          t.appendChild(minus);
-        }
         grid.appendChild(t);
       });
     });
-    safetyTile();
   }
   function openMenu(kind) {
     if (menuKind === kind) return;
@@ -1852,9 +1805,9 @@ GW.ship = (function () {
     if (!e.isTrusted || e.button > 0 || !e.isPrimary) return;
     e.preventDefault();
     endDrag();
-    var t = e.target.closest('.ship-tile'), minus = e.target.closest('.safety-minus');
-    drag = { id: e.pointerId, m: m, x0: e.clientX, y0: e.clientY, scroll0: m.list.scrollTop, thing: minus ? null : tileThing(t, m), tile: t,
-      bar: e.target.closest('.ship-rules-head'), minus: !!minus,
+    var t = e.target.closest('.ship-tile');
+    drag = { id: e.pointerId, m: m, x0: e.clientX, y0: e.clientY, scroll0: m.list.scrollTop, thing: tileThing(t, m), tile: t,
+      bar: e.target.closest('.ship-rules-head'),
       touch: e.pointerType !== 'mouse', mode: 'press', hold: null, ghost: null };
     if (drag.thing) t.classList.add('is-held');
     try { m.list.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1886,15 +1839,13 @@ GW.ship = (function () {
   function menuUp(e) {
     if (!drag || e.pointerId !== drag.id) return;
     if (drag.mode === 'press' && drag.bar) toggleRules(drag.bar.parentNode);   // a tap (not a scroll) on the chart's bar
-    if (drag.mode === 'press' && drag.minus) peelSafety();                     // the Safety stickers tile's minus (2c)
-    if (drag.mode === 'press' && drag.thing && drag.thing.kind === 'safety') tapSafety();
     if (drag.mode === 'drag' && overBox(e.clientX, e.clientY)) {
       var th = drag.thing;
       if (!fits(th)) shakeBox();
       else if (th.kind === 'item') fillBox(th.item);
       else if (th.kind === 'supply') addSupply(th.id);
       else if (th.kind === 'sticker') addSticker(th.id);
-      else if (th.kind === 'safety') addSafety();
+      else if (th.kind === 'warn') addWarn(th.id);
       else stampBox(th.id);
     }
     endDrag();
@@ -2182,10 +2133,10 @@ GW.ship = (function () {
     // without scoring or saving, so screenshots can try the longest names.
     testCard: function (r) { if (built) showCard(r); },
     // What was packed, for the hand-off (1e): one entry per order, null until handed to the driver (1n).
-    packed: function () { return packed.map(function (r) { return r && { item: r.item, count: r.count, inside: r.inside.slice(), outside: r.outside.slice(), safety: r.safety, stamp: r.stamp }; }); },
-    // What is in the box on the bench (1i): its state, item, inside supplies, stickers (1j), and safety stickers (2c:
-    // how many, and each one's design).
-    bench: function () { return { state: boxState, item: boxItem && boxItem.id, inside: insideList(), outside: outsideList(), safety: boxSafe.length, designs: boxSafe.slice(), stamp: boxStamp }; },
+    packed: function () { return packed.map(function (r) { return r && { item: r.item, count: r.count, inside: r.inside.slice(), outside: r.outside.slice(), stamp: r.stamp }; }); },
+    // What is in the box on the bench (1i): its state, item, inside supplies, and stickers (1j) with the warning
+    // stamps (2f).
+    bench: function () { return { state: boxState, item: boxItem && boxItem.id, inside: insideList(), outside: outsideList(), stamp: boxStamp }; },
     // Whether the box on the bench is being dragged (1n).
     dragging: function () { return !!(boxDrag && boxDrag.mode === 'drag'); },
     // The clipboards (1o): what the Shipping Log shows (null closed, 'list', or a row's index).

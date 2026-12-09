@@ -1332,7 +1332,7 @@ async function regionOrderCheck(page, errors, name) {
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
   await page.goto(URL + '?ship=1&debug=1');
   await page.waitForTimeout(400);
-  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.from = 99; });   // this check packs at 2 regions without safety stickers (2c; safetyCheck tries them)
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.warn.from = 99; });   // this check packs at 2 regions without warning stamps (2f; warnCheck tries them)
   await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100;
     const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
   await page.click('[data-view="shipping"]');
@@ -1482,7 +1482,7 @@ async function fleetCheck(page, errors, name) {
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
   await page.goto(URL + '?ship=1&debug=1');
   await page.waitForTimeout(400);
-  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.from = 99; });   // this check packs at 2 regions without safety stickers (2c; safetyCheck tries them)
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.warn.from = 99; });   // this check packs at 2 regions without warning stamps (2f; warnCheck tries them)
   const FL = await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100; s.shifts = 0;
     const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.CONFIG.shipping.trip.happyMs = 5000; GW.theme.set('day');
     document.querySelector('.debug-bar').style.display = 'none';                       // on a phone it covers the conveyor
@@ -1589,25 +1589,28 @@ async function fleetCheck(page, errors, name) {
   console.log(`fleet (${name}): 1 region all Gnomerica; 2 regions ${[...fleets2].join('+')}, orders from both on each; 10 regions ${f10}; Gnohio truck, driver, fake truck, and elf placed, handed boxes stacked, happy poses; debug buttons ok`);
 }
 
-// Safety stickers (2c) and the phone slip and label fixes.  regions 1: no order asks for safety stickers, no slip shows
-// a count, the supplies menu has no Safety stickers tile and no fifth rule, and a right box scores right.  regions 2:
-// over 60 dealt orders every one asks for 5 to 10 (both ends seen), every board slip shows its count and says it; a
-// drag onto an open box shakes and puts none on, a tap with none on does nothing; a drag onto the closed box puts one
-// on, taps on the tile add up to 10 and no further, the badge follows, minus peels one, a tap on the box reopens it
-// (taps then only shake, the stickers are kept) and closing shows the same designs; the stickers fill the bottom row
-// from the right.  Scoring with a count of 7: 7 is right, none is "No safety stickers", 6 and 8 are "Wrong sticker
-// count", and the card shows the main reason in the new order ("Wrong sticker count +1" with no stamp too).  The log's
-// two sticker lines show only when true.  At the longest town name, with 1 region and 2, the small board slip's SHIP TO
-// ink stays at least 1 px above the town's (2 px in 2d; 1 px from 2e, as the cloud measures 1.64), and the label's town
-// line has at least 2 px of room inside its clip on every side (2d; both were em-based in 2c and passed by a fraction
-// of a pixel).  The Gnohio driver is 1.08.
-// Screenshots (2c-<layout>-*.png): the board, a slip full size, the menu with the tile and badge, boxes with 5, 7, and
-// 10, a card with "Wrong sticker count", and 4x close-ups of the small slip and the label.
-async function safetyCheck(page, errors, name) {
-  const fail = m => errors.push(`safety stickers (${name}): ` + m);
+// Warning stamps (2f), with 2c's phone slip and label fits kept.  regions 1: the Stickers section has no SHARP or
+// ELECTRONICS tile, the Packing Rules bar has its 4 lines, Scissors with no SHARP scores right, and no log draws a
+// warning stamp line.  regions 2: the Stickers section reads FRAGILE, HEAVY, SHARP stamp, ELECTRONICS stamp, the bar's
+// fifth line has both stamp pictures; a SHARP drag onto an open box shakes and puts none on; onto the closed box it
+// goes on in the lower right corner slot at FRAGILE's size (inside 6.16% by 8.5% of the box, standing on the 81.04%
+// line), a second drop changes nothing, a tap reopens the box (the stamp hides) and closing shows it again.  Scoring
+// (each trip has one order, every town buying the item): Scissors without SHARP is "No SHARP stamp" and with it right;
+// Battery likewise with ELECTRONICS; Printer needs HEAVY and ELECTRONICS ("No HEAVY+No ELECTRONICS stamp", then "No
+// ELECTRONICS stamp", then right, with SHARP as an extra); with two stamps they sit side by side, SHARP in the corner,
+// FRAGILE's 2% gap apart; a Plunger needs neither and both on it still score right; Scissors with neither SHARP nor
+// a region stamp is "No SHARP stamp+No stamp" ("No SHARP stamp +1" on the card).  The log's two stamp lines show only
+// when true.  No safety_*.webp is in assets/packing, named in the code, or loaded.  At the longest town name, with 1
+// region and 2, the small board slip's SHIP TO ink stays at least 1 px above the town's and the label's town line has
+// at least 2 px of room inside its clip (2c and 2d).  The Gnohio driver is 1.08 (2c).
+// Screenshots (2f-<layout>-*.png): the Stickers section with all four tiles, a closed box with SHARP, one with
+// ELECTRONICS, one with SHARP, ELECTRONICS, and HEAVY under the label, a card with "No SHARP stamp", the board and
+// close-ups of the small slip and the label.
+async function warnCheck(page, errors, name) {
+  const fail = m => errors.push(`warning stamps (${name}): ` + m);
   const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const tap = async sel => {
-    if (!await page.locator(sel).first().isVisible()) { await page.screenshot({ path: path.join(OUT, `2c-${name}-fail.png`) }); throw new Error(`safety stickers (${name}): ${sel} is not visible`); }
+    if (!await page.locator(sel).first().isVisible()) { await page.screenshot({ path: path.join(OUT, `2f-${name}-fail.png`) }); throw new Error(`warning stamps (${name}): ${sel} is not visible`); }
     await page.locator(sel).first().scrollIntoViewIfNeeded(); const c = await mid(sel); await page.mouse.click(c.x, c.y); };
   const dragTo = async (from, to) => {
     await page.locator(from).first().scrollIntoViewIfNeeded();
@@ -1616,20 +1619,17 @@ async function safetyCheck(page, errors, name) {
     for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
     await page.mouse.up();
   };
-  const shot = f => page.screenshot({ path: path.join(OUT, `2c-${name}-${f}.png`) });
+  const shot = f => page.screenshot({ path: path.join(OUT, `2f-${name}-${f}.png`) });
   const cdp = await page.context().newCDPSession(page);
   const zoomShot = async (sel, f) => {
     const b = await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
     const pad = 6, clip = { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + 2 * pad, height: b.height + 2 * pad, scale: 4 };
     const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true });
-    fs.writeFileSync(path.join(OUT, `2c-${name}-${f}-closeup.png`), Buffer.from(data, 'base64'));
+    fs.writeFileSync(path.join(OUT, `2f-${name}-${f}-closeup.png`), Buffer.from(data, 'base64'));
   };
-  const BOX = '.ship-box:not(.is-stacked)', TILE = '.supply-tile[data-supply="safety:safety"]';
+  const BOX = '.ship-box:not(.is-stacked)', SHARP = '.supply-tile[data-supply="warn:sharp"]', ELEC = '.supply-tile[data-supply="warn:electronics"]';
   const bench = () => page.evaluate(() => GW.ship.bench());
   const openSupplies = async () => { if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') await tap('.ship-computer'); };
-  const tile = () => page.evaluate(() => { const t = document.querySelector('.supply-tile[data-supply="safety:safety"]'); if (!t) return null;
-    const b = t.querySelector('.safety-badge'), m = t.querySelector('.safety-minus').getBoundingClientRect();
-    return { badge: b.hidden ? null : b.textContent, minus: !t.querySelector('.safety-minus').hidden, mw: m.width, mh: m.height }; });
   // The ink of one line of text: its baseline (a zero-size probe) less the glyphs' ascent, plus their descent.
   const INK = `(el => { const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     el.appendChild(p); const base = p.getBoundingClientRect().bottom; p.remove();
@@ -1642,11 +1642,17 @@ async function safetyCheck(page, errors, name) {
   const MARGIN = 2, SHIP_MARGIN = 1;   // SHIP TO over the town: 1 px (2e, Nathan's 2026-12-08 ruling: the cloud measures 1.64 px)
   const slipGap = () => page.evaluate(`(() => { const ink = ${INK}; return [...document.querySelectorAll('.ship-board .ship-slip:not(.slip-note)')].map(s => {
     const a = ink(s.querySelector('.slip-ship .slip-label')), b = ink(s.querySelector('.slip-town')); return b.top - a.bottom; }); })()`);
-  // The label's town line: the room between its letters and its clip on each side, in px, the smallest of the four
-  // (room), and whether it still fits its writing area.
   const labelTop = () => page.evaluate(`(() => { const ink = ${INK}, t = document.querySelector('${BOX} .addr-town'), a = ink(t), cs = getComputedStyle(t), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     const r = { top: a.top - a.box.top, bottom: a.box.bottom - a.bottom, left: a.left - a.box.left, right: a.box.right - a.right };
     return { room: Math.min(r.top, r.bottom, r.left, r.right), sides: r, fits: t.scrollWidth - pad <= t.clientWidth - pad + 0.5, text: t.textContent }; })()`);
+  // Where each warning stamp on the bench box sits, in % of the box's square canvas (its body): its slot box (left,
+  // right, bottom, width, height) and whether it shows.
+  const stamps = () => page.evaluate(sel => { const body = document.querySelector(sel + ' .box-body').getBoundingClientRect(), out = {};
+    document.querySelectorAll(sel + ' .box-warn').forEach(p => { const r = p.getBoundingClientRect(), x = v => (v - body.left) / body.width * 100, y = v => (v - body.top) / body.height * 100;
+      out[p.dataset.warn] = { shown: !p.hidden && p.offsetParent !== null, left: x(r.left), right: x(r.right), bottom: y(r.bottom), w: r.width / body.width * 100, h: r.height / body.height * 100, loaded: p.complete && p.naturalWidth > 0 }; });
+    return out; }, BOX);
+  const W = await page.evaluate(() => GW.CONFIG.shipping.pack.warn);
+  const near = (a, b) => Math.abs(a - b) < 0.35;
   const send = async () => {
     await tap('.ship-chain');
     await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail('no report card'));
@@ -1666,7 +1672,10 @@ async function safetyCheck(page, errors, name) {
     const btn = await page.locator('.ship-slip-view .slip-stamp-btn[data-verdict="approved"]').boundingBox(); await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2);
     await page.waitForTimeout(350); await page.keyboard.press('Escape');
   };
-  // Packs the one order with its item and peanuts and closes the box (the item has no rule beyond peanuts).
+  // One order a trip, for `it`: only it on the shelf, and every town buys it.
+  const only = it => page.evaluate(id => { GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.id === id ? 40 : 0; }); GW.CONFIG.shipping.orders.count = 1;
+    GW.DESTINATIONS.places.forEach(p => { p.buys = [id]; }); }, it);
+  // Packs the order with its item, peanuts, and (for a Breakable) bubble wrap, and closes the box.
   const packOpen = async it => {
     await tap('.ship-conveyor');
     await dragTo(`.ship-menu-items .ship-tile[data-item="${it}"]`, BOX);
@@ -1675,15 +1684,33 @@ async function safetyCheck(page, errors, name) {
     await dragTo('.supply-tile[data-supply="supply:peanuts"]', BOX);
   };
   const closeBox = async () => { await page.keyboard.press('Escape'); await tap(BOX); if (await page.evaluate(() => GW.ship.boxState()) !== 'closed') fail('the box did not close'); };
+  const put = async sels => { await openSupplies(); for (const s of sels) { await dragTo(s, BOX); await page.waitForTimeout(200); } };
   const stamp = async rid => { await openSupplies(); await dragTo(`.supply-tile[data-supply="stamp:${rid}"]`, BOX); await page.waitForTimeout(350); };
-  const setTo = async n => {          // taps the tile or its minus until the bench box holds n
-    await openSupplies();
-    for (let k = 0; k < 14; k++) {
-      const have = (await bench()).safety;
-      if (have === n) return;
-      if (have < n) await tap(TILE); else await tap(TILE + ' .safety-minus');
-    }
-    fail(`could not set the box to ${n} stickers (has ${(await bench()).safety})`);
+  const pts = await page.evaluate(() => GW.CONFIG.shipping.score.regions);
+  const score = async (want, wantWhy, wantCard) => {
+    const s0 = await page.evaluate(() => GW.game.s.stonks); await send();
+    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, why: GW.game.s.lastShift.rows.map(x => x.why.join('+')).join('|'), region: GW.game.s.lastShift.rows[0].region }));
+    const card = await page.$$eval('.ship-card .card-why', e => e.map(x => x.textContent).join('|'));
+    const p = pts[r.region] || pts.gnomerica, got = r.stonks - s0, exp = want === 'right' ? p.right : -p.wrong;
+    if (r.why !== wantWhy || got !== exp || card !== wantCard) fail(`scored ${got} "${r.why}" (card "${card}"), expected ${exp} "${wantWhy}" ("${wantCard}")`);
+    return r;
+  };
+  // One trip: the item packed (with `inside` supplies beyond peanuts), the box closed, `marks` (tile selectors) put on,
+  // the region stamp unless `bare`, handed over, and scored.  `before` runs with the box closed and stamped, before the
+  // hand-off (for the screenshots).
+  const trip = async (it, opts) => {
+    await only(it); await arrive(); await approve(); await packOpen(it);
+    for (const sp of opts.inside || []) await dragTo(`.supply-tile[data-supply="supply:${sp}"]`, BOX);
+    await closeBox();
+    if (opts.marks && opts.marks.length) await put(opts.marks);
+    if (!opts.bare) await stamp(await page.evaluate(() => GW.ship.orders()[0].place.region));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+    if (opts.before) await opts.before();
+    await handToDriver(page); await page.waitForTimeout(800);
+    const r = await score(opts.want, opts.why, opts.card);
+    if (opts.after) await opts.after();
+    await closeCard();
+    return r;
   };
 
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
@@ -1694,149 +1721,119 @@ async function safetyCheck(page, errors, name) {
   await page.click('[data-view="shipping"]');
   await page.waitForTimeout(500);
   await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });   // on a phone it covers the conveyor
-  const realNames = await page.evaluate(() => GW.DESTINATIONS.places.map(p => p.name));
+  const real = await page.evaluate(() => GW.DESTINATIONS.places.map(p => ({ name: p.name, buys: p.buys.slice() })));
   await page.evaluate(() => GW.DESTINATIONS.places.forEach(p => { p.name = 'Grit Spit and Fellers'; }));
-  // One item with no packing rule beyond peanuts that both regions buy, one order a board.
-  const it = await page.evaluate(() => { const D = GW.DESTINATIONS, buys = r => new Set([].concat(...D.places.filter(p => p.region === r).map(p => p.buys)));
-    const a = buys('gnomerica'), b = buys('gnohio'); const x = GW.CONFIG.items.find(i => a.has(i.id) && b.has(i.id) && (!i.pack || i.pack === 'soft') && i.group !== 'monsters');
-    GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); return x.id; });
-  const shelfOnly = () => page.evaluate(id => { GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.id === id ? 40 : 0; }); GW.CONFIG.shipping.orders.count = 1; }, it);
-  const deal = n => page.evaluate(n => { const out = []; for (let k = 0; k < n; k++) GW.ship.testDeal().forEach(o => out.push(o.safety)); return out; }, n);
+
+  // No safety sticker file is left, named, or loaded.
+  { const files = fs.readdirSync(path.join(ROOT, 'assets', 'packing')).filter(f => /^safety_/.test(f));
+    if (files.length) fail('assets/packing still holds ' + files.join());
+    const named = ['js/config.js', 'js/shipping.js', 'css/style.css', 'index.html'].filter(f => /safety_\d/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+    if (named.length) fail('safety_*.webp is named in ' + named.join()); }
 
   // ---- regions 1 ----
-  const d1 = await deal(20);
-  if (d1.length < 60 || d1.some(n => n !== undefined)) fail('with 1 region orders asked for safety stickers: ' + [...new Set(d1)].join());
-  await shelfOnly();
+  await page.evaluate(() => { GW.CONFIG.shipping.orders.count = 3; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); });
   await arrive();
-  if (await page.$('.ship-board .slip-safety')) fail('with 1 region a slip shows a safety sticker count');
-  if ((await page.$eval('.ship-board .ship-slip', s => s.getAttribute('aria-label'))).includes('safety')) fail('with 1 region a slip says safety stickers');
   const g1 = await slipGap();
   if (g1.some(g => !(g >= SHIP_MARGIN))) fail(`with 1 region the small slip's SHIP TO is less than ${SHIP_MARGIN} px above the town line: ` + g1.map(g => g.toFixed(2)));
   if (name === 'phone') await zoomShot('.ship-board .ship-slip', 'slip-small-1-region');
   await openSupplies();
-  if (await page.$(TILE)) fail('with 1 region the menu has a Safety stickers tile');
-  const rules1 = await page.$$eval('.ship-menu-supplies .ship-rule', r => r.length);
-  if (rules1 !== 4) fail(`with 1 region the Packing Rules bar has ${rules1} lines`);
+  if (await page.$(SHARP) || await page.$(ELEC)) fail('with 1 region the menu has a warning stamp tile');
+  { const rules1 = await page.$$eval('.ship-menu-supplies .ship-rule', r => r.length); if (rules1 !== 4) fail(`with 1 region the Packing Rules bar has ${rules1} lines`); }
   await page.keyboard.press('Escape');
-  await approve(); await packOpen(it); await closeBox(); await stamp('gnomerica');
-  const lt1 = await labelTop();
+  await send(); await closeCard();
+  const lt1 = await (async () => { let lt = null;
+    await trip('scissors', { want: 'right', why: '', card: '', before: async () => { lt = await labelTop(); } });
+    return lt; })();
   if (!(lt1.room >= MARGIN) || !lt1.fits) fail(`with 1 region the label's town line has less than ${MARGIN} px of room: ` + JSON.stringify(lt1));
-  await page.keyboard.press('Escape');
-  await handToDriver(page); await page.waitForTimeout(800);
-  { const s0 = await page.evaluate(() => GW.game.s.stonks); await send();
-    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, why: GW.game.s.lastShift.rows.map(x => x.why.join('+')).join('|') }));
-    if (r.why !== '' || r.stonks !== s0 + 10) fail(`with 1 region a right box scored ${r.stonks - s0} "${r.why}"`); }
-  await closeCard();
 
   // ---- regions 2 ----
-  await page.evaluate(() => { GW.game.s.regions = 2; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); GW.CONFIG.shipping.orders.count = 3; });
-  const d2 = await deal(20);
-  if (d2.length < 60 || d2.some(n => !(n >= 5 && n <= 10)) || !d2.includes(5) || !d2.includes(10)) fail('with 2 regions the counts were ' + [...new Set(d2)].sort().join());
+  await page.evaluate(names => { GW.game.s.regions = 2; GW.DESTINATIONS.places.forEach((p, i) => { p.buys = names[i].buys.slice(); });
+    GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); GW.CONFIG.shipping.orders.count = 3; }, real);
   if (await page.evaluate(() => GW.CONFIG.shipping.fleet.gnohio.driver.scale) !== 1.08) fail('the Gnohio driver is not 1.08');
   await arrive();
-  { const sl = await page.evaluate(() => [...document.querySelectorAll('.ship-board .ship-slip:not(.slip-note)')].map((s, i) => {
-      const o = GW.ship.orders()[i], c = s.querySelector('.slip-safety-n');
-      return { want: o.safety, shown: c && +c.textContent, said: s.getAttribute('aria-label').includes(o.safety + ' safety stickers'), pic: !!s.querySelector('.slip-safety-pic') }; }));
-    if (!sl.length || sl.some(x => x.shown !== x.want || !x.said || !x.pic)) fail('a board slip\'s count: ' + JSON.stringify(sl)); }
   const g2 = await slipGap();
   if (g2.some(g => !(g >= SHIP_MARGIN))) fail(`with 2 regions the small slip's SHIP TO is less than ${SHIP_MARGIN} px above the town line: ` + g2.map(g => g.toFixed(2)));
-  await shot('board'); await zoomShot('.ship-board', 'board');
-  await zoomShot('.ship-board .ship-slip', 'slip-small');
-  await page.evaluate(() => GW.theme.set('night')); await page.waitForTimeout(150);
-  await zoomShot('.ship-board .ship-slip', 'slip-small-night');                          // 2d: Night too
-  await page.evaluate(() => GW.theme.set('day')); await page.waitForTimeout(150);
-  { const b = await page.locator('.ship-board .ship-slip').nth(0).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }
-  await page.waitForTimeout(300);
-  { const op = await page.evaluate(() => { const x = document.querySelector('.ship-slip-view .ship-slip .slip-safety-n'); return x && +x.textContent; });
-    if (op !== await page.evaluate(() => GW.ship.orders()[0].safety)) fail('the open slip shows ' + op); }
-  await shot('slip-open');
-  await page.keyboard.press('Escape');
-  await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => {}); await closeCard();
-
-  // One order a board, always asking for 7.
-  await shelfOnly();
-  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.count = [7, 7]; });
-  await arrive(); await approve(); await packOpen(it);
-  const rid = await page.evaluate(() => GW.ship.orders()[0].place.region);
-  { const rules2 = await page.$$eval('.ship-menu-supplies .ship-rule', r => r.map(x => x.textContent));
-    if (rules2.length !== 5 || !/Safety stickers/.test(rules2[4]) || !(await page.$('.ship-menu-supplies .ship-rule:last-child img[src*="safety_"]'))) fail('the Packing Rules bar: ' + rules2.join('|')); }
-  { const heads = await page.$$eval('.ship-menu-supplies .ship-menu-grid', g => g.map(x => [...x.querySelectorAll('.supply-tile')].map(t => t.dataset.supply).join(',')));
-    if (!heads.some(h => h === 'sticker:fragile,sticker:heavy,safety:safety')) fail('the Stickers section: ' + heads.join(' / ')); }
-  if ((await tile()).badge !== null || (await tile()).minus) fail('the tile shows a badge or minus with none on: ' + JSON.stringify(await tile()));
-  await dragTo(TILE, BOX);                                  // an open box shakes it off
-  if ((await bench()).safety !== 0) fail('a drag onto an open box put a sticker on');
-  await tap(TILE);                                          // none on: only picked up
-  if ((await bench()).safety !== 0) fail('a tap with none on put a sticker on');
-  await closeBox();
+  if (await page.$('.ship-slip .slip-safety')) fail('a slip still shows a safety sticker count');
+  await shot('board'); await zoomShot('.ship-board .ship-slip', 'slip-small');
   await openSupplies();
-  await dragTo(TILE, BOX);
-  let b = await bench(), t = await tile();
-  if (b.safety !== 1 || t.badge !== '1' || !t.minus) fail(`a drag onto the closed box: ${b.safety} on, badge ${t.badge}, minus ${t.minus}`);
-  if (t.mw < 44 || t.mh < 30) fail(`the minus button is ${t.mw}x${t.mh} px`);
-  const pool = await page.evaluate(() => GW.CONFIG.shipping.pack.safety.pool);
-  for (let k = 0; k < 11; k++) await tap(TILE);
-  b = await bench(); t = await tile();
-  if (b.safety !== 10 || t.badge !== '10') fail(`12 taps left ${b.safety} on, badge ${t.badge}`);
-  if (new Set(b.designs).size !== 10 || b.designs.some(d => !pool.includes(d))) fail('the designs: ' + b.designs.join());
-  await shot('menu-safety');
-  await tap(TILE + ' .safety-minus');
-  b = await bench();
-  if (b.safety !== 9 || (await tile()).badge !== '9') fail(`minus left ${b.safety}`);
-  const kept = b.designs.join();
+  { const rules2 = await page.$$eval('.ship-menu-supplies .ship-rule', r => r.map(x => x.textContent));
+    const pics = await page.$$eval('.ship-menu-supplies .ship-rule:last-child img', i => i.map(x => x.getAttribute('src')).join());
+    if (rules2.length !== 5 || rules2[4] !== await page.evaluate(() => GW.CONFIG.shipping.pack.chart.rows[4].text) || pics !== W.list.map(w => w.img).join()) fail('the Packing Rules bar: ' + rules2.join('|') + ' / ' + pics); }
+  { const heads = await page.$$eval('.ship-menu-supplies .ship-menu-grid', g => g.map(x => [...x.querySelectorAll('.supply-tile')].map(t => t.dataset.supply).join(',')));
+    if (!heads.some(h => h === 'sticker:fragile,sticker:heavy,warn:sharp,warn:electronics')) fail('the Stickers section: ' + heads.join(' / '));
+    const words = await page.$$eval(`${SHARP} .tile-name, ${ELEC} .tile-name`, e => e.map(x => x.textContent).join());
+    if (words !== W.list.map(w => w.name).join()) fail('the tiles read ' + words); }
+  await page.evaluate(sel => { const g = document.querySelector(sel).closest('.ship-menu-grid'), list = g.parentNode;   // the Stickers heading at the top
+    list.scrollTop += g.previousElementSibling.getBoundingClientRect().top - list.getBoundingClientRect().top; }, SHARP);
+  await page.waitForTimeout(150);
+  await shot('menu-stickers');
   await page.keyboard.press('Escape');
-  await tap(BOX);                                           // a tap on the box still reopens it
-  if (await page.evaluate(() => GW.ship.boxState()) !== 'open') fail('a tap on the box did not reopen it');
-  if (!await page.$eval(BOX + ' .box-safety-set', s => s.hidden)) fail('the stickers show on the open box');
-  await openSupplies(); await tap(TILE); await tap(TILE + ' .safety-minus');
-  if ((await bench()).safety !== 9) fail('a tap or minus changed an open box');
+  await send(); await closeCard();
+
+  // Scissors: the drag onto an open box, then the closed box, a second drop, reopening, and closing again.
+  await only('scissors'); await arrive(); await approve(); await packOpen('scissors');
+  await dragTo(SHARP, BOX);                                  // an open box shakes it off
+  if ((await bench()).outside.length) fail('a SHARP drag onto an open box put it on');
+  await closeBox();
+  await put([SHARP]);
+  let st = await stamps();
+  if ((await bench()).outside.join() !== 'sharp' || !st.sharp.shown || st.electronics.shown) fail('SHARP on the closed box: ' + JSON.stringify(await bench()));
+  // In the corner slot, inside FRAGILE's size, standing on the bottom line.
+  const S0 = W.slots[0], S1 = W.slots[1];
+  if (!near(st.sharp.left, S0[0] - W.width / 2) || !near(st.sharp.right, S0[0] + W.width / 2) || !near(st.sharp.bottom, S0[1]) || !near(st.sharp.w, W.width) || !near(st.sharp.h, W.height) || !st.sharp.loaded)
+    fail('SHARP sits at ' + JSON.stringify(st.sharp));
+  { const fr = await page.evaluate(sel => { const b = document.querySelector(sel + ' .box-body').getBoundingClientRect(), f = document.querySelector(sel + ' .box-sticker[data-sticker="fragile"]');
+      f.hidden = false; const r = f.getBoundingClientRect(); f.hidden = true; return { w: r.width / b.width * 100, h: r.height / b.height * 100 }; }, BOX);
+    if (!near(fr.w, st.sharp.w) || Math.abs(fr.h - st.sharp.h) > 0.5) fail(`SHARP's size ${st.sharp.w.toFixed(2)} x ${st.sharp.h.toFixed(2)} differs from FRAGILE's ${fr.w.toFixed(2)} x ${fr.h.toFixed(2)}`); }
+  await put([SHARP]);
+  if ((await bench()).outside.join() !== 'sharp' || await page.$$eval(BOX + ' .box-warn:not([hidden])', e => e.length) !== 1) fail('a second SHARP changed the box');
   await page.keyboard.press('Escape');
   await tap(BOX);
-  { const v = await page.evaluate(sel => { const s = document.querySelector(sel + ' .box-safety-set'); return { hidden: s.hidden, n: s.children.length, d: [...s.children].map(p => p.dataset.design).join() }; }, BOX);
-    if (v.hidden || v.n !== 9 || v.d !== kept) fail('after reopening and closing: ' + JSON.stringify(v)); }
-  // Bottom row first, from the right.
-  { const p = await page.$$eval(BOX + ' .box-safety', ps => ps.map(x => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.bottom]; }));
-    const okRow = p.slice(0, 5).every((q, i) => Math.abs(q[1] - p[0][1]) < 0.6 && (i === 0 || q[0] < p[i - 1][0])) && p[5][1] < p[0][1] - 1 && Math.abs(p[5][0] - p[0][0]) < 0.6;
-    if (!okRow) fail('the sticker rows: ' + JSON.stringify(p.map(q => q.map(v => +v.toFixed(1))))); }
-  await stamp(rid);
-  await page.keyboard.press('Escape');
-  for (const n of [5, 7, 10]) { await setTo(n); await page.keyboard.press('Escape'); await page.waitForTimeout(250); await shot(`box-${n}`); await zoomShot(BOX, `box-${n}`); }
+  if (await page.evaluate(() => GW.ship.boxState()) !== 'open' || (await stamps()).sharp.shown) fail('reopened, the box still shows SHARP');
+  if ((await bench()).outside.join() !== 'sharp') fail('reopening lost SHARP');
+  await tap(BOX);
+  if (!(await stamps()).sharp.shown) fail('closed again, SHARP is gone');
+  await stamp(await page.evaluate(() => GW.ship.orders()[0].place.region));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+  await shot('box-sharp'); await zoomShot(BOX, 'box-sharp');
   const lt2 = await labelTop();
   if (!(lt2.room >= MARGIN) || !lt2.fits) fail(`with 2 regions the label's town line has less than ${MARGIN} px of room: ` + JSON.stringify(lt2));
   await zoomShot(BOX + ' .box-addr', 'label');
-  await page.evaluate(() => GW.theme.set('night')); await page.waitForTimeout(150);
-  await zoomShot(BOX + ' .box-addr', 'label-night');                                     // 2d: Night too
-  await page.evaluate(() => GW.theme.set('day')); await page.waitForTimeout(150);
-  await setTo(7); await page.keyboard.press('Escape');
   await handToDriver(page); await page.waitForTimeout(800);
-  const pts = await page.evaluate(r => GW.CONFIG.shipping.score.regions[r] || GW.CONFIG.shipping.score.regions.gnomerica, rid);
-  const score = async (want, wantWhy, wantCard) => {
-    const s0 = await page.evaluate(() => GW.game.s.stonks); await send();
-    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, why: GW.game.s.lastShift.rows.map(x => x.why.join('+')).join('|'), log: GW.game.s.lastShift.rows[0].log }));
-    const card = await page.$$eval('.ship-card .card-why', e => e.map(x => x.textContent).join('|'));
-    if (r.why !== wantWhy || r.stonks - s0 !== want || card !== wantCard) fail(`scored ${r.stonks - s0} "${r.why}" (card "${card}"), expected ${want} "${wantWhy}" ("${wantCard}")`);
-    return r;
-  };
-  const right = await score(pts.right, '', '');
-  // Each later trip: none, 6, and 8 (8 with no stamp, so the card's main reason is the count's).
-  for (const [n, why, card, stamped] of [[0, 'No safety stickers', 'No safety stickers', true], [6, 'Wrong sticker count', 'Wrong sticker count', true],
-    [8, 'Wrong sticker count+No stamp', 'Wrong sticker count +1', false]]) {
-    await closeCard(); await shelfOnly(); await arrive(); await approve(); await packOpen(it); await closeBox();
-    if (n) { await openSupplies(); await dragTo(TILE, BOX); await setTo(n); }
-    if (stamped) await stamp(await page.evaluate(() => GW.ship.orders()[0].place.region));   // this trip's own region
-    await page.keyboard.press('Escape');
-    await handToDriver(page); await page.waitForTimeout(800);
-    await score(-pts.wrong, why, card);
-    if (n === 6) await shot('card-wrong-count');
-  }
+  await score('right', '', '');
   await closeCard();
-  // The log's two sticker lines, only when true (40 logs each way through the hand-off's own builder).
-  { const L = await page.evaluate(() => { const P = GW.CONFIG.shipping, pk = P.log.packing, yes = pk.find(p => p.when === 'safetyRight').text, no = pk.find(p => p.when === 'safetyWrong').text;
-      const o = { place: { name: 'Grit Spit and Fellers', region: 'gnohio' }, item: GW.econ.itemDef(GW.CONFIG.items[0].id), qty: 1, safety: 7 }, rec = n => ({ item: o.item.id, count: 1, inside: ['peanuts'], outside: [], safety: n, stamp: 'gnohio' });
-      const count = (n, ord) => { let y = 0, w = 0; for (let k = 0; k < 40; k++) GW.ship.testLog(ord, rec(n), n === 7, []).forEach(l => { if (l[1] === yes) y++; if (l[1] === no) w++; }); return [y, w]; };
-      return { right: count(7, o), none: count(0, o), wrong: count(9, o), off: count(0, Object.assign({}, o, { safety: undefined })) }; });
-    if (!L.right[0] || L.right[1] || L.none[0] || !L.none[1] || L.wrong[0] || !L.wrong[1] || L.off[0] || L.off[1]) fail('the log\'s sticker lines: ' + JSON.stringify(L)); }
-  await page.evaluate(names => { GW.DESTINATIONS.places.forEach((p, i) => { p.name = names[i]; }); const P = GW.CONFIG.shipping; P.orders.count = 3; P.pack.safety.count = [5, 10]; GW.game.s.regions = 1; }, realNames);
-  console.log(`safety stickers (${name}): 1 region none; 2 regions counts ${Math.min(...d2)} to ${Math.max(...d2)}, drag, taps to 10, badge, minus, reopen kept; 7 right (+${pts.right}), none, 6, 8 wrong; log lines; slip gap ${Math.min(...g1, ...g2).toFixed(2)} px, label room ${Math.min(lt1.room, lt2.room).toFixed(2)} px (at least ${SHIP_MARGIN} and ${MARGIN})`);
+
+  // The scoring table.
+  await trip('scissors', { want: 'wrong', why: 'No SHARP stamp', card: 'No SHARP stamp', after: () => shot('card-no-sharp') });
+  await trip('scissors', { bare: true, want: 'wrong', why: 'No SHARP stamp+No stamp', card: 'No SHARP stamp +1' });
+  await trip('battery', { want: 'wrong', why: 'No ELECTRONICS stamp', card: 'No ELECTRONICS stamp' });
+  await trip('battery', { marks: [ELEC], want: 'right', why: '', card: '', before: async () => {
+    const s1 = await stamps(); if (!s1.electronics.shown || !near(s1.electronics.left, S0[0] - W.width / 2)) fail('ELECTRONICS alone is not in the corner slot: ' + JSON.stringify(s1.electronics));
+    await shot('box-electronics'); await zoomShot(BOX, 'box-electronics'); } });
+  await trip('printer', { want: 'wrong', why: 'No HEAVY+No ELECTRONICS stamp', card: 'No HEAVY +1' });
+  await trip('printer', { marks: ['.supply-tile[data-supply="sticker:heavy"]'], want: 'wrong', why: 'No ELECTRONICS stamp', card: 'No ELECTRONICS stamp' });
+  await trip('printer', { marks: ['.supply-tile[data-supply="sticker:heavy"]', ELEC, SHARP], want: 'right', why: '', card: '', before: async () => {
+    const s2 = await stamps(), gap = s2.sharp.left - s2.electronics.right;   // two side by side: SHARP in the corner, FRAGILE's 2% gap (1.45% of the canvas)
+    if (!near(s2.sharp.left, S0[0] - W.width / 2) || !near(s2.electronics.left, S1[0] - W.width / 2) || !near(s2.electronics.bottom, s2.sharp.bottom) || !near(gap, 0.02 * 290 / 4))
+      fail('two stamps: ' + JSON.stringify(s2) + ' gap ' + gap.toFixed(2));
+    await shot('box-both'); await zoomShot(BOX, 'box-both'); } });
+  await trip('plunger', { want: 'right', why: '', card: '' });
+  await trip('plunger', { marks: [SHARP, ELEC], want: 'right', why: '', card: '' });
+
+  // The log's two stamp lines, only when true (40 logs each through the hand-off's own builder), and none at 1 region.
+  { const L = await page.evaluate(() => { const pk = GW.CONFIG.shipping.log.packing, yes = pk.find(p => p.when === 'warnRight').text, no = pk.find(p => p.when === 'warnMissing').text;
+      const pl = { name: 'Grit Spit and Fellers', region: 'gnohio' }, run = (id, outside) => { const it = GW.econ.itemDef(id), o = { place: pl, item: it, qty: 1 }; let y = 0, w = 0;
+        for (let k = 0; k < 40; k++) GW.ship.testLog(o, { item: id, count: 1, inside: ['peanuts', 'bubble'], outside: outside, stamp: 'gnohio' }, true, []).forEach(l => { if (l[1] === yes) y++; if (l[1] === no) w++; });
+        return [y, w]; };
+      const out = { right: run('scissors', ['sharp']), missing: run('scissors', []), both: run('printer', ['heavy', 'electronics']), half: run('printer', ['heavy']), none: run('plunger', ['sharp', 'electronics']) };
+      GW.game.s.regions = 1; out.one = run('scissors', []); GW.game.s.regions = 2; return out; });
+    if (!L.right[0] || L.right[1] || L.missing[0] || !L.missing[1] || !L.both[0] || L.both[1] || L.half[0] || !L.half[1] || L.none[0] || L.none[1] || L.one[0] || L.one[1])
+      fail('the log\'s stamp lines: ' + JSON.stringify(L)); }
+  // Nothing loaded a safety sticker.
+  { const got = await page.evaluate(() => performance.getEntriesByType('resource').map(e => e.name).filter(n => /safety_/.test(n)));
+    if (got.length) fail('loaded ' + got.join()); }
+  await page.evaluate(names => { GW.DESTINATIONS.places.forEach((p, i) => { p.name = names[i].name; p.buys = names[i].buys.slice(); }); GW.CONFIG.shipping.orders.count = 3; GW.game.s.regions = 1; }, real);
+  console.log(`warning stamps (${name}): 1 region none; 2 regions tiles, rule, open box shakes, corner slot at FRAGILE's size, reopen kept; Scissors, Battery, Printer, Plunger scored; log lines; slip gap ${Math.min(...g1, ...g2).toFixed(2)} px, label room ${Math.min(lt1.room, lt2.room).toFixed(2)} px (at least ${SHIP_MARGIN} and ${MARGIN})`);
 }
 
 // The real Gnohio unlock (2e), on both layouts.  At 1 region with 3 good shifts a good shift reads "4 of 5 for Gnohio"
@@ -1892,12 +1889,12 @@ async function unlockCheck(page, errors, name, touch) {
     await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
     await page.goto(URL + '?ship=1&debug=1');
     await page.waitForTimeout(400);
-    await page.evaluate(([g, n]) => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = p.id !== 'gnohio'; });
+    await page.evaluate(([g, n]) => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = p.id !== 'gnohio-warn'; });
       s.regions = n; s.goodShifts = g; s.shifts = 3; s.stonks = 100; s.view = 'machine'; }, [good, regions || 1]);
     await keep();
     await page.reload();
     await page.waitForTimeout(400);
-    await page.evaluate(() => { GW.state.save = () => false; GW.CONFIG.shipping.orders.count = 1; GW.CONFIG.shipping.pack.safety.from = 99;
+    await page.evaluate(() => { GW.state.save = () => false; GW.CONFIG.shipping.orders.count = 1; GW.CONFIG.shipping.pack.warn.from = 99;
       const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); document.querySelector('.debug-bar').style.display = 'none'; });
     await page.click('[data-view="shipping"]');
     await page.waitForTimeout(500);
@@ -1947,18 +1944,18 @@ async function unlockCheck(page, errors, name, touch) {
   await closeCard();
   await page.waitForFunction(() => [...document.querySelectorAll('.reg-closeup, .reg-card img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
   const so = await st();
-  if (!so.card || so.id !== 'gnohio' || !so.page || so.page.id !== 'gnohio' || so.page.mode !== RG.card.rulePage[lay] || so.due) fail('after the report card: ' + JSON.stringify(so));
+  if (!so.card || so.id !== 'gnohio' || !so.page || so.page.id !== 'gnohio-warn' || so.page.mode !== RG.card.rulePage[lay] || so.due) fail('after the report card: ' + JSON.stringify(so));
   await shot('open-unlock-card');
   const got = async () => { await page.waitForTimeout(450); await tap('.reg-view .tut-got'); await page.waitForTimeout(150); };
   await got();
   if (RG.card.rulePage[lay] === 'next') { if ((await st()).page?.step !== 'page') fail('"Next ›" did not show the rule page'); else await shot('open-unlock-page'); await got(); }
-  if ((await st()).card || !await page.evaluate(() => GW.tutorial.hasSeen('gnohio'))) fail('"Got it!" did not close the card and mark the page seen');
+  if ((await st()).card || !await page.evaluate(() => GW.tutorial.hasSeen('gnohio-warn'))) fail('"Got it!" did not close the card and mark the page seen');
   // At 2 regions: the next trip can bring Gnohio's driver, the line is plain, and the map has no tag.
   await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
   const fl = await page.evaluate(() => { const set = new Set(); for (let i = 0; i < 40; i++) set.add(GW.ship.testRollFleet()); return [...set]; });
   if (!fl.includes('gnohio')) fail('at 2 regions no Gnohio driver came in 40 rolls: ' + fl.join());
   await page.evaluate(() => { for (let k = 0; k < 5 && GW.ship.debugFleet() !== 'gnohio'; k++) GW.ship.debugNextFleet(); });
-  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.from = 99; });
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.warn.from = 99; });
   await shift(true);
   if (await page.evaluate(() => GW.ship.tripFleet()) !== 'gnohio') fail('the next trip did not bring Gnohio\'s driver');
   const c6 = await cardLine();
@@ -2014,8 +2011,9 @@ async function gnohioCheck(page, errors, name, touch) {
   const fail = m => errors.push(`gnohio (${name}): ` + m);
   const T = await page.evaluate(() => GW.CONFIG.shipping.tutorial), RC = await page.evaluate(() => GW.CONFIG.shipping.regions.card);
   const layout = name === 'phone' ? 'tall' : 'wide', mode = RC.rulePage[layout];
-  const pg = T.pages.find(p => p.id === 'gnohio');
-  if (!pg || pg.region !== 'gnohio' || T.pages.map(p => p.id).indexOf('gnohio') !== T.pages.map(p => p.id).indexOf('fakes') + 1) fail('no gnohio page right after the fakes page');
+  const PID = 'gnohio-warn';      // Gnohio's page id since 2f (the warning stamps; 2d's safety sticker page was 'gnohio')
+  const pg = T.pages.find(p => p.id === PID);
+  if (!pg || pg.region !== 'gnohio' || T.pages.map(p => p.id).indexOf(PID) !== T.pages.map(p => p.id).indexOf('fakes') + 1) fail('no gnohio page right after the fakes page');
   const mid = async sel => { const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); };
   const shot = f => page.screenshot({ path: path.join(OUT, `2d-${name}-${f}.png`) });
@@ -2069,7 +2067,7 @@ async function gnohioCheck(page, errors, name, touch) {
   await debugTap(await page.evaluate(() => GW.CONFIG.shipping.regions.debug.unlock));   // a real tap: the bar fits the phone now
   await page.waitForTimeout(500);
   let c = await card();
-  if (!c.open || c.region !== 'gnohio' || !c.page || c.page.id !== 'gnohio' || c.page.mode !== mode) fail('the unlock did not show Gnohio\'s card with its page: ' + JSON.stringify(c));
+  if (!c.open || c.region !== 'gnohio' || !c.page || c.page.id !== PID || c.page.mode !== mode) fail('the unlock did not show Gnohio\'s card with its page: ' + JSON.stringify(c));
   if (!c.fits) fail('the card does not fit the screen: ' + JSON.stringify(c));
   if (mode === 'inline') {
     if (!c.rule || !c.head || !c.pics || c.btn !== T.gotIt) fail('inline: the page is not on the card under the pictures: ' + JSON.stringify(c));
@@ -2092,16 +2090,16 @@ async function gnohioCheck(page, errors, name, touch) {
   if (/gnohio/.test(await seen())) fail('the page counted as seen before "Got it!"');
   await arm(); await pressGot();
   if (await page.evaluate(() => GW.regions.cardOpen())) fail('"Got it!" did not close the card');
-  if (await seen() !== FIVE.concat('gnohio').join()) fail('"Got it!" did not mark the page seen after the fakes page: ' + await seen());
+  if (await seen() !== FIVE.concat(PID).join()) fail('"Got it!" did not mark the page seen after the fakes page: ' + await seen());
   if (await cur() !== null) fail('a tutorial page showed after the card: ' + await cur());
   if (touch) await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
   // The book ends on it.
   await tap('.ship-book'); await page.waitForTimeout(200);
   const book = await page.evaluate(() => ({ list: GW.tutorial.seenList(), inBook: GW.tutorial.inBook() }));
-  if (!book.inBook || book.list[book.list.length - 1] !== 'gnohio') fail('the book does not end on the gnohio page: ' + JSON.stringify(book));
+  if (!book.inBook || book.list[book.list.length - 1] !== PID) fail('the book does not end on the gnohio page: ' + JSON.stringify(book));
   for (let k = 0; k < 6; k++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60); }
-  if (await cur() !== 'gnohio') fail('the book\'s last page is ' + await cur());
+  if (await cur() !== PID) fail('the book\'s last page is ' + await cur());
   if (await page.$eval('.tut-view:not(.reg-view) .tut-count', e => e.textContent) !== '6 / 6') fail('the book does not count 6 pages');
   await both('book-gnohio');
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
@@ -2112,7 +2110,7 @@ async function gnohioCheck(page, errors, name, touch) {
 
   // The other rulePage mode, for the screenshots (and that it works).
   { const other = mode === 'inline' ? 'next' : 'inline';
-    await page.evaluate(o => { const s = GW.game.s; delete s.tutorial.seen.gnohio; GW.CONFIG.shipping.regions.card.rulePage = { wide: o, tall: o }; GW.regions.testReset(); }, other);
+    await page.evaluate(([o, pid]) => { const s = GW.game.s; delete s.tutorial.seen[pid]; GW.CONFIG.shipping.regions.card.rulePage = { wide: o, tall: o }; GW.regions.testReset(); }, [other, PID]);
     if (touch) { await page.setViewportSize({ width: 390, height: 664 }); await page.waitForTimeout(200); }
     await page.evaluate(() => GW.regions.testUnlock()); await page.waitForTimeout(500);
     c = await card();
@@ -2126,37 +2124,56 @@ async function gnohioCheck(page, errors, name, touch) {
     await page.evaluate(m => { GW.CONFIG.shipping.regions.card.rulePage = m; }, RC.rulePage); }
 
   // ---- ?tutorial=reset brings it back ----
-  await page.evaluate(() => { GW.game.s.regions = 2; ['welcome', 'stamp', 'pack', 'hand', 'fakes', 'gnohio'].forEach(id => { GW.game.s.tutorial.seen[id] = true; }); });
+  await page.evaluate(pid => { GW.game.s.regions = 2; ['welcome', 'stamp', 'pack', 'hand', 'fakes', pid].forEach(id => { GW.game.s.tutorial.seen[id] = true; }); }, PID);
   await keep();
   await load('&tutorial=reset');
   if (await seen() !== '') fail('?tutorial=reset left ' + await seen());
   await enter();
-  if (await cur() !== 'welcome' || !(await page.evaluate(() => GW.tutorial.waiting())).includes('gnohio')) fail('after ?tutorial=reset the gnohio page is not on its way: ' + await cur() + ' / ' + (await page.evaluate(() => GW.tutorial.waiting())));
+  if (await cur() !== 'welcome' || !(await page.evaluate(() => GW.tutorial.waiting())).includes(PID)) fail('after ?tutorial=reset the gnohio page is not on its way: ' + await cur() + ' / ' + (await page.evaluate(() => GW.tutorial.waiting())));
   await arm(); await tap('.tut-got'); await page.waitForTimeout(100);
-  if (await cur() !== 'gnohio') fail('after ?tutorial=reset the gnohio page did not follow welcome: ' + await cur());
+  if (await cur() !== PID) fail('after ?tutorial=reset the gnohio page did not follow welcome: ' + await cur());
   await arm(); await tap('.tut-got'); await page.waitForTimeout(100);
   if (!/gnohio/.test(await seen())) fail('after ?tutorial=reset "Got it!" did not mark the page');
 
-  // ---- a save at 2 from before the page: once, on entering ----
+  // ---- a save at 2 from before 2f, which saw the old safety sticker page and holds safety sticker words: it loads
+  // cleanly, drops them, and gets the warning stamp page once, on entering (2f) ----
   await page.goto(URL + '?ship=1&debug=1'); await page.waitForTimeout(300);
-  await page.evaluate(() => { const s = GW.game.s; s.regions = 2; s.tutorial.seen = {}; ['welcome', 'stamp', 'pack', 'hand', 'fakes'].forEach(id => { s.tutorial.seen[id] = true; });
+  await page.evaluate(() => { const s = GW.game.s; s.regions = 2; s.tutorial.seen = {}; ['welcome', 'stamp', 'pack', 'hand', 'fakes', 'gnohio'].forEach(id => { s.tutorial.seen[id] = true; });
+    const O = GW.CONFIG.shipping.pack.oldSafety;
+    s.lastShift = { tnp: false, fleet: 'gnohio', sentAway: false, good: false, goodLine: null, change: -6, tnpChange: 0, unread: { card: false, log: false }, rows: [
+      { town: 'Rocks Throw', region: 'gnohio', item: 'socks', qty: 1, ok: false, why: [O.reasons[1]], note: null, fake: false, safety: 7, log: [['08:00', 'Start'], ['08:10', O.log[1]], ['08:20', 'End']] },
+      { town: 'Springwater', region: 'gnohio', item: 'socks', qty: 1, ok: false, why: [O.reasons[0], 'No stamp'], note: null, fake: false, log: [['08:00', 'Start'], ['08:10', O.log[0]]] }] };
     const o = JSON.parse(JSON.stringify(s)); o.view = 'machine'; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(o)); GW.state.save = () => false; });
   await load();
   if (await page.evaluate(() => GW.game.s.regions) !== 2) fail('the old save did not load at 2');
+  { const o = await page.evaluate(() => { const L = GW.game.s.lastShift, O = GW.CONFIG.shipping.pack.oldSafety;
+      return { oldPage: 'gnohio' in GW.game.s.tutorial.seen, why: L.rows.map(r => r.why.join('+')).join('|'), ok: L.rows.map(r => r.ok).join(), safety: L.rows.some(r => 'safety' in r),
+        log: L.rows.map(r => r.log.length).join(), left: JSON.stringify(L).includes('safety sticker') }; });
+    if (o.oldPage || o.why !== '|No stamp' || o.ok !== 'true,false' || o.safety || o.log !== '2,1' || o.left) fail('the old save kept safety sticker data: ' + JSON.stringify(o)); }
   if (await cur() !== null) fail('the page showed before the Shipping view opened');
   await enter();
-  if (await cur() !== 'gnohio') fail('a save at 2 without the page did not get it on entering: ' + await cur());
+  if (await cur() !== PID) fail('a save that saw the old page did not get the new one on entering: ' + await cur());
   await arm(); await tap('.tut-got'); await page.waitForTimeout(100);
-  if (await seen() !== FIVE.concat('gnohio').join()) fail('the old save\'s page was not marked seen: ' + await seen());
+  if (await seen() !== FIVE.concat(PID).join()) fail('the old save\'s page was not marked seen: ' + await seen());
   await leaveView(); await enter();
   if (await cur() !== null) fail('the old save got the page twice');
+  // The How to Ship book shows only the new page.
+  await tap('.ship-book'); await page.waitForTimeout(200);
+  for (let k = 0; k < 6; k++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60); }
+  if (await cur() !== PID || await page.$eval('.tut-view:not(.reg-view) .tut-count', e => e.textContent) !== '6 / 6') fail('the old save\'s book: ' + await cur());
+  await shot('book-warn');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  // The old save's report card and log open with no safety sticker words.
+  await tap('.ship-clip-card'); await page.waitForTimeout(250);
+  { const t = await page.$eval('.ship-card', e => e.textContent); if (/safety|sticker count/i.test(t)) fail('the old save\'s report card shows ' + t); }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
 
   // ---- road lines ----
   const L = await page.evaluate(() => GW.CONFIG.shipping.log);
   if (!L.road.gnohio || L.road.gnohio.length !== 16) fail('Gnohio has ' + (L.road.gnohio || []).length + ' road lines');
   const logs = await page.evaluate(() => { const P = GW.DESTINATIONS.places, out = [];
     for (const reg of ['gnohio', 'gnomerica']) { const pl = P.find(p => p.region === reg), it = GW.CONFIG.items.find(i => pl.buys.includes(i.id));
-      for (let k = 0; k < 30; k++) out.push({ reg, lines: GW.ship.testLog({ place: pl, item: it, qty: 1 }, { item: it.id, count: 1, inside: ['peanuts'], outside: [], safety: 0, stamp: reg }, true, []).map(x => x[1]) }); }
+      for (let k = 0; k < 30; k++) out.push({ reg, lines: GW.ship.testLog({ place: pl, item: it, qty: 1 }, { item: it.id, count: 1, inside: ['peanuts'], outside: [], stamp: reg }, true, []).map(x => x[1]) }); }
     return out; });
   const has = (lines, list) => lines.filter(l => list.includes(l)).length;
   let gn = 0;
@@ -2168,7 +2185,7 @@ async function gnohioCheck(page, errors, name, touch) {
   if (gn < 25) fail(`only ${gn} of 30 Gnohio logs drew a Gnohio road line`);
   // A real shift with a Gnohio box, its log in the Shipping Log.  The debug bar is hidden: on a phone it covers the conveyor.
   await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });
-  await page.evaluate(() => { const P = GW.CONFIG.shipping; P.orders.count = 1; P.pack.safety.from = 99; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); });
+  await page.evaluate(() => { const P = GW.CONFIG.shipping; P.orders.count = 1; P.pack.warn.from = 99; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 40; }); });
   let logged = null;
   for (let t = 0; t < 8 && !logged; t++) {
     await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => {});
@@ -2199,11 +2216,11 @@ async function gnohioCheck(page, errors, name, touch) {
     await both('log');
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   }
-  await page.evaluate(() => { GW.CONFIG.shipping.pack.safety.from = 2; });
+  await page.evaluate(() => { GW.CONFIG.shipping.pack.warn.from = 2; });
   console.log(`gnohio (${name}): debug bar on screen; none at 1 region; card ${mode} (page text ${c.textPx ? c.textPx.toFixed(1) : '?'} px); seen after fakes; book 6 / 6; reset and old save once; road lines ${gn}/30`);
 }
 
-// ONLY=safety,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet safety gnohio unlock calm) runs just
+// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock calm) runs just
 // those checks after the basic run, for working on one part; a full run (no ONLY) is what every commit needs.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
 (async () => {
@@ -2273,7 +2290,7 @@ const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
     if (want('region')) await regionCheck(page, errors, name, touch);
     if (want('regionOrder')) await regionOrderCheck(page, errors, name);
     if (want('fleet')) await fleetCheck(page, errors, name);
-    if (want('safety')) await safetyCheck(page, errors, name);
+    if (want('warn')) await warnCheck(page, errors, name);
     if (want('gnohio')) await gnohioCheck(page, errors, name, touch);
     if (want('unlock')) await unlockCheck(page, errors, name, touch);
 

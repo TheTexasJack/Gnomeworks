@@ -8,7 +8,7 @@
 //   pack.webp     the belt, the computer, and an open box with an item in it
 //   hand.webp     a closed box held over the driver
 //   fakes.webp    a glitter slip beside the elf in his fake truck
-//   gnohio.webp   an open slip asking for 7 safety stickers beside a closed box with 7 on it, Gnohio unlocked (2d)
+//   gnohio.webp   an open work order for Scissors beside a closed box with the SHARP stamp on it, Gnohio unlocked (2f)
 //
 // Needs: Node 18+ and Playwright with Chromium (as the smoke test).  The WebP is made by Chromium's own canvas, so
 // nothing else is needed.  Run from the repo root:  node tools/tutorial-shots.js
@@ -143,17 +143,18 @@ if (ONLY && ONLY !== 'gnohio') { console.log('Unknown picture: ' + ONLY + ' (onl
   await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 });
   }
 
-  // 6. Gnohio's rule page (2d): an open slip asking for 7 safety stickers (town only), beside a closed box with 7 on
-  // it, stamped for its region.  Two regions unlocked, a Gnohio truck, one Gnohio order.
+  // 6. Gnohio's rule page (2f): an open work order for Scissors (town only), beside a closed box with the SHARP stamp
+  // on it, stamped for its region.  Two regions unlocked, a Gnohio truck, one Gnohio order.  Only Scissors is on the
+  // shelf, and in this headless page every Gnohio town buys Scissors, so the order is for Scissors.
   {
     await page.evaluate(() => { const s = GW.game.s, P = GW.CONFIG.shipping; s.regions = 2; P.fakes.chance = 0; P.fakes.elfChance = 0;
-      P.pack.safety.count = [7, 7]; P.orders.count = 1; s.tnpRow = 0; });
+      P.orders.count = 1; s.tnpRow = 0; GW.DESTINATIONS.places.forEach(p => { if (p.region === 'gnohio') p.buys = ['scissors']; }); });
     while (await page.evaluate(() => GW.ship.debugFleet()) !== 'gnohio') await page.evaluate(() => GW.ship.debugNextFleet());
     let tries = 0;
     for (;;) {
-      await page.evaluate(() => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.group === 'monsters' ? 0 : 40; }));
+      await page.evaluate(() => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.id === 'scissors' ? 40 : 0; }));
       await open();
-      if (await page.evaluate(() => GW.ship.orders()[0].place.region) === 'gnohio') break;
+      if (await page.evaluate(() => GW.ship.orders()[0] && GW.ship.orders()[0].place.region) === 'gnohio') break;
       if (++tries > 30) throw new Error('no Gnohio order came');
       await tap('.ship-chain');
       await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 });
@@ -176,14 +177,13 @@ if (ONLY && ONLY !== 'gnohio') { console.log('Unknown picture: ' + ONLY + ' (onl
     await page.waitForTimeout(200);
     await tap('.ship-computer');
     await page.waitForTimeout(300);
-    await dragTo('.supply-tile[data-supply="safety:safety"]', BOX);
-    for (let k = 1; k < 7; k++) { await tap('.supply-tile[data-supply="safety:safety"]'); await page.waitForTimeout(120); }
+    await dragTo('.supply-tile[data-supply="warn:sharp"]', BOX);
     await dragTo('.supply-tile[data-supply="stamp:gnohio"]', BOX);
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
     const got = await page.evaluate(() => GW.ship.bench());
-    if (got.safety !== 7 || got.state !== 'closed' || got.stamp !== 'gnohio') throw new Error('the box is not ready: ' + JSON.stringify(got));
+    if (got.item !== 'scissors' || got.outside.join() !== 'sharp' || got.state !== 'closed' || got.stamp !== 'gnohio') throw new Error('the box is not ready: ' + JSON.stringify(got));
     // The box, a little room around it, at the half picture's shape.
     const b = await page.locator(BOX).boundingBox(), ch = b.height * 1.2, cw = ch * half;
     const bx = (b.x + b.width / 2 - cw / 2 - room.x) / room.width * 100, by = (b.y + b.height * 0.5 - ch / 2 - room.y) / room.height * 100;
