@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.111';
+GW.VERSION = '0.2.0-draft.112';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -428,10 +428,16 @@ GW.CONFIG = {
       // A slip with more than one line in its ITEM block (3a) also shrinks every line together until the block ends
       // above `bottom` (cqh of the slip; the bottom stripes start at 87.2), never below `min`.
       itemFont: { size: 6.4, min: 4.6, bottom: 85.5 },
+      // A full size slip with more than one ITEM line (3a.1): on a town-only slip the block's right edge moves out to
+      // `multiRight` % of the slip's width from its right side (into the stamp corner those slips leave empty; SHIP TO's
+      // edge).  The lines shrink together to put the widest on one line; one still too wide at itemFont.min breaks
+      // inside its name, the count kept with the first word ("25 × Alarm" / "Clock").  One-line slips keep 1h's layout.
+      multiRight: 10,
       // The small board slip of a multi-item order (3a) shows its first ITEM line, then `more` ({n} = how many other
       // items; Claudia's draft wording from Nathan's "verbal on the slip reads a bit better," 2026-12-09) at `moreFont`
-      // (cqw), at least `moreGap` px below the item line (on the phone's small slip .3em is under a pixel).  The full
-      // size slip lists every item.
+      // (cqw).  Its letters sit at least `moreGap` px of clear space under the item line, measured on screen from the
+      // lower of that line's ink and its picture to the top of its own ink (3a.1: the cloud's fonts measured 0.94 px
+      // with 3a's fixed margin, Beast's 2.9; measured, both sit at 2.5).  The full size slip lists every item.
       more: 'and {n} more',
       moreFont: 5.2,
       moreGap: 2.5,
@@ -652,8 +658,15 @@ GW.CONFIG = {
       // supplies show under the list as small pictures (`supplies` = their spoken name).  Taking out the last item
       // closes the screen and leaves the box open and empty.  Draft words (Claudia, work order 3a).  label = its name
       // for screen readers.
+      // On the tall (phone) layout it packs tighter, so a 3-item box shows the heading, TOP, all three rows, BOTTOM, and
+      // the supplies at 390 x 844 and 412 x 915 without scrolling (3a.1): `tall` = the heading's font (rem) and padding
+      // [top, bottom] (px), the TOP and BOTTOM marks' font (rem) and padding (px), each row's padding (px), the item
+      // picture and its emoji (px; at least 30), and the supplies row's pictures and padding [top, bottom] (px).  The ✕
+      // stays 34 px square.  The wide layout keeps 3a's sizes (css/style.css).  A ✕ takes its item out on a tap: on
+      // release, when the pointer moved no more than slopPx; a press that moves farther scrolls the list.
       contents: { label: 'What is in the box', title: 'In the box', top: 'TOP', bottom: 'BOTTOM', remove: 'Take out {item}',
-        supplies: 'Packing supplies in the box' }
+        supplies: 'Packing supplies in the box',
+        tall: { headFont: 0.95, headPad: [0, 2], endFont: 0.62, endPad: 1, rowPad: 2, pic: 34, picFont: 27, supply: 24, footPad: [3, 1] } }
     },
     // Scoring a hand-off (1e).  Each order with the ordered item, the right supplies inside (1i: packing peanuts in
     // every box, bubble wrap around a Breakable item), the right stickers outside (1j: FRAGILE on a Breakable item,

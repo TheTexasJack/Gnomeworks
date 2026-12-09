@@ -408,7 +408,6 @@ GW.ship = (function () {
     el.style.setProperty('--stamp', stampPct);
     el.style.setProperty('--ship-gap', S.shipGap + 'px');
     el.style.setProperty('--ship-lift-max', S.shipLift + 'cqh');
-    el.style.setProperty('--more-gap', S.moreGap + 'px');
     el.appendChild(img('slip-paper', S.paper));
     if (order && order.fake) el.appendChild(makeGlitter(order.glitter || []));
     el.appendChild(U.el('i', 'slip-pin'));
@@ -426,14 +425,32 @@ GW.ship = (function () {
     el.appendChild(ship);
     var what = div('slip-block slip-what');
     what.appendChild(div('slip-label', 'ITEM'));
-    var lines = linesOf(order), shown = full ? lines : lines.slice(0, 1);
+    var lines = linesOf(order), shown = full ? lines : lines.slice(0, 1), multi = shown.length > 1;
+    // A full size slip with more than one ITEM line (3a.1): the block widens into the empty stamp corner of a
+    // town-only slip, and each line keeps its count with the name (fitSlips shrinks the lines together first).
+    if (multi) { what.classList.add('is-multi'); if (only) what.style.right = S.multiRight + '%'; }
     shown.forEach(function (l) {
-      var line = div('slip-item');
+      var line = div('slip-item'), icon = GW.ui.itemIcon(l.item), count = l.qty + ' ' + P.orders.countSign + ' ';
+      if (multi) {
+        // The count holds the name's first word ("25 × Alarm") and the last word holds the picture ("Clock 🕰"), so a
+        // line too long at itemFont.min breaks inside the name, never after the count.
+        var words = l.item.name.split(' '), lead = U.el('span', 'slip-lead', count + words.shift());
+        if (!words.length) lead.appendChild(icon);
+        line.appendChild(lead);
+        if (words.length) {
+          var last = words.pop(), tl = U.el('span', 'slip-tail', last);
+          line.appendChild(document.createTextNode(' ' + (words.length ? words.join(' ') + ' ' : '')));
+          tl.appendChild(icon);
+          line.appendChild(tl);
+        }
+        what.appendChild(line);
+        return;
+      }
       // The item's name and picture never break apart: when the line is too narrow, the count takes the first line
       // ("500 ×" / "Toilet Paper 🧻"), and fitSlips shrinks a name still too wide for its line.
       var tail = U.el('span', 'slip-tail', l.item.name);
-      line.appendChild(U.el('span', '', l.qty + ' ' + P.orders.countSign + ' '));   // the space stays outside the tail, so the line can break there
-      tail.appendChild(GW.ui.itemIcon(l.item));
+      line.appendChild(U.el('span', '', count));   // the space stays outside the tail, so the line can break there
+      tail.appendChild(icon);
       line.appendChild(tail);
       what.appendChild(line);
     });
@@ -504,7 +521,15 @@ GW.ship = (function () {
   function fitSlips(box) {
     var F = P.slip.itemFont;
     function fit() {
-      Array.prototype.forEach.call(box.querySelectorAll('.slip-item'), function (line) {
+      // A full size multi-line block (3a.1): every line at one size, the largest that puts the widest line on one line
+      // (never below min); a line still too wide then breaks inside its name.
+      Array.prototype.forEach.call(box.querySelectorAll('.slip-what.is-multi'), function (what) {
+        var lines = what.querySelectorAll('.slip-item'), need = 0, room = what.clientWidth, size = F.size;
+        Array.prototype.forEach.call(lines, function (l) { l.style.fontSize = F.size + 'cqw'; l.style.whiteSpace = 'nowrap'; need = Math.max(need, l.scrollWidth); });
+        if (need > room && room > 0) size = Math.max(F.min, F.size * room / need * P.card.fitSlack);
+        Array.prototype.forEach.call(lines, function (l) { l.style.whiteSpace = ''; l.style.fontSize = size + 'cqw'; l.dataset.size = size; });
+      });
+      Array.prototype.forEach.call(box.querySelectorAll('.slip-what:not(.is-multi) .slip-item'), function (line) {
         var tail = line.querySelector('.slip-tail'), size = F.size;
         line.style.fontSize = size + 'cqw';
         var need = Math.max(tail ? tail.offsetWidth : 0, line.scrollWidth), room = line.clientWidth;   // layout sizes, untouched by the pop-in's scale
@@ -517,7 +542,9 @@ GW.ship = (function () {
         Array.prototype.forEach.call(what.querySelectorAll('.slip-more'), function (m) { m.style.fontSize = m.dataset.size + 'cqw'; });
         if (lines.length < 2) return;
         var room = slip.clientHeight * F.bottom / 100 - what.offsetTop;
-        for (var k = 1, n = 0; n < 12 && what.offsetHeight > room && room > 0; n++) {
+        for (var k = 1, n = 0; n < 12; n++) {
+          moreGap(what);                                // "and 2 more" clears its line at every size tried
+          if (!(what.offsetHeight > room && room > 0)) break;
           k *= 0.93;
           Array.prototype.forEach.call(lines, function (l) { l.style.fontSize = Math.max(F.min, +l.dataset.size * k) + 'cqw'; });
         }
@@ -525,6 +552,33 @@ GW.ship = (function () {
     }
     fit();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+  // "and 2 more" sits at least slip.moreGap px of clear space under the item line above it, measured from the lower of
+  // that line's ink and its picture to the top of its own ink (3a.1): each font draws its letters at its own height
+  // in the line, so a fixed margin left the two touching in some fonts.  In layout px, untouched by a pop-in's scale.
+  function moreGap(what) {
+    Array.prototype.forEach.call(what.querySelectorAll('.slip-more'), function (m) {
+      var line = m.previousElementSibling, pic = line && line.querySelector('.item-icon');
+      m.style.marginTop = '';
+      if (!line || !pic) return;
+      var slip = what.parentNode, scale = slip.getBoundingClientRect().width / parseFloat(getComputedStyle(slip).width);   // the pop-in's scale
+      if (!(scale > 0)) return;
+      var gap = (inkOf(m, scale).top - Math.max(inkOf(line, scale).bottom, pic.getBoundingClientRect().bottom)) / scale;
+      if (gap < P.slip.moreGap) m.style.marginTop = (parseFloat(getComputedStyle(m).marginTop) + P.slip.moreGap - gap) + 'px';
+    });
+  }
+  // Where an element's text is inked on screen: its baseline (a zero-size probe) and the font's measured letters
+  // (scale = how much a pop-in scales it on screen).
+  function inkOf(el, scale) {
+    var probe = U.el('span', '');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    el.appendChild(probe);
+    var base = probe.getBoundingClientRect().bottom;
+    probe.remove();
+    var cs = getComputedStyle(el), cx = inkOf.cx || (inkOf.cx = document.createElement('canvas').getContext('2d'));
+    cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var t = cx.measureText(el.textContent);
+    return { top: base - t.actualBoundingBoxAscent * scale, bottom: base + t.actualBoundingBoxDescent * scale };
   }
   // Sizes the board and its slips for the layout: every slip the same size, as tall as the board allows
   // with room for all three side by side.
@@ -1062,6 +1116,13 @@ GW.ship = (function () {
     ['items', 'supplies', 'contents'].forEach(function (k) {
       setRect(menus[k].el, L.menu);
       menus[k].el.style.setProperty('--frame-w', K.menuFrame.border[tallQuery.matches ? 'tall' : 'wide'] + 'px');   // the frame's drawn width
+    });
+    // The contents screen packs tighter on the tall layout, so a 3-item box shows whole (3a.1); wide keeps the css sizes.
+    var T = K.contents.tall, cs = menus.contents.el.style, tall = tallQuery.matches;
+    [['--c-head-font', T.headFont + 'rem'], ['--c-head-pad', T.headPad[0] + 'px 4px ' + T.headPad[1] + 'px'], ['--c-end-font', T.endFont + 'rem'],
+      ['--c-end-pad', T.endPad + 'px 4px'], ['--c-row-pad', T.rowPad + 'px 4px'], ['--c-pic', T.pic + 'px'], ['--c-pic-font', T.picFont + 'px'],
+      ['--c-supply', T.supply + 'px'], ['--c-foot-pad', T.footPad[0] + 'px 4px ' + T.footPad[1] + 'px']].forEach(function (v) {
+      if (tall) cs.setProperty(v[0], v[1]); else cs.removeProperty(v[0]);
     });
     beltImg.style.clipPath = polygon(L.belt);
     screenImg.style.clipPath = polygon(L.computer.screen);
@@ -1967,12 +2028,10 @@ GW.ship = (function () {
     row.appendChild(tagIcon(b.item, 'contents-tag') || U.el('span', 'contents-tag'));
     var x = U.el('button', 'contents-out', '\u2715');
     x.type = 'button';
+    x.dataset.k = k;
     x.setAttribute('aria-label', K.contents.remove.replace('{item}', b.item.name));
-    x.addEventListener('pointerdown', function (e) {
-      e.stopPropagation(); e.preventDefault();     // the list's own press would start a scroll
-      if (!e.isTrusted || e.button > 0) return;
-      takeOut(k);
-    });
+    // A press on the ✕ is the list's press (menuDown): it takes the item out on release, and only when the pointer
+    // stayed within slopPx (3a.1), so a finger that starts a scroll on it scrolls the list.  Keys work through click.
     x.addEventListener('click', function (e) { e.stopPropagation(); if (e.detail === 0 && e.isTrusted) takeOut(k); });
     row.appendChild(x);
     return row;
@@ -2010,6 +2069,8 @@ GW.ship = (function () {
     drag = { id: e.pointerId, m: m, x0: e.clientX, y0: e.clientY, scroll0: m.list.scrollTop, thing: tileThing(t, m), tile: t,
       touch: e.pointerType !== 'mouse', mode: 'press', hold: null, ghost: null };
     if (drag.thing) t.classList.add('is-held');
+    drag.out = m.kind === 'contents' ? e.target.closest('.contents-out') : null;    // a ✕ on the contents screen (3a.1)
+    if (drag.out) drag.out.classList.add('is-pressed');
     try { m.list.setPointerCapture(e.pointerId); } catch (err) {}
     if (drag.touch && drag.thing) {
       var d = drag;
@@ -2025,6 +2086,7 @@ GW.ship = (function () {
     var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0, far = Math.abs(dx) > K.slopPx || Math.abs(dy) > K.slopPx;
     if (drag.mode === 'press' && far) {
       clearTimeout(drag.hold);
+      if (drag.out) { drag.out.classList.remove('is-pressed'); drag.out = null; }   // a scroll, never a tap on the ✕
       if (!drag.touch) { if (drag.thing) startDrag(e.clientX, e.clientY); else drag.mode = 'none'; }
       else { drag.mode = 'scroll'; if (drag.tile) drag.tile.classList.remove('is-held'); }
     }
@@ -2038,6 +2100,7 @@ GW.ship = (function () {
   // junk or an inside supply on a closed one).
   function menuUp(e) {
     if (!drag || e.pointerId !== drag.id) return;
+    if (drag.mode === 'press' && drag.out) { var k = +drag.out.dataset.k; endDrag(); takeOut(k); return; }   // a tap on a ✕ (3a.1)
     if (drag.mode === 'drag' && overBox(e.clientX, e.clientY)) {
       var th = drag.thing;
       if (!fits(th)) shakeBox();
@@ -2074,6 +2137,7 @@ GW.ship = (function () {
     clearTimeout(drag.hold);
     if (drag.ghost) drag.ghost.remove();
     if (drag.tile) drag.tile.classList.remove('is-lifted', 'is-held');
+    if (drag.out) drag.out.classList.remove('is-pressed');
     if (boxEl) boxEl.classList.remove('drop-ok');
     var id = drag.id, list = drag.m.list;
     drag = null;

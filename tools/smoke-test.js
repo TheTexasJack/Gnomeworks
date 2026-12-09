@@ -2473,10 +2473,10 @@ async function multiCheck(page, errors, name) {
   if (gap.some(g => !(g >= SHIP_MARGIN))) fail(`with a 3-line order the small slip's SHIP TO is less than ${SHIP_MARGIN} px above the town line: ` + gap.map(g => g.toFixed(2)));
   const more = await page.$$eval('.ship-board .slip-more', e => e.map(x => x.textContent));
   if (more.length !== 3 || more.some(t => t !== 'and 2 more') || await page.$$eval('.ship-board .slip-item', e => e.length) !== 3) fail('the small slips: ' + more.join('|'));
-  // "and 2 more" clears the item line above it (its ink, and the picture's bottom), by at least 1 px.
+  // "and 2 more" clears the item line above it (its ink, and the picture's bottom), by at least 2 px (3a.1).
   const moreGap = await page.evaluate(`(() => { const ink = ${INK}; return [...document.querySelectorAll('.ship-board .slip-more')].map(m => {
     const line = m.previousElementSibling, pic = line.querySelector('.item-icon').getBoundingClientRect(); return ink(m).top - Math.max(ink(line).bottom, pic.bottom); }); })()`);
-  if (moreGap.some(g => !(g >= 1))) fail('"and 2 more" touches the item line above it: ' + moreGap.map(g => g.toFixed(2)));
+  if (moreGap.some(g => !(g >= 2))) fail('"and 2 more" sits less than 2 px under the item line above it: ' + moreGap.map(g => g.toFixed(2)));
   const end1 = await itemEnd('.ship-board .ship-slip');
   if (end1.some(e => e > 87.2)) fail('a small slip\'s ITEM block runs into the bottom stripes: ' + end1.map(e => e.toFixed(1)));
   await shot('board'); await zoomShot('.ship-board', 'board');
@@ -2489,6 +2489,34 @@ async function multiCheck(page, errors, name) {
     fail('the full size slip: ' + JSON.stringify(open) + ' ends at ' + end2[0].toFixed(1));
   await shot('slip-open');
   await page.keyboard.press('Escape');
+  await send(); await closeCard();
+
+  // 3a.1: a 3-line full size slip with the longest names an order can hold keeps each line's count and name on one
+  // line; squeezed until a line cannot fit at itemFont.min, the line breaks inside the name with the count kept.
+  const longest = { '': [150], soft: [500], heavy: [2] };
+  const counts0 = await page.evaluate(c => { const O = GW.CONFIG.shipping.orders, keep = JSON.parse(JSON.stringify(O.counts)); Object.assign(O.counts, c);
+    GW.DESTINATIONS.places.forEach(p => { p.buys = p.region === 'gnafrica' ? ['extinguisher', 'cheese', 'basket'] : []; if (p.region === 'gnafrica') p.name = 'Grit Spit and Fellers'; });
+    GW.CONFIG.shipping.orders.count = 1; return keep; }, longest);
+  await full();
+  await arrive();
+  const slipLines = () => page.evaluate(() => [...document.querySelectorAll('.ship-slip-view .slip-item')].map(x => {
+    const rows = r => new Set([...r].map(c => Math.round(c.top))).size, lead = x.querySelector('.slip-lead'), first = lead.getClientRects()[0];
+    const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT), rects = [];       // the rows its letters sit on
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const rg = document.createRange(); rg.selectNodeContents(n); rects.push(...[...rg.getClientRects()].filter(c => c.width > 0.5)); }
+    return { t: x.textContent.trim(), lead: lead.textContent, leadRows: lead.getClientRects().length, leadFirst: Math.abs(first.top - Math.min(...rects.map(c => c.top))) < 1, rows: rows(rects),
+      cut: x.scrollWidth > x.clientWidth + 1 }; }));
+  const openFirst = async () => { const b = await page.locator('.ship-board .ship-slip').first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(400); };
+  await openFirst();
+  const whole = await slipLines();
+  if (whole.length !== 3 || whole.some(l => l.rows !== 1 || l.leadRows !== 1 || l.cut || !/^\d+ × \S+/.test(l.lead))) fail('the longest 3-line slip does not keep each line whole: ' + JSON.stringify(whole));
+  await shot('slip-longest');
+  await page.keyboard.press('Escape');
+  const right0 = await page.evaluate(() => { const S = GW.CONFIG.shipping.slip, r = S.multiRight; S.multiRight = 45; return r; });
+  await openFirst();
+  const broken = await slipLines();
+  if (broken.some(l => l.leadRows !== 1 || !l.leadFirst || l.cut) || !broken.some(l => l.rows > 1)) fail('a squeezed slip line did not break inside its name with its count kept: ' + JSON.stringify(broken));
+  await page.keyboard.press('Escape');
+  await page.evaluate(([c, r]) => { Object.assign(GW.CONFIG.shipping.orders.counts, c); GW.CONFIG.shipping.slip.multiRight = r; }, [counts0, right0]);
   await send(); await closeCard();
 
   // ---- 3 regions: packing ----
@@ -2520,6 +2548,45 @@ async function multiCheck(page, errors, name) {
     const head = await page.$eval('.ship-contents-head', e => e.textContent);
     if (r.join('|') !== `${L.socks} × Socks|1 × Toilet|${L.salt} × Salt Shaker` || ends.join() !== 'TOP,BOTTOM' || sup !== 2 || head !== 'In the box') fail('the contents screen: ' + JSON.stringify({ r, ends, sup, head })); }
   await shot('contents');
+  // 3a.1: on the phone a 3-item box shows the heading, TOP, every row, BOTTOM, and the supplies inside the frame with
+  // no scrolling, at 390 x 844 and 412 x 915; the ✕ stays 34 px and the pictures at least 30.
+  const contentsFit = () => page.evaluate(() => { const el = document.querySelector('.ship-menu-contents'), list = el.querySelector('.ship-menu-list'), L = list.getBoundingClientRect(), M = el.getBoundingClientRect();
+    const inList = [...list.querySelectorAll('.contents-row, .contents-end')].every(x => { const r = x.getBoundingClientRect(); return r.top >= L.top - 0.5 && r.bottom <= L.bottom + 0.5; });
+    const foot = el.querySelector('.ship-contents-supplies').getBoundingClientRect(), x = el.querySelector('.contents-out').getBoundingClientRect(), pic = el.querySelector('.contents-row .item-icon').getBoundingClientRect();
+    return { scroll: list.scrollHeight - list.clientHeight, inList, foot: foot.bottom <= M.bottom + 0.5, x: [Math.round(x.width), Math.round(x.height)], pic: Math.round(pic.height) }; });
+  if (name === 'phone') {
+    const fits = [];
+    for (const [w, h] of [[390, 844], [412, 915], [360, 800]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250);
+      const f = await contentsFit(); fits.push(`${w}x${h} ${f.scroll} px`);
+      if (w !== 360 && (f.scroll > 0 || !f.inList || !f.foot || f.x[0] < 34 || f.x[1] < 34 || f.pic < 30)) fail(`the contents screen at ${w} x ${h} does not show a 3-item box whole: ` + JSON.stringify(f));
+    }
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(250);
+    console.log('multi (phone): contents screen overflow ' + fits.join(', ') + ' (360 x 800 reported only)');
+    await shot('contents-3a1');
+  }
+  // 3a.1: a press on an ✕ that moves past the slop leaves the item in (a finger scrolls the list); a tap takes it out.
+  { const before = await items(), c = await page.locator('.ship-menu-contents .contents-out').first().boundingBox(), x = c.x + c.width / 2, y = c.y + c.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    const held = await page.$eval('.ship-menu-contents .contents-out', e => e.classList.contains('is-pressed'));
+    for (let i = 1; i <= 5; i++) await page.mouse.move(x, y - i * 6);
+    await page.mouse.up(); await page.waitForTimeout(150);
+    if (!held || await items() !== before || await kind() !== 'contents') fail('a mouse press on an ✕ that moved away: ' + JSON.stringify({ held, items: await items() }));
+    if (name === 'phone') {                                // a finger, on a list short enough to scroll
+      await page.evaluate(() => { document.querySelector('.ship-menu-contents .ship-menu-list').style.maxHeight = '70px'; });
+      const t = await page.locator('.ship-menu-contents .contents-out').first().boundingBox(), tx = t.x + t.width / 2, ty = t.y + t.height / 2;
+      const touch = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: tx, y: yy, id: 1 }] });
+      await touch('touchStart', ty);
+      for (let i = 1; i <= 6; i++) { await touch('touchMove', ty - i * 7); await page.waitForTimeout(16); }
+      const scrolled = await page.$eval('.ship-menu-contents .ship-menu-list', e => e.scrollTop);
+      await touch('touchEnd'); await page.waitForTimeout(150);
+      await page.evaluate(() => { const l = document.querySelector('.ship-menu-contents .ship-menu-list'); l.style.maxHeight = ''; l.scrollTop = 0; });
+      if (!(scrolled > 0) || await items() !== before) fail('a finger scroll that started on an ✕: ' + JSON.stringify({ scrolled, items: await items() }));
+      await touch('touchStart', ty); await touch('touchEnd'); await page.waitForTimeout(150);   // a finger tap takes it out
+      if ((await bench()).items.length !== 2) fail('a finger tap on an ✕ did not take the item out: ' + await items());
+      await page.keyboard.press('Escape'); await drop(['socks']); await tapPic();
+    }
+    if (await items() !== before) fail('the box changed during the ✕ checks: ' + await items()); }
   await page.keyboard.press('Escape');
   if (await kind()) fail('Escape did not close the contents screen');
   // The conveyor switches menus (tapped where nothing covers it: the menu covers part of it on desktop, the box on a phone).
