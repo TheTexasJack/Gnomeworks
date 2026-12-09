@@ -1,7 +1,7 @@
 # Work order: Packing Line 3a, multi-item orders and the box contents screen (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-09.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved.")
 **Model:** Opus 5.5
 
 ## Goal
