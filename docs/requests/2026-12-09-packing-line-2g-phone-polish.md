@@ -1,6 +1,6 @@
 # Work order: Packing Line 2g, phone polish: the sideways sign, the map viewer on a zoomed page, and the Gnohio picture (v0.3)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-09 (v0.2 trimmed the map viewer fix; v0.3 puts it back after Nathan reproduced it).  **Approved by:** Nathan, 2026-12-09 ("so yes, if you want to fix that.")
 **Model:** Opus 5.5
 
@@ -59,4 +59,56 @@ Three fixes from Nathan's phone test on 2026-12-09.  Phones held sideways get a 
 - The smoke test passes, the screenshots exist, and the release note is in `docs/releases/`.
 
 ## Result (filled in by Claude Code)
+
+Built 2026-12-09 as **v0.2.0-draft.108**.
+
+**The sideways sign.**  `js/main.js` adds a `button.sideways-sign` to `.topbar` (now `position: relative`) and shows it only while `(orientation: landscape) and (max-height: 500px) and (pointer: coarse)` matches (the 500 from `CONFIG.layout.sideways.maxHeight`).  It is absolutely placed in the gap between the title and the cog counter, so it adds no height and never covers the counter.  Yellow face, black and yellow hazard-stripe border, Claudia's approved words.  On phones under 720 px wide the counter sits below the banner, so there the sign runs to the banner's right edge, and its words shrink (11 px down to 9 px at the least) until it fits the banner.  A tap hides it for the visit; nothing is saved.  Night dims it like the slips.  Words, font sizes, width, gaps, and the 500 px limit are in `CONFIG.layout.sideways`.
+
+**The map viewer on a zoomed page.**  Reproduced first: at 1.25 zoom on 412 x 915 the visible area was 330 px wide and the close button sat at x 356 to 402; at 915 x 412 it sat at x 859 to 905 of a 732 px visible area.  New `GW.util.screenPanel(el, then)` (`js/util.js`): while a panel is open it covers `window.visualViewport` (offset, and size times scale) and is scaled by 1 / scale from its corner, so the map, its tag, and the close button sit inside the visible area at their usual size and safe-area insets.  It refits on the visual viewport's `resize` and `scroll`.  Pointer and wheel spots go through `local(e)` (the viewer's own pixels), so drag, pinch, and wheel work at any zoom.  Without `visualViewport` it does nothing and the viewer works as before.  After the fix, on the zoomed 412 x 915 page the button is at x 285 to 322 and on 915 x 412 at x 687 to 724, both inside.
+
+**The safety net.**  A tap on the dark area off the picture closes the viewer: one finger, at most 10 px of movement, lifted within 500 ms (`regions.map.tap`).  A drag or a pinch from there still moves the map.  After the close button or such a tap closes it, the rest of that press (pointerup and click) is kept from the room for up to 700 ms (`tap.eatMs`), so the tap never lands on the room under it.  No back-button close.
+
+**The other full-screen panels.**  Both were cut off on a page zoomed first, so both got the same fix (`screenPanel`):
+- The tutorial page view (`js/tutorial.js`, the book and first-time pages): at 412 x 915 zoomed 1.25 the page ran from x 16 to 396 against 330 visible.  Now 13 to 316.
+- The unlock card (`js/regions.js`): at 412 x 915 zoomed its "Got it!" sat at y 718 to 761 against 732 visible.  Now the card runs 100 to 632, "Got it!" 574 to 609.
+
+**Found, not fixed (outside this order):** held sideways at 915 x 412 with no zoom at all, the tutorial page and the unlock card are taller than the screen, and "Got it!" sits below the bottom edge (the book's at y 482, the card's at y 458 to 518, on a 412 px screen), with no way to scroll to it.  A player who turns sideways while a first-time page shows may be stuck until they turn the phone upright.  This belongs to the landscape layout after 1.0, but Nathan may want a small fix sooner.  Noted in TASKS and in the release note's Known issues.
+
+**The Gnohio picture.**  `tools/tutorial-shots.js gnohio` now crops the box half close on the box face's lower right: the crop is 6 SHARP-stamp widths wide, with the end of the shipping label above the stamp and the box's corner beside it.  The stamp is about 40 px wide in the 480 x 300 picture (was about 12).  The open work order stays on the left.  Same size as the other pages.  The stamp art itself is thin red line work, so it reads as a stamp but not boldly; a bigger stamp on the box would be a game change, not a crop.  I tried 4.2 and 5 stamp widths too: the stamp grew a little but went soft and the label dropped out of frame.
+
+**Smoke test.**  New `phoneCheck` (`ONLY=phone`): the sign shows at 915 x 412 on a touch screen, over the banner and clear of the counter, the room's top stays put when a tap hides it, and it does not come back in the same visit; at 412 x 915, 1280 x 800, and 1024 x 768 it never shows.  With the page zoomed to 1.25 first (Chrome's `Emulation.setPageScaleFactor`), at 915 x 412 and 412 x 915: the map and its close button lie inside the visual viewport, the button is still full size, and a real tap on it closes the map; a drag from the dark area keeps it open and moves the map; a tap there closes it and the room hears nothing; a tap on the picture keeps it open.  On the zoomed 412 x 915 page the book and its "Got it!" and the unlock card and its "Got it!" are inside the visible area, and a tap on the book's "Got it!" closes it.  `regionCheck`'s room-tap check now reopens the viewer, since that tap lands on the dark area and closes it.  Full run: all clear.
+
+**Screenshots** (in `tools/out/`):
+- `2g-sign-915x412-day.png` and `2g-sign-915x412-night.png`: the sign at 915 x 412, Day and Night.
+- `2g-map-zoomed-915x412.png`: the map open on a 915 x 412 page zoomed to 1.25.
+- `2g-gnohio-picture.png`: the new Gnohio picture (a PNG copy of `assets/tutorial/gnohio.webp`).
+
+**Time.**  About 33 minutes from `git pull` (10:07) to the full test passing (10:39).  The smoke test took about 24 of them: a 3 minute targeted run (`ONLY=phone,region,tutorial`) and the full run at 20 minutes 45 seconds.
+
+**Release note** (`docs/releases/v0.2.0-draft.108.md`, 1457 characters):
+
+```
+**Gnomeworks v0.2.0-draft.108** (2026-12-09)
+Phone fixes: the map always closes, and phones held sideways get a heads-up sign.
+
+**New**
+- Sideways sign: on a phone held sideways, a small construction sign on the top banner says sideways play is under construction.  It takes no space from the game.  Tap it to hide it until your next visit.
+- Map safety net: a tap on the dark area around the map closes it.  Dragging or pinching from there still moves the map.
+
+**Changed**
+- The Gnohio page in the How to Ship book has a closer picture of the box, so the SHARP stamp is easy to read.
+
+**Fixed**
+- The map's close button: on a phone page that was zoomed in before the map opened, the close button could end up off screen.  The map now fits what you can see, with its close button in the corner, at any zoom.  Thanks Nathan for tracking it down.
+- The How to Ship pages and the new region card also fit the screen on a zoomed page.
+
+**Known issues**
+- The Santa hat shows a thin line inside its brim.  A fix is coming.
+- On phones, the supplies menu needs a little scrolling.  A tidier layout is coming.
+- Phones held sideways squeeze the room, and a How to Ship page or a new region card can run past the bottom of the screen there.  Play upright for now.
+
+**How to update**
+- Refresh the page (on a phone, pull down to reload).  The footer should read v0.2.0-draft.108.
+- The Packing Line is still in testing: add ?ship=1 to the end of the game's address.
+```
 

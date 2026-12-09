@@ -16,7 +16,7 @@ window.GW = window.GW || {};
 
 GW.tutorial = (function () {
   var C = GW.CONFIG, T = C.shipping.tutorial, U = GW.util;
-  var view = null, panel, title, words, pic, gotIt, nav, backBtn, nextBtn, count;
+  var view = null, panel, title, words, pic, gotIt, nav, backBtn, nextBtn, count, fitter;
   var queue = [], showing = null, book = null, shownAt = 0, resetDone = false, listeners = [];
   // showing = the page id on screen (null when closed); book = { list, at } while the book is open
 
@@ -80,6 +80,7 @@ GW.tutorial = (function () {
     panel.appendChild(body);
     view.appendChild(panel);
     document.body.appendChild(view);
+    fitter = U.screenPanel(view);                 // on what the player can see, even on a pinch-zoomed page (2g)
     // Caught first, on the window, so nothing under the page hears a tap or a key while it shows.
     window.addEventListener('pointerdown', function (e) {
       if (!showing) return;
@@ -124,6 +125,7 @@ GW.tutorial = (function () {
       nextBtn.disabled = book.at === book.list.length - 1;
     }
     view.hidden = false;
+    fitter.start();
     shownAt = performance.now();
     gotIt.focus({ preventScroll: true });
   }
@@ -136,7 +138,7 @@ GW.tutorial = (function () {
     GW.sfx.click();
     showing = null;
     if (queue.length) draw(queue.shift());
-    else view.hidden = true;
+    else hide();
     changed();
   }
   function step(d) {
@@ -147,7 +149,8 @@ GW.tutorial = (function () {
     GW.sfx.click();
     draw(book.list[at]);
   }
-  function close() { GW.sfx.click(); book = null; showing = null; view.hidden = true; }
+  function hide() { view.hidden = true; fitter.stop(); }
+  function close() { GW.sfx.click(); book = null; showing = null; hide(); }
 
   // A page's moment came: it shows now (or after the pages already waiting) unless this save has seen it.
   function due(id) {

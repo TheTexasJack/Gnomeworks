@@ -62,5 +62,34 @@ GW.util = (function () {
     return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
   }
 
-  return { median: median, ICONS: ICONS, fmt: fmt, fmtTime: fmtTime, rand: rand, pickWeighted: pickWeighted, el: el, $: $, $all: $all };
+  // Keeps a full-screen panel (position: fixed, on document.body) on what the player can see (2g).  A pinch-zoomed
+  // page shows only part of the layout viewport, where `inset: 0` puts a panel, so a panel's button can sit out of
+  // sight.  While on, the panel covers window.visualViewport and is scaled back down by the page's zoom, so it looks
+  // the same as on an unzoomed page.  Where visualViewport is missing it does nothing.  then() runs after each fit.
+  function screenPanel(el, then) {
+    var vv = window.visualViewport, on = false;
+    function fit() {
+      if (!on || !vv) return;
+      var k = vv.scale || 1, s = el.style;
+      s.left = vv.offsetLeft + 'px'; s.top = vv.offsetTop + 'px'; s.right = 'auto'; s.bottom = 'auto';
+      s.width = vv.width * k + 'px'; s.height = vv.height * k + 'px';
+      s.transformOrigin = '0 0'; s.transform = k === 1 ? '' : 'scale(' + 1 / k + ')';
+      if (then) then();
+    }
+    if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    return {
+      start: function () { on = true; fit(); },
+      stop: function () {
+        on = false;
+        ['left', 'top', 'right', 'bottom', 'width', 'height', 'transform', 'transformOrigin'].forEach(function (p) { el.style[p] = ''; });
+      },
+      // A pointer's spot in the panel's own pixels (its clientX and clientY less the panel's corner, unzoomed).
+      local: function (e) {
+        var r = el.getBoundingClientRect(), k = el.offsetWidth / (r.width || 1);
+        return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
+      }
+    };
+  }
+
+  return { median: median, ICONS: ICONS, fmt: fmt, fmtTime: fmtTime, rand: rand, pickWeighted: pickWeighted, el: el, $: $, $all: $all, screenPanel: screenPanel };
 })();

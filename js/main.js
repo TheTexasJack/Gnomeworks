@@ -319,6 +319,42 @@ window.GW = window.GW || {};
   }
   window.addEventListener('resize', fitRails);
 
+  // ---------- the sideways sign (2g): phones held sideways get a small construction sign over the banner ----------
+  // Positioned over the banner's art (no height added), in the gap between the title and the cog counter.  A tap
+  // hides it until the next visit.
+  (function () {
+    var SW = C.layout.sideways, bar = document.querySelector('.topbar');
+    var query = window.matchMedia('(orientation: landscape) and (max-height: ' + SW.maxHeight + 'px) and (pointer: coarse)');
+    var sign = U.el('button', 'sideways-sign'), gone = false;
+    sign.type = 'button';
+    sign.hidden = true;
+    sign.title = SW.hide;
+    sign.appendChild(U.el('span', 'sideways-words', SW.text));
+    sign.style.setProperty('--sign-night', C.shipping.slip.nightBrightness);   // Night dims it like the slips
+    bar.appendChild(sign);
+    function place() {
+      sign.hidden = gone || !query.matches;
+      if (sign.hidden) return;
+      var b = bar.getBoundingClientRect(), t = bar.querySelector('.title').getBoundingClientRect(), w = bar.querySelector('.wallet').getBoundingClientRect();
+      // The counter's left edge, or the banner's right edge where the counter sits below the banner (narrow phones).
+      var end = w.top < b.bottom && w.left > t.right ? w.left : b.right - bar.clientLeft;
+      var room = end - t.right - 2 * SW.gap, width = Math.max(0, Math.min(SW.maxWidth, room));
+      sign.style.width = width + 'px';
+      sign.style.left = (t.right - b.left + SW.gap + (room - width) / 2) + 'px';
+      // The words shrink (to minFont at the least) until the sign fits inside the banner.
+      for (var f = SW.font; ; f -= 0.5) {
+        sign.style.fontSize = f + 'px';
+        if (f <= SW.minFont || sign.offsetHeight <= bar.clientHeight - 2 * SW.edge) break;
+      }
+    }
+    sign.addEventListener('click', function () { gone = true; SFX.click(); place(); });
+    query.addEventListener('change', place);
+    window.addEventListener('resize', place);
+    if (window.ResizeObserver) new ResizeObserver(place).observe(bar.querySelector('.wallet'));   // the counter widens as cogs grow
+    place();
+    GW.sideways = { shown: function () { return !sign.hidden; }, place: place };
+  })();
+
   // ---------- resting: start counting on entering the room, pay once on leaving it (or on pausing in it) ----------
   function restCheck() {
     var want = resting() && !s.paused;

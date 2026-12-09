@@ -1202,6 +1202,8 @@ async function regionCheck(page, errors, name, touch) {
   await page.evaluate(c => { const t = document.elementFromPoint(c.x, c.y); const o = { bubbles: true, pointerId: 9, clientX: c.x, clientY: c.y }; t.dispatchEvent(new PointerEvent('pointerdown', o)); t.dispatchEvent(new PointerEvent('pointerup', o)); }, ch);
   await page.keyboard.press('p');
   if (await page.evaluate(() => GW.ship.tripState()) !== trip0 || await page.evaluate(() => GW.game.s.paused)) fail('the room heard a tap or a key under the viewer');
+  // That press was a tap, so on the dark area it closed the viewer (2g); open it again for the checks below.
+  if (!await page.evaluate(() => GW.regions.mapOpen())) { await page.evaluate(() => GW.regions.openMap()); await page.waitForTimeout(100); }
   // Zoom: the wheel on desktop, a two-finger pinch on phones (pointer events, as the browser sends them).
   const cx = v0.w / 2, cy = v0.h / 2;
   if (touch) {
@@ -2223,6 +2225,131 @@ async function gnohioCheck(page, errors, name, touch) {
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock calm) runs just
 // those checks after the basic run, for working on one part; a full run (no ONLY) is what every commit needs.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
+// Phone polish (2g).  The sideways sign: at 915 x 412 on a touch screen it shows over the banner, clear of the cog
+// counter, adds no height (the room's top stays put when it goes), and a tap hides it; at 412 x 915, 1280 x 800 (no
+// touch), and 1024 x 768 (a touch tablet) it never shows.  Screenshots Day and Night.  The map viewer on a page
+// pinch-zoomed to 1.25 first (Chrome's page scale), at 915 x 412 and 412 x 915: the map and its close button lie
+// inside the visible area and a tap on the button closes it; a drag that starts on the dark area moves the map and
+// keeps it open, and a tap there closes it without the room hearing it.  The tutorial book and the unlock card fit
+// the visible area of a zoomed 412 x 915 page too.
+async function phoneCheck(browser, errors) {
+  const fail = m => errors.push('phone polish: ' + m);
+  const sizes = [['915x412', { width: 915, height: 412 }, true], ['412x915', { width: 412, height: 915 }, true],
+    ['1280x800', { width: 1280, height: 800 }, false], ['1024x768', { width: 1024, height: 768 }, true]];
+  for (const [name, viewport, touch] of sizes) {
+    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(`phone polish ${name} page error: ${e.message}`));
+    await page.goto(URL + '?ship=1');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); GW.state.save = () => true; });
+    await page.click('[data-view="shipping"]');
+    await page.waitForTimeout(400);
+    const look = () => page.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+      return { shown: GW.sideways.shown(), sign: r('.sideways-sign'), bar: r('.topbar'), wallet: r('.wallet'), room: r('#ship')[1], text: document.querySelector('.sideways-sign').textContent }; });
+    const a = await look();
+    if (name !== '915x412') {
+      if (a.shown) fail(`the sideways sign shows at ${name}`);
+      await ctx.close();
+      continue;
+    }
+    const SW = await page.evaluate(() => GW.CONFIG.layout.sideways);
+    if (!a.shown) { fail('the sideways sign does not show at 915 x 412'); await ctx.close(); continue; }
+    if (a.text !== SW.text) fail('the sign\'s words: ' + a.text);
+    if (a.sign[0] < a.bar[0] || a.sign[1] < a.bar[1] || a.sign[2] > a.bar[2] || a.sign[3] > a.bar[3]) fail('the sign is not over the banner: ' + JSON.stringify(a));
+    if (a.sign[2] > a.wallet[0] && a.sign[0] < a.wallet[2] && a.sign[3] > a.wallet[1] && a.sign[1] < a.wallet[3]) fail('the sign covers the cog counter: ' + JSON.stringify(a));
+    for (const t of ['day', 'night']) {
+      await page.evaluate(t => GW.theme.set(t), t);
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: path.join(OUT, `2g-sign-915x412-${t}.png`) });
+    }
+    await page.evaluate(() => GW.theme.set('day'));
+    await page.touchscreen.tap((a.sign[0] + a.sign[2]) / 2, (a.sign[1] + a.sign[3]) / 2);
+    await page.waitForTimeout(150);
+    const b = await look();
+    if (b.shown) fail('a tap did not hide the sign');
+    if (Math.abs(b.room - a.room) > 0.5) fail(`the sign moved the room (top ${a.room} with it, ${b.room} without)`);
+    await page.evaluate(() => GW.sideways.place());
+    if (await page.evaluate(() => GW.sideways.shown())) fail('the sign came back in the same visit');
+    await ctx.close();
+  }
+  // The map viewer, the book, and the card on a page zoomed before they open.
+  for (const [name, viewport] of [['915x412', { width: 915, height: 412 }], ['412x915', { width: 412, height: 915 }]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(`phone polish ${name} page error: ${e.message}`));
+    await page.goto(URL + '?ship=1&debug=1');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); GW.state.save = () => true; });
+    await page.click('[data-view="shipping"]');
+    await page.waitForTimeout(400);
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1.25 });
+    await page.waitForTimeout(300);
+    const vv = await page.evaluate(() => visualViewport.scale);
+    if (Math.abs(vv - 1.25) > 1e-3) { fail(`${name}: the page did not zoom (${vv})`); await ctx.close(); continue; }
+    const inView = sel => page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(), v = visualViewport;
+      return { r: [b.left, b.top, b.right, b.bottom].map(Math.round), v: [v.offsetLeft, v.offsetTop, v.offsetLeft + v.width, v.offsetTop + v.height].map(Math.round),
+        ok: b.width > 0 && b.left >= v.offsetLeft - 1 && b.top >= v.offsetTop - 1 && b.right <= v.offsetLeft + v.width + 1 && b.bottom <= v.offsetTop + v.height + 1 }; }, sel);
+    const open = async () => {
+      const w = await inView('.ship-wallmap');
+      if (w.ok) await page.touchscreen.tap((w.r[0] + w.r[2]) / 2, (w.r[1] + w.r[3]) / 2); else await page.evaluate(() => GW.regions.openMap());
+      await page.waitForFunction(() => { const i = document.querySelector('.map-pic'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(150);
+      return page.evaluate(() => GW.regions.mapOpen());
+    };
+    if (!await open()) { fail(`${name}: the map did not open on a zoomed page`); await ctx.close(); continue; }
+    const btn = await inView('.map-close'), pic = await inView('.map-pic');
+    if (!btn.ok) fail(`${name}: the close button is off the visible area: ${JSON.stringify(btn)}`);
+    if (!pic.ok) fail(`${name}: the map is off the visible area: ${JSON.stringify(pic)}`);
+    if (btn.r[2] - btn.r[0] < 30) fail(`${name}: the close button shrank to ${btn.r[2] - btn.r[0]} px`);
+    if (name === '915x412') await page.screenshot({ path: path.join(OUT, '2g-map-zoomed-915x412.png') });
+    await page.touchscreen.tap((btn.r[0] + btn.r[2]) / 2, (btn.r[1] + btn.r[3]) / 2);
+    await page.waitForTimeout(100);
+    if (await page.evaluate(() => GW.regions.mapOpen())) fail(`${name}: a tap on the close button did not close the zoomed map`);
+    // The dark area: the middle of the widest strip beside or below the picture.
+    await open();
+    const p2 = await inView('.map-pic');
+    const gaps = [[p2.v[0], p2.v[1], p2.r[0], p2.v[3]], [p2.r[2], p2.v[1], p2.v[2], p2.v[3]], [p2.v[0], p2.r[3], p2.v[2], p2.v[3]], [p2.v[0], p2.v[1], p2.v[2], p2.r[1]]];
+    const g = gaps.sort((x, y) => Math.min(y[2] - y[0], y[3] - y[1]) - Math.min(x[2] - x[0], x[3] - x[1]))[0];
+    const dark = [(g[0] + g[2]) / 2, (g[1] + g[3]) / 2];
+    if (Math.min(g[2] - g[0], g[3] - g[1]) < 12) fail(`${name}: no dark area to tap: ${JSON.stringify(p2)}`);
+    const v0 = await page.evaluate(() => GW.regions.mapView());
+    await page.evaluate(([x, y]) => { const st = document.querySelector('.map-stage');
+      const ev = (t, x, y) => st.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 5, pointerType: 'touch', clientX: x, clientY: y, isPrimary: true }));
+      ev('pointerdown', x, y); for (let k = 1; k <= 6; k++) ev('pointermove', x + k * 8, y + k * 8); ev('pointerup', x + 48, y + 48); }, dark);
+    if (!await page.evaluate(() => GW.regions.mapOpen())) fail(`${name}: a drag that started on the dark area closed the map`);
+    const trip0 = await page.evaluate(() => GW.ship.tripState());
+    await page.touchscreen.tap(dark[0], dark[1]);
+    await page.waitForTimeout(150);
+    if (await page.evaluate(() => GW.regions.mapOpen())) fail(`${name}: a tap on the dark area did not close the map (${dark})`);
+    if (await page.evaluate(() => GW.ship.tripState()) !== trip0 || await page.evaluate(() => GW.game.s.paused)) fail(`${name}: the room heard the tap that closed the map`);
+    // A tap on the picture itself keeps it open.
+    await open();
+    const p3 = await inView('.map-pic');
+    await page.touchscreen.tap((p3.r[0] + p3.r[2]) / 2, (p3.r[1] + p3.r[3]) / 2);
+    await page.waitForTimeout(100);
+    if (!await page.evaluate(() => GW.regions.mapOpen())) fail(`${name}: a tap on the map picture closed it`);
+    await page.keyboard.press('Escape');
+    if (name === '412x915') {
+      // The book and the unlock card, opened on the zoomed page, fit what the player can see, buttons and all.
+      await page.evaluate(() => GW.tutorial.openBook());
+      await page.waitForTimeout(300);
+      const bk = await inView('.tut-view:not(.reg-view) .tut-page'), got = await inView('.tut-view:not(.reg-view) .tut-got');
+      if (!bk.ok || !got.ok) fail(`the book on a zoomed page: ${JSON.stringify({ bk, got })}`);
+      await page.waitForTimeout(450);
+      await page.touchscreen.tap((got.r[0] + got.r[2]) / 2, (got.r[1] + got.r[3]) / 2);
+      if (await page.evaluate(() => GW.tutorial.isOpen())) fail('"Got it!" did not close the book on a zoomed page');
+      await page.evaluate(() => [...document.querySelectorAll('.debug-bar button')].find(b => b.textContent === GW.CONFIG.shipping.regions.debug.unlock).click());
+      await page.waitForTimeout(400);
+      const cd = await inView('.reg-page'), cg = await inView('.reg-view .tut-got');
+      if (!cd.ok || !cg.ok) fail(`the unlock card on a zoomed page: ${JSON.stringify({ cd, cg })}`);
+    }
+    await ctx.close();
+  }
+  console.log('phone polish: sideways sign, zoomed map, book, and card ok');
+}
+
 (async () => {
   const browser = await chromium.launch();
   const errors = [];
@@ -2299,6 +2426,7 @@ const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
     await ctx.close();
   }
   if (want('calm')) await calmCheck(browser, errors);
+  if (want('phone')) await phoneCheck(browser, errors);
   await browser.close();
   if (errors.length) { console.log('\nPROBLEMS:\n' + errors.join('\n')); process.exit(1); }
   console.log('\nAll clear.  Screenshots in tools/out/');

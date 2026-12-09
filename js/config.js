@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.107';
+GW.VERSION = '0.2.0-draft.108';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -39,6 +39,17 @@ GW.CONFIG = {
     // Phones held sideways (landscape, short screens): a slim banner, so the machine gets more of the height.
     landscapeQuery: '(orientation: landscape) and (max-height: 540px)',
     landscapeChrome: 118,
+    // The sideways sign (2g, Nathan 2026-12-09): phones held sideways (landscape, at most maxHeight px tall, a touch
+    // screen) get a small construction sign over the banner's art until the real landscape layout (after 1.0).  A tap
+    // hides it for the visit (not saved).  text = Claudia's words, approved by Nathan.  font and maxWidth in px; the
+    // sign never covers the cog counter (js/main.js narrows it to the gap between the title and the counter, less gap px
+    // each side), and on a narrow banner its words shrink, to minFont at the least, until it fits the banner's height less edge px top and bottom.
+    sideways: {
+      maxHeight: 500,
+      text: '🚧 Sideways play is under construction.  Turn your phone upright for the best fit.',
+      hide: 'Hide this sign',
+      font: 11, minFont: 9, maxWidth: 340, gap: 6, edge: 2
+    },
   },
 
   // "Not the Cog, But You": each Wizard adds this much to every other gnome type, up to the cap.
@@ -932,7 +943,11 @@ GW.CONFIG = {
       },
       map: {
         state: 'assets/map/map-state-{n}.webp', size: [2048, 1419], margin: 12, maxZoom: 1, wheelStep: 1.15,
-        close: 'Close', label: 'Map of Gnomadica'
+        close: 'Close', label: 'Map of Gnomadica',
+        // The safety net (2g): a tap on the dark area around the picture closes the viewer.  A tap moves no more than
+        // `move` px and lifts within `ms`; anything else (a drag, a pinch) still moves the map.  After a press closes
+        // the viewer, the rest of it stays off the room for up to eatMs.
+        tap: { move: 10, ms: 500, eatMs: 700 }
       },
       // rulePage (2d) = how a region's tutorial page shows on its card, per layout: 'inline' (under the close-up and
       // the postcards) or 'next' (the button reads "Next ›" and the page follows in the same panel).  On a 390 x 664

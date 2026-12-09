@@ -8,7 +8,8 @@
 //   pack.webp     the belt, the computer, and an open box with an item in it
 //   hand.webp     a closed box held over the driver
 //   fakes.webp    a glitter slip beside the elf in his fake truck
-//   gnohio.webp   an open work order for Scissors beside a closed box with the SHARP stamp on it, Gnohio unlocked (2f)
+//   gnohio.webp   an open work order for Scissors beside a close crop of the closed box: its label and the SHARP stamp
+//                 (2f; cropped closer in 2g so the stamp reads clearly), Gnohio unlocked
 //
 // Needs: Node 18+ and Playwright with Chromium (as the smoke test).  The WebP is made by Chromium's own canvas, so
 // nothing else is needed.  Run from the repo root:  node tools/tutorial-shots.js
@@ -184,9 +185,12 @@ if (ONLY && ONLY !== 'gnohio') { console.log('Unknown picture: ' + ONLY + ' (onl
     await page.waitForTimeout(500);
     const got = await page.evaluate(() => GW.ship.bench());
     if (got.item !== 'scissors' || got.outside.join() !== 'sharp' || got.state !== 'closed' || got.stamp !== 'gnohio') throw new Error('the box is not ready: ' + JSON.stringify(got));
-    // The box, a little room around it, at the half picture's shape.
-    const b = await page.locator(BOX).boundingBox(), ch = b.height * 1.2, cw = ch * half;
-    const bx = (b.x + b.width / 2 - cw / 2 - room.x) / room.width * 100, by = (b.y + b.height * 0.5 - ch / 2 - room.y) / room.height * 100;
+    // 2g: a close crop of the box face's lower right, so the SHARP stamp reads clearly: the stamp right of center
+    // (the crop is `zoom` stamp widths wide), with the end of the label above it and the box's corner beside it.
+    const st = await page.locator(BOX + ' .box-warn[data-warn="sharp"]').boundingBox(), b = await page.locator(BOX).boundingBox();
+    const zoom = 6, cw = Math.min(st.width * zoom, b.width * 0.9), ch = cw / half;
+    const cx = Math.min(st.x + st.width / 2 - cw * 0.12, b.x + b.width - cw / 2 + st.width * 0.6), cy = st.y + st.height / 2 - ch * 0.18;
+    const bx = (cx - cw / 2 - room.x) / room.width * 100, by = (cy - ch / 2 - room.y) / room.height * 100;
     const boxShot = await shot(bx, by, cw / room.width * 100, half);
     save('gnohio.webp', await webp([slip, boxShot]));
   }

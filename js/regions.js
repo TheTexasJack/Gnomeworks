@@ -31,8 +31,13 @@ GW.regions = (function () {
   var tallQuery = window.matchMedia(P.tallQuery);
   // the viewer
   var vEl = null, vStage, vPic, vClose, vTag, vTagAt = null, vOpen = false, vs = { s: 1, x: 0, y: 0, fit: 1 }, pts = {}, gesture = null, loadedSrc = '';
+  // vFit keeps the viewer on the visible area of a zoomed page (2g); tapAt = a press that may be a tap on the dark
+  // area (2g: { x, y, t }, null once it moves too far or a second finger joins); eatUntil = after a pointer closes
+  // the viewer, the rest of that press (its pointerup and click) stays off the room until this time.
+  var vFit = null, tapAt = null, eatUntil = 0;
   // the card
   var cEl = null, cPanel, cName, cClose, cPics, cStack, cGot, cOpen = false, cShownAt = 0, cRegion = 0, cards = [], turning = false;
+  var cFit = null;
   var cThen = null;   // runs once the card closes (2e: a leave that waited for the report card)
   // the card's tutorial page (2d): the section, its parts, the page on the card (null without one), and the step
   // ('card', or 'page' once "Next ›" was pressed in the 'next' mode)
@@ -94,15 +99,19 @@ GW.regions = (function () {
     vClose.title = R.map.close;
     vEl.appendChild(vClose);
     document.body.appendChild(vEl);
+    vFit = U.screenPanel(vEl, function () { if (vOpen) refit(false); });
 
     // Caught first, on the window, so nothing under the viewer hears a tap, a wheel, or a key while it is open.
+    // Spots are in the viewer's own pixels (vFit.local), so a zoomed page's viewer works the same.
     window.addEventListener('pointerdown', function (e) {
       if (!vOpen) return;
       e.stopPropagation(); e.preventDefault();
-      if (e.target === vClose || (e.target.closest && e.target.closest('.map-close'))) { if (e.button <= 0) closeMap(); return; }
+      if (e.target === vClose || (e.target.closest && e.target.closest('.map-close'))) { if (e.button <= 0) closeByPointer(); return; }
       if (e.button > 0) return;
       try { vStage.setPointerCapture(e.pointerId); } catch (err) {}
-      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var at = vFit.local(e);
+      tapAt = Object.keys(pts).length ? null : { x: at.x, y: at.y, t: performance.now() };
+      pts[e.pointerId] = at;
       startGesture();
     }, true);
     window.addEventListener('pointermove', function (e) {
@@ -110,21 +119,32 @@ GW.regions = (function () {
       e.stopPropagation();
       if (!pts[e.pointerId]) return;
       e.preventDefault();
-      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var at = pts[e.pointerId] = vFit.local(e);
+      if (tapAt && Math.hypot(at.x - tapAt.x, at.y - tapAt.y) > R.map.tap.move) tapAt = null;
       moveGesture();
     }, true);
     ['pointerup', 'pointercancel'].forEach(function (t) {
       window.addEventListener(t, function (e) {
-        if (!vOpen) return;
+        if (!vOpen) { if (performance.now() < eatUntil) e.stopPropagation(); return; }
         e.stopPropagation();
         if (!pts[e.pointerId]) return;
         delete pts[e.pointerId];
+        // The safety net (2g): a tap (little movement, short press, one finger) on the dark area closes the viewer.
+        var tap = t === 'pointerup' && tapAt && !Object.keys(pts).length && performance.now() - tapAt.t <= R.map.tap.ms && offMap(tapAt);
+        tapAt = null;
+        if (tap) { closeByPointer(); return; }
         startGesture();                                   // a pinch that loses a finger carries on as a drag
       }, true);
     });
     ['click', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'dblclick', 'contextmenu'].forEach(function (t) {
       window.addEventListener(t, function (e) {
-        if (!vOpen) return;
+        if (!vOpen) {
+          if (performance.now() >= eatUntil) return;
+          e.stopPropagation();
+          if (e.cancelable && t !== 'touchstart' && t !== 'touchend') e.preventDefault();
+          if (t === 'click') eatUntil = 0;                // the press that closed the viewer is over
+          return;
+        }
         e.stopPropagation();
         if (e.cancelable && t !== 'touchstart' && t !== 'touchend') e.preventDefault();
       }, { capture: true, passive: false });
@@ -137,7 +157,8 @@ GW.regions = (function () {
       e.stopPropagation(); e.preventDefault();
       var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
       if (!dy) return;
-      zoomAt(e.clientX, e.clientY, vs.s * Math.pow(R.map.wheelStep, -dy / 100));
+      var at = vFit.local(e);
+      zoomAt(at.x, at.y, vs.s * Math.pow(R.map.wheelStep, -dy / 100));
     }, { capture: true, passive: false });
     window.addEventListener('keydown', function (e) {
       if (!vOpen) return;
@@ -148,6 +169,11 @@ GW.regions = (function () {
     window.addEventListener('resize', function () { if (vOpen) refit(false); });
   }
 
+  // Whether a spot in the viewer is off the map picture (on the dark area around it).
+  function offMap(at) {
+    var w = R.map.size[0] * vs.s, h = R.map.size[1] * vs.s;
+    return at.x < vs.x || at.y < vs.y || at.x > vs.x + w || at.y > vs.y + h;
+  }
   function screenSize() { return { w: vEl.clientWidth || window.innerWidth, h: vEl.clientHeight || window.innerHeight }; }
   function maxScale() { return Math.max(vs.fit, R.map.maxZoom); }
   // fresh = back to the whole map, fitted; otherwise the zoom holds (as far as the new screen allows).
@@ -213,19 +239,23 @@ GW.regions = (function () {
     vTagAt = at || null;
     vTag.hidden = !at;
     vTag.textContent = at ? fill(R.tag.text, p) : '';
-    pts = {}; gesture = null;
+    pts = {}; gesture = null; tapAt = null; eatUntil = 0;
     vEl.hidden = false;
     vOpen = true;
+    vFit.start();
     refit(true);
     vClose.focus({ preventScroll: true });
     GW.sfx.click();
   }
   function closeMap() {
     if (!vOpen) return;
-    vOpen = false; pts = {}; gesture = null;
+    vOpen = false; pts = {}; gesture = null; tapAt = null;
     vEl.hidden = true;
+    vFit.stop();
     GW.sfx.click();
   }
+  // Closed by a press (the close button or a tap on the dark area): the rest of that press stays off the room.
+  function closeByPointer() { eatUntil = performance.now() + R.map.tap.eatMs; closeMap(); }
 
   // ---------- the unlock card ----------
   function buildCard() {
@@ -269,6 +299,7 @@ GW.regions = (function () {
     cPanel.appendChild(body);
     cEl.appendChild(cPanel);
     document.body.appendChild(cEl);
+    cFit = U.screenPanel(cEl);                     // on what the player can see, even on a pinch-zoomed page (2g)
     // As the tutorial does: caught first on the window, so nothing under the card hears a tap or a key.
     window.addEventListener('pointerdown', function (e) {
       if (!cOpen) return;
@@ -367,6 +398,7 @@ GW.regions = (function () {
     });
     tiltStack();
     cEl.hidden = false;
+    cFit.start();
     cOpen = true;
     cShownAt = performance.now();
     cGot.focus({ preventScroll: true });
@@ -384,7 +416,7 @@ GW.regions = (function () {
     }
     if (cPage) GW.tutorial.markSeen(cPage.id);
     cOpen = false; cRegion = 0; cPage = null;
-    cEl.hidden = true;
+    cEl.hidden = true; cFit.stop();
     var go = cThen; cThen = null;
     if (go) go();
   }
@@ -436,7 +468,7 @@ GW.regions = (function () {
     save().regions = 1;                          // the good shift count stays (2e)
     save().regionCard = 0;
     GW.state.save(save());
-    if (cOpen) { cOpen = false; cEl.hidden = true; cThen = null; }
+    if (cOpen) { cOpen = false; cEl.hidden = true; cFit.stop(); cThen = null; }
     return true;
   }
 
