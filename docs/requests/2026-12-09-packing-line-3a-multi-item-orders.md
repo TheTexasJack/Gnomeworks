@@ -1,6 +1,6 @@
 # Work order: Packing Line 3a, multi-item orders and the box contents screen (v0.1)
 
-**Status:** Done (built by Claude Code, 2026-12-09, v0.2.0-draft.111)
+**Status:** Reviewed (built by Claude Code, 2026-12-09, v0.2.0-draft.111)
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved.")
 **Model:** Opus 5.5
 
@@ -136,3 +136,14 @@ Groundwork for the Packing Line's third region, Gnafrica.  Nothing changes in pl
 - Behind the scenes, boxes can now hold more than one item, and work orders can ask for more than one.  This is for Gnafrica, whose orders will ask for two or three different things in one box.
 - Gnomerica and Gnohio play exactly as before: one item per box, and a new item dropped in still swaps out the old one.
 ```
+
+## Review (Claudia, 2026-12-09)
+
+- **Diff and Result read.**  The core is right.  Below 3 regions `fillBox` keeps the old replace, and a second drop of the same item still replaces it with no shake.  From 3 regions scoring follows the order: "Wrong item" when no ordered line is in the box and "Missing item" when part is, the box rules follow every item in the box (extras included), and extras take `score.extras` off a row only when it is otherwise right.  Keeping `item` and `qty` on orders and `item` and `count` on records as the first line and the last item in was a good call: old saves and the older checks read them unchanged.  Words and numbers are in config.
+- **Targeted run in the cloud** (`ONLY=multi`; the order adds slip lines, and the cloud's fonts differ from Beast's), 153 s.  Desktop all clear.  **Phone, 1 problem:** "and 2 more" touches the item line above it: 0.94, 0.94, 1.30 px against the 1 px check (desktop 1.98).  Beast passed it, so the 2.5 px `moreGap` sits right at the edge of the fonts players' phones may have.
+- **Screenshots looked at** (made here): the phone board, the box with "+2," the contents screen, the full-size slip, the extras and Missing item cards.  The badge reads well and clears the tag and the supplies.  The cards fit.  Three things to fix:
+    - **The ✕ fires on pointerdown inside a list that scrolls on a phone** (call 7).  A finger that starts a scroll on an ✕ takes that item out.  It should act on a tap: on release, only when the finger stayed within the menus' slop.
+    - **The phone's contents screen shows two rows of a 3-item box** at 390 x 844 (call 3).  The third row and the BOTTOM mark sit under the supplies row.  Three items is the normal Gnafrica box, so all three and both marks should show without scrolling.
+    - **The full-size slip breaks "25 ×" onto a line of its own** above "Alarm Clock" (call 5).  In a list of three lines that reads as a fourth item.  The ITEM block can widen into the stamp corner, which town-only slips have left empty since 2d.
+- **Release note:** checked against releases/README.md.  Minor note, Changed only, no debug tools named, 460 characters.  Fine as written.
+- **Follow-up:** work order 3a.1 (draft) covers the four items above.  3b waits on it.
