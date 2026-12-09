@@ -177,7 +177,8 @@ Answered 2026-11-03: shipped items leave the shelf, down to 1.
 
 | Issue | Status |
 | --- | --- |
-| Hats show the inside of the brim | Fix in progress (GIMP), due before December 1.  Hat spots won't need retuning if the canvas size stays the same. |
+| Hats show the inside of the brim | Fix in progress (GIMP), overdue (it was due before December 1; the Santa hat shows it all December).  Hat spots won't need retuning if the canvas size stays the same. |
+| `Temp/BattleLordsTimeline.html` (Nathan's Dagorhir timeline) ships to GitHub Pages | Accepted by Nathan, 2026-12-08 (repo audit): it stays live here for now, since his Dagorhir repo is private and would take the public link offline.  It moves once a public home exists, such as the planned chapter website.  `.gitignore` cannot hide it, since the file is tracked. |
 | Shop Floor gnomes stood still on devices set to reduce motion (Nathan's Android) | Fixed in draft.20: gentle pose swaps |
 | Tall phone floor has an empty bottom level with no plates | Accepted; Mara could add a 4th plate row for 16 stations |
 | Matryoshka sets (10 and 25 owned) only wiggle, no open/close | Accepted, Nathan likes it |
