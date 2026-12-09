@@ -69,7 +69,7 @@ Gnohio's rule changes from a counted pile of safety stickers to two warning stam
 
 ## Result (filled in by Claude Code)
 
-Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-09, as **v0.2.0-draft.107**.  **Build time:** about 37 minutes, 08:01 to 08:38 CST.  The smoke test took about 26 minutes of that: one targeted run of the new check (`ONLY=warn`, 5.5 minutes, passed the first time) and one full run (20 minutes, 08:14 to 08:34, "All clear").  Coding, art, and docs took the other 11.
+Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-09, as **v0.2.0-draft.107**.  **Build time:** about 35 minutes, 08:01 to 08:36 CST.  The smoke test took about 26 minutes of that: one targeted run of the new check (`ONLY=warn`, 5.5 minutes, passed the first time) and one full run (20 minutes, 08:14 to 08:34, "All clear").  Coding, art, and docs took the other 9.
 
 **Game copies** (`assets/packing/`, commands in `docs/ASSETS.md`): `warn_sharp` (128x116, 6 KB) and `warn_electronics` (76x128, 4 KB), made with `art.py resize --trim --max 128` from the 512 px PNG masters.  FRAGILE and HEAVY were made with `art.py sheet --keep-shape`, but `sheet` cuts the SHARP stamp's two drops away from the hand (it finds 4 pictures), so `resize --trim` keeps the stamp whole at the same size.  The 16 `safety_*.webp` copies are deleted; the masters in `15-16-hazard-stamps/` stay.  Checklist: 16b added, 16 marked replaced.
 
