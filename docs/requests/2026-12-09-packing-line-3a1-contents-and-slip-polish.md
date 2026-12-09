@@ -1,7 +1,7 @@
 # Work order: Packing Line 3a.1, contents screen and slip polish (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-09, from her review of 3a.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-09, from her review of 3a.  **Approved by:** Nathan, 2026-12-09 ("approved.")
 **Model:** Opus 5.5
 
 ## Goal
