@@ -1,4 +1,4 @@
-# Release notes for Discord (v0.1)
+# Release notes for Discord (v0.2)
 
 Nathan's rule, 2026-12-08: "time for us to be responsible devs."
 
@@ -37,6 +37,8 @@ One-sentence headline of the biggest change.
 ```
 
 Leave out any empty section.  Lead each bullet with the thing, then the effect.  Credit testers by name when their report drove a fix.
+
+**Known issues and How to update only when they change (Nathan, 2026-12-09):** "known issues and how to update can be dropped for minor release notes.  those will only be needed if something changes."  Include **Known issues** when an issue is new, changed, or fixed, and then list the current ones.  Include **How to update** only when the steps change (for example, when `?ship=1` goes away at launch).  Otherwise leave both out.
 
 ## Style
 

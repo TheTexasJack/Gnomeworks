@@ -1,6 +1,6 @@
 # Work order: Packing Line 2h, sideways pages that scroll, and a faster smoke test (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved")
 **Model:** Opus 5.5
 
@@ -84,3 +84,11 @@ Phones held sideways can always reach "Got it!" on the Packing Line's pages.
 - The Packing Line is still in testing: add ?ship=1 to the end of the game's address.
 ```
 
+
+## Review (Claudia, 2026-12-09)
+
+Accepted as built.  Read the diff (a small CSS change: the page and the card scroll inside their paper frame, each opening at its top) and the Result.  It changes layout, so under Nathan's review rule it got one targeted cloud run (`ONLY=sideways`): "All clear" in 23 s, with the same scroll lengths as Beast (welcome 161 px, Gnohio card 350 px), so the fix holds in the cloud's font too.  That run also proved the new runner works in the cloud.
+
+- Checking the new test against draft.108's styles (it fails there) and comparing pixels upright and on desktop were both beyond the order and worth it.
+- **The faster smoke test:** 20 min 10 s down to 11 min 13 s on Beast, no check dropped.  Splitting the desktop pass (now 673 s, the longest) is the next speed-up; not needed yet.
+- **The release note:** trimmed under Nathan's new rule (2026-12-09, [releases/README.md](../releases/README.md) v0.2): Known issues stays, since the sideways line changed; How to update goes, since the steps did not change (790 characters).
