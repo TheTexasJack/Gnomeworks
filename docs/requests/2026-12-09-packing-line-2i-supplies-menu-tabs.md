@@ -1,6 +1,6 @@
 # Work order: Packing Line 2i, the supplies menu gets tabs (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09: "approved!"
 **Model:** Opus 5.5
 
@@ -102,3 +102,16 @@ The Packing Line's supplies menu now has tabs, so a phone shows every region sta
 - The Santa hat shows a thin line inside its brim.  A fix is coming.
 - Phones held sideways still squeeze the room.  A real sideways layout comes after 1.0; play upright for the best fit.
 ```
+
+## Review (Claudia, 2026-12-09)
+
+- **Diff and Result read.**  Clean.  The tab bar sits outside the list's pointer handling, so it cannot start a drag or a scroll.  The old bar's chevron, minimize, saved choice, and their config values are gone with nothing left pointing at them.  Words and numbers are in config.  The Result's call (Nathan's "Fewer columns") is recorded in DESIGNS.
+- **Targeted run in the cloud** (`ONLY=tabs,pack,polish,phone`; the order changes layout and text sizing, and the cloud's fonts differ from Beast's): all clear, passes run together, 108 s.  Looked at each tab at 412 x 915, 390 x 844, and 1280 x 800.  Matches the mock.
+- **Narrow phones, my own check** (common sizes the smoke test does not cover): 360 x 800, 375 x 812, and 380 x 840 get four stamps across (tiles 64 to 69 px), and the Stamps tab scrolls 52 to 62 px, about half a row.  384 x 854 and 390 x 844 get five across with no scrolling.  Every name sits inside its tile at every size.  Still a big gain over the old menu's three screens of scrolling.
+- **54 px against the option's 56 px:** the option Nathan picked said 56, "the 390 px phone's tile size."  The 390 tile measures 55.8 px, so 56 would have been a hair too tight, and 54 lets a 384 px phone keep five across (54.7 px, names fit).  Same columns at every size tested.  Kept.
+- **Release note:** checked against releases/README.md.  Known issues is in because its list changed (the supplies menu line went).  One line changed by Claudia for accuracy: "five across on a phone" became "five across on most phones," with smaller phones and laptop screens scrolling a little.
+- **For the housekeeping order** (Claudia's draft list, not approved):
+    - The Rules page cuts its last line on a phone with no sign that it scrolls (21 px hidden at 412, 42 at 390), and the cut line is Gnohio's SHARP and ELECTRONICS rule.  Each region adds rules, so it grows.  A soft fade or a small "more below" cue would fix it.
+    - "ELECTRONICS stamp" runs past its tile on the Stickers tab at 412 (from before 2i; Claude Code's note).
+    - 2e's map tag size on a phone, if Nathan wants it smaller.
+    - Smaller stamp names so 360 and 375 px phones keep five across, only if testers on small phones mind the half-row scroll.
