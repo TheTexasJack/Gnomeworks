@@ -7,6 +7,7 @@ Last updated 2026-12-08, at v0.2.0-draft.106.  **Paused by Nathan 2026-12-08** t
 - [ ] The shipping lane done, all ten regions (Nathan, 2026-12-07).  See HANDOFF, "The 1.0 line."
     - [x] Gnomerica (layer 1, 1a to 1r, draft.70 to draft.101).
     - [x] Gnohio (2a to 2e, draft.102 to draft.106, 2026-12-07 and 08).
+    - [ ] 2f: warning stamps (SHARP, ELECTRONICS) replace the counted safety stickers (Nathan, 2026-12-09).
     - [ ] A housekeeping order first (the supplies menu layout pass, the smoke test running both layouts at once).
     - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
