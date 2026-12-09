@@ -378,6 +378,8 @@ body {
 /* the bottom line shows both lines' changes (1l): its spacing holds, and it shrinks to fit (fitCard) inside the paper */
 .ship-card .card-line.card-total { box-sizing: border-box; padding: 0 9%; white-space: pre; }
 .ship-card .card-why.card-note { color: #2e8b3a; }
+/* "Extras in the box" (3a): a small gray note on a right row */
+.ship-card .card-why.card-extra { color: #7a6a5a; }
 /* the elf sent packing (1m): one green line, and the elf standing in the picture frame */
 .ship-card .card-line.card-note { color: #2e8b3a; }
 /* "TNP driver sent packing!" may take two lines instead of shrinking (1n): it is the card's only row */
@@ -431,6 +433,8 @@ body {
 .ship-slip .slip-region { font: bold 4.4cqw/1.3 var(--font); }
 .ship-slip .slip-item { font: bold 6.4cqw/1.1 var(--font); }   /* the size is set by fitSlips (CONFIG.shipping.slip.itemFont) */
 .ship-slip .slip-tail { white-space: nowrap; }
+/* "and 2 more" on the small slip of a multi-item order (3a; size from CONFIG.shipping.slip.moreFont, set in shipping.js) */
+.ship-slip .slip-more { margin-top: max(.3em, var(--more-gap, 0px)); font: bold 5.2cqw/1.15 var(--font); color: #5a3a22; }
 .ship-slip .slip-item .item-icon { width: 1.15em; height: 1.15em; font-size: inherit; margin-left: .2em; vertical-align: -.22em; }
 .ship-slip .slip-stamp { right: 13.3%; top: 61.6cqh; width: calc(var(--stamp, 20) * 1cqw); height: auto; pointer-events: none; }
 .ship-slip .slip-note-text { left: 13%; right: 13%; top: 20cqh; bottom: 18cqh; display: flex; align-items: center; justify-content: center; text-align: center; font: bold 8.5cqw/1.3 var(--font); }
@@ -509,6 +513,13 @@ body {
   filter: drop-shadow(0 .6cqw .7cqw rgba(0,0,0,.5)) drop-shadow(0 0 .35cqw rgba(0,0,0,.3)); }
 #ship .box-in[hidden] { display: none; }
 #ship .box-label .box-tag { height: 19cqw; width: auto; margin-left: 1.5cqw; flex: none; }
+/* the "+N" badge (3a): drawn in code at the item picture's top left corner (size, spot, and colors from
+   CONFIG.shipping.pack.multi.badge; cqw of the box's canvas) */
+#ship .box-label .box-badge { position: absolute; left: var(--badge-x); top: var(--badge-y); translate: var(--badge-shift); box-sizing: border-box;
+  min-width: var(--badge-size); height: var(--badge-size); padding: 0 .3em; border-radius: calc(var(--badge-size) / 2); background: var(--badge-bg);
+  color: var(--badge-ink); font: bold calc(var(--badge-size) * .6)/var(--badge-size) var(--font); text-align: center; white-space: nowrap;
+  box-shadow: 0 0 0 .7cqw var(--badge-ring); filter: drop-shadow(0 .6cqw .7cqw rgba(0,0,0,.5)); }
+.night #ship .box-label .box-badge { filter: brightness(var(--slip-night, .88)) drop-shadow(0 .6cqw .7cqw rgba(0,0,0,.5)); }
 #ship .box-mark { position: absolute; left: var(--mark-x); top: var(--mark-y); width: var(--mark-w); height: auto;
   transform: translate(-50%, -50%) rotate(var(--mark-tilt)); pointer-events: none; opacity: 1; z-index: 1;
   filter: drop-shadow(0 .6cqw .5cqw rgba(0,0,0,.45)); }
@@ -1294,3 +1305,21 @@ body.paused .hunt { pointer-events: none; }
 .sideways-sign[hidden] { display: none; }
 .sideways-sign:focus-visible { outline: 3px solid #fff3c4; outline-offset: 2px; }
 .night .sideways-sign { filter: brightness(var(--sign-night, .88)); }   /* Night dims it like the slips */
+
+/* the box contents screen (3a): a third menu on the supply drawer frame, in the menus' place.  Its heading and the
+   inside supplies' row hold still; the list between them scrolls, the last item in at the top. */
+#ship .ship-contents-head { flex: none; padding: 2px 4px 5px; text-align: center; font: bold 1.05rem/1.2 var(--font); color: #4a2a10; border-bottom: 2px solid #f1cf9c; }
+#ship .contents-end { padding: 3px 4px; text-align: center; font: bold .7rem/1.2 var(--font); letter-spacing: .12em; color: #8a5a30; }
+#ship .contents-top { border-bottom: 1px dashed rgba(110, 60, 20, .45); }
+#ship .contents-bottom { border-top: 1px dashed rgba(110, 60, 20, .45); }
+#ship .contents-row { display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 1px solid rgba(110, 60, 20, .18); }
+#ship .contents-row .item-icon { width: 38px; height: 38px; font-size: 30px; flex: none; }
+#ship .contents-name { flex: 1; min-width: 0; font: bold .95rem/1.2 var(--font); color: #3a2414; overflow-wrap: anywhere; }
+#ship .contents-tag { width: 28px; height: 28px; object-fit: contain; flex: none; }
+#ship .contents-out { flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid #3a1d0a; border-radius: 6px; background: #b8342a; color: #fff6dc;
+  font: bold 1rem/1 var(--font); cursor: pointer; box-shadow: 0 2px 0 #6a1d14; touch-action: manipulation; }
+#ship .contents-out:active { transform: translateY(2px); box-shadow: 0 0 0 #6a1d14; }
+#ship .contents-out:focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+#ship .ship-contents-supplies { flex: none; display: flex; justify-content: center; gap: 10px; padding: 6px 4px 2px; border-top: 2px solid #f1cf9c; }
+#ship .ship-contents-supplies[hidden] { display: none; }
+#ship .contents-supply { height: 34px; width: auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }

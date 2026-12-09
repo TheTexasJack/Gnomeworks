@@ -1,6 +1,6 @@
-# Shipping log lines (v0.2, Claudia's draft, 2026-11-23)
+# Shipping log lines (v0.3, Claudia's draft, 2026-11-23; v0.3 2026-12-09)
 
-**Status:** v0.1 approved by Nathan, 2026-11-23.  **v0.2 adds "An approved fake" (below), approved by Nathan 2026-11-23.**  Written in plain, short sentences so Elana can read them (Jarrett's ask for the lore).  Gnomerica only for layer 1; each new region adds its own road lines.
+**Status:** v0.1 approved by Nathan, 2026-11-23.  **v0.2 adds "An approved fake" (below), approved by Nathan 2026-11-23.**  **v0.3 adds the extras line (Packing, below), Claudia's draft approved by Nathan with work order 3a, 2026-12-09.**  Written in plain, short sentences so Elana can read them (Jarrett's ask for the lore).  Gnomerica only for layer 1; each new region adds its own road lines.
 
 Every shipped box gets its own log: about 8 entries with a clock time, picked at random from these lines.  Flavor only, it changes nothing in the game (DESIGNS, "Shipping log," 2026-11-04).  Gnomerica facts come from the gazetteer (v0.27): the Brass Road, the Central Rail, the old public clock, the Great Lunch Whistle, Cogbottom, Gnomish Farms, lamia engineers, goblin bookkeepers, brassleaf oaks, Smog Ants, Barking Mimics, and the Hootgear, Cogsnake, and Pebblem.
 
@@ -61,6 +61,9 @@ Gnohio's 16 road lines are in [shipping-log-gnohio-v0.2.md](shipping-log-gnohio-
 | Heavy item, no HEAVY sticker | Someone tried to lift the box with one hand.  Ouch. |
 | Soft item | The box was very squishy.  The driver used it as a pillow at a red light. |
 | Count of 100 or more | {count} of them?  {town} must really need {item}. |
+| Extras in the box (v0.3) | {town} found a surprise {extra} in the box.  They kept it. |
+
+From Gnafrica on (v0.3), a box can hold more than one item.  Each packing line follows everything in the box: "Heavy item, no HEAVY sticker" when any Heavy item lacks it, "Soft item" when any item is Soft.  "Count of 100 or more" names the order's line with the largest count.  {extra} names one of the extras, the shelf junk that was not on the order.  "Missing item" (part of the order missing) ends like "Wrong item."
 
 ## End (one, by the box's result)
 
@@ -68,7 +71,7 @@ Gnohio's 16 road lines are in [shipping-log-gnohio-v0.2.md](shipping-log-gnohio-
 | --- | --- |
 | ✔ Right | Delivered to {town}.  They said thank you! |
 | ✔ Right (alternate) | Delivered to {town}.  A kid there did a happy dance. |
-| ❌ Wrong item | Delivered to {town}.  They opened it and looked very confused. |
+| ❌ Wrong item (or Missing item, v0.3) | Delivered to {town}.  They opened it and looked very confused. |
 | ❌ No stamp | {town}'s post office sent it back to check the stamp.  It got there late. |
 | ❌ Other misses | Delivered to {town}.  A little bumped, but it got there. |
 

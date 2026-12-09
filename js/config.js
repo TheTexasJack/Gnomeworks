@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.110';
+GW.VERSION = '0.2.0-draft.111';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -358,6 +358,12 @@ GW.CONFIG = {
         soft: [25, 50, 100, 144, 200, 250, 300, 500]
       },
       countSign: '\u00d7',                  // between the count and the item's name: "500 × Toilet Paper"
+      // Multi-item orders (3a, work order approved by Nathan 2026-12-09): from pack.multi.from unlocked regions, an
+      // order from a region listed here asks for [min, max] different items (picked evenly), each at its own count by
+      // its packing tag, all from piles the shelf can spare.  Any region not listed asks for 1.  A place that can spare
+      // fewer different items asks for as many as it can (at least 1).  Every item on an order counts as used on the
+      // board, so no two orders on one board ask for the same item.
+      lines: { gnafrica: [2, 3] },
       keep: 1,
       repeatItems: false,
       emptyText: 'Nothing to ship yet.  Make more junk!'    // draft wording (Claudia), shown when no order can be made
@@ -419,7 +425,16 @@ GW.CONFIG = {
       // The ITEM line ("500 × Toilet Paper" and its picture, 1h): `size` in cqw of the slip's width.  The name and
       // picture stay together; when they do not fit beside the count, the count takes the line above, and a name
       // still wider than the line shrinks to fit, never below `min`.
-      itemFont: { size: 6.4, min: 4.6 },
+      // A slip with more than one line in its ITEM block (3a) also shrinks every line together until the block ends
+      // above `bottom` (cqh of the slip; the bottom stripes start at 87.2), never below `min`.
+      itemFont: { size: 6.4, min: 4.6, bottom: 85.5 },
+      // The small board slip of a multi-item order (3a) shows its first ITEM line, then `more` ({n} = how many other
+      // items; Claudia's draft wording from Nathan's "verbal on the slip reads a bit better," 2026-12-09) at `moreFont`
+      // (cqw), at least `moreGap` px below the item line (on the phone's small slip .3em is under a pixel).  The full
+      // size slip lists every item.
+      more: 'and {n} more',
+      moreFont: 5.2,
+      moreGap: 2.5,
       // The space between SHIP TO and the town line (2d): at least `shipGap` px, whatever the slip's size.  On the
       // phone's small board slip the town is about 2.5 px tall, where each font's rounding moves the letters by a pixel
       // or more, so 2c's .9cqh left the two touching in some fonts (Palatino's look-alikes most).  On a small slip the
@@ -614,7 +629,31 @@ GW.CONFIG = {
       // stops.  Reduced motion: a straight slide over `calmMs`, no settle.  `frames` = how many points draw the arc.
       hand: { padX: 25, padY: 8, backMs: 320,
         drop: { ms: 560, rise: 22, settleMs: 200, settle: 3.5, calmMs: 300, frames: 32 } },
-      nextMs: 300           // the next order's box appearing
+      nextMs: 300,          // the next order's box appearing
+      // Multi-item boxes (3a, work order approved by Nathan 2026-12-09): from `from` unlocked regions every drop adds to
+      // the open box, whatever the order's region.  An item on the order goes in at its line's count, any other at its
+      // tag's smallest count (the first number of its orders.counts list), either way never more than the shelf can
+      // spare; an item already in the box only shakes it.  The box remembers the order things went in.  The open box
+      // shows the last item in; with more under it, a badge drawn in code reads `badge.text` ({n} = how many are
+      // under it): `size` = its height in cqw of the box's canvas, `at` = [left, top] in % of the item's label (the
+      // picture's top left corner), `shift` = how far it moves off that point, in % of its own size, `bg`, `ink`, and
+      // `ring` its colors.  `said` = the open box's spoken label with more than one item ({list} = every item, top
+      // first).  A tap on the item's picture (or the badge) opens the box contents screen (`contents`); a tap anywhere
+      // else on the box closes it, as before.
+      multi: {
+        from: 3,
+        badge: { text: '+{n}', size: 9.5, at: [0, 0], shift: [-30, -20], bg: '#7a1f14', ink: '#fff6dc', ring: '#fff6dc' },
+        said: 'In the box, top first: {list}'
+      },
+      // The box contents screen (3a): on the supply drawer frame (05a) in the menus' place and size, and it works like
+      // them (one open at a time; a tap outside it or Escape closes it).  `title` heads it; then every item, the last
+      // one in at the top, with its picture, "50 × Socks," its tag icon, and a button that takes it out (`remove`, its
+      // spoken name, {item} = the item's name), between the `top` and `bottom` marks; the list scrolls.  The inside
+      // supplies show under the list as small pictures (`supplies` = their spoken name).  Taking out the last item
+      // closes the screen and leaves the box open and empty.  Draft words (Claudia, work order 3a).  label = its name
+      // for screen readers.
+      contents: { label: 'What is in the box', title: 'In the box', top: 'TOP', bottom: 'BOTTOM', remove: 'Take out {item}',
+        supplies: 'Packing supplies in the box' }
     },
     // Scoring a hand-off (1e).  Each order with the ordered item, the right supplies inside (1i: packing peanuts in
     // every box, bubble wrap around a Breakable item), the right stickers outside (1j: FRAGILE on a Breakable item,
@@ -638,12 +677,12 @@ GW.CONFIG = {
     // `sentPacking`, no rows); `elf.shipped` for each packed box handed to the elf ("Shipped to TNP"; the box ships, so
     // the shelf drops).  An elf order not handed over reads `kept`, a right row.  perfectTnp is for GRIP trips only.
     score: {
-      regions: { gnomerica: { right: 10, wrong: 3 }, gnohio: { right: 12, wrong: 3 } },
+      regions: { gnomerica: { right: 10, wrong: 3 }, gnohio: { right: 12, wrong: 3 }, gnafrica: { right: 15, wrong: 3 } },
       fake: { caught: { ours: 5, tnp: -5 }, approved: { ours: 0, tnp: 10 }, missed: { ours: 0, tnp: 5 } },
       notApproved: { ours: -1, tnp: 0 },
       elf: { sentAway: { ours: 0, tnp: -5 }, shipped: { ours: -3, tnp: 10 } },
       perfectTnp: -5,
-      reasons: { item: 'Wrong item', noStamp: 'No stamp', wrongStamp: 'Wrong stamp', notPacked: 'Not packed',
+      reasons: { item: 'Wrong item', missing: 'Missing item', noStamp: 'No stamp', wrongStamp: 'Wrong stamp', notPacked: 'Not packed',
         noPeanuts: 'No peanuts', noBubble: 'No bubble wrap', noFragile: 'No FRAGILE', noHeavy: 'No HEAVY',
         noSharp: 'No SHARP stamp', noElectronics: 'No ELECTRONICS stamp',     // 2f
         deniedReal: 'Denied a real order', approvedFake: 'Approved a fake', missedFake: 'Missed a fake',
@@ -653,8 +692,15 @@ GW.CONFIG = {
       kept: 'Kept from TNP',             // a right row's line for an elf's order not handed over (1m), in green
       // The report card shows a row's main reason, the first of these that applies, then `more` for the rest
       // ("No peanuts +1", draft, Claudia).  {n} = how many more.  The screen-reader label lists them all.
-      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noSharp', 'noElectronics', 'noStamp', 'wrongStamp'],
-      more: ' +{n}'
+      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'missing', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noSharp', 'noElectronics', 'noStamp', 'wrongStamp'],
+      more: ' +{n}',
+      // Multi-item boxes (3a, from pack.multi.from regions): "Wrong item" when nothing ordered is in the box, "Missing
+      // item" (scored as `wrong`) when some of it is.  Extras (shelf junk not on the order) on a box that is otherwise
+      // right still score a check, with the gray note `extrasNote` (draft words) and `extras` less than the region's
+      // `right`; a row already wrong loses nothing more for them.  The box rules follow everything in the box.  The
+      // report card's item line names the first ordered item and `more` for the rest ("50 × Socks +2").
+      extras: 1,
+      extrasNote: 'Extras in the box'
     },
     // When every order's box is handed to the driver (1n), the chain glows and sways gently and a brass tag by its handle shows
     // `text` until it is pulled (draft wording, Claudia).  swayDeg = how far it swings each way, swayMs = one swing.
@@ -780,6 +826,9 @@ GW.CONFIG = {
       // sticker), soft (a Soft item), many (the order's count is `manyAt` or more), warnRight / warnMissing (2f, from
       // pack.warn.from regions: a box whose item needs a warning stamp has every one it needs, or is missing one; Gnohio
       // lore v0.2, Claudia's drafts approved by Nathan with work order 2f, 2026-12-09).
+      // A multi-item box (3a) follows everything in it: heavyBare when any Heavy item lacks HEAVY, soft when any item
+      // is Soft, the warning stamp lines across every mark.  many uses the order's line with the largest count at or
+      // above manyAt, and its {item} and {count} name that line; any other {item} or {count} names the first line.
       manyAt: 100,
       packing: [
         { when: 'peanuts', text: 'Hit a big bump.  The packing peanuts kept everything snug.' },
@@ -791,7 +840,10 @@ GW.CONFIG = {
         { when: 'soft', text: 'The box was very squishy.  The driver used it as a pillow at a red light.' },
         { when: 'many', text: '{count} of them?  {town} must really need {item}.' },
         { when: 'warnRight', text: 'The driver saw the warning stamps and carried the box extra carefully.' },
-        { when: 'warnMissing', text: 'A warning stamp was missing, so the driver had to guess what was inside.' }
+        { when: 'warnMissing', text: 'A warning stamp was missing, so the driver had to guess what was inside.' },
+        // A box with extras, shelf junk not on the order (3a, lore v0.3, Claudia's draft approved by Nathan with work
+        // order 3a, 2026-12-09).  {extra} = one of the extras, by name.
+        { when: 'extras', text: '{town} found a surprise {extra} in the box.  They kept it.' }
       ],
       // End lines by the box's result: right (one of the two, at random), item (Wrong item), noStamp (No stamp), and
       // other (any other miss).

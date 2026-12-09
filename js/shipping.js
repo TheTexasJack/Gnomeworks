@@ -72,7 +72,13 @@
    Warning stamps (2f, Gnohio's rule, replacing 2c's counted safety stickers): from CONFIG.shipping.pack.warn.from
    unlocked regions, the Stickers section adds SHARP and ELECTRONICS stamps after FRAGILE and HEAVY.  They go on a
    closed box like FRAGILE (free, once each, kept when it is reopened) and sit in the box face's lower right.  Scoring
-   follows the item's marks (CONFIG.items `marks`): a sharp item needs SHARP and an electronic one ELECTRONICS. */
+   follows the item's marks (CONFIG.items `marks`): a sharp item needs SHARP and an electronic one ELECTRONICS.
+   Multi-item orders (3a, Gnafrica's first order): from CONFIG.shipping.pack.multi.from unlocked regions, an order holds
+   a list of lines (each an item and its count; orders.lines sets how many per region), every drop adds to the open
+   box (the same item twice only shakes it), and the box keeps the order things went in.  The open box shows the last
+   item in with a "+N" badge; a tap on that picture opens the box contents screen (the third menu, on the same frame),
+   where any item can be taken out.  A box missing part of its order scores "Missing item"; extras cost a little.
+   Below that many regions everything works as before: one item per box, a new drop replaces the old one. */
 window.GW = window.GW || {};
 
 GW.ship = (function () {
@@ -85,12 +91,13 @@ GW.ship = (function () {
   var board, viewer, orders = [], slipOpen = false;
   var K = P.pack, conveyor, computer, packLayer, boxEl = null, menus = {}, menuKind = null, stacked = [];
   var beltGlow, beltImg, beltTag, screenGlow, screenImg, beltTip = false;
-  var packed = [], boxItem = null, boxCount = 0, boxState = 'none', boxIn = {}, boxOut = {};
+  var packed = [], boxItems = [], boxState = 'none', boxIn = {}, boxOut = {};
   var verdicts = [], boxFor = -1, slipIndex = -1;
   // verdicts[i] = 'approved' | 'denied' | undefined, the stamp on order i (1l); boxFor = the order the bench box
   // belongs to (-1 with no box); slipIndex = the order open full size (-1 for none or the note)
   // boxState: 'none' | 'open' | 'closed'; boxIn = the inside supplies in the box (1i); boxOut = the
-  // stickers on it (1j)
+  // stickers on it (1j); boxItems = what is in it, [{ item: its def, count }], in the order it went in (3a: the last
+  // one in is on top; below pack.multi.from regions it holds one item at most)
   var screenEl, screenLines = [], tag, cardView, cardOpen = false, pendingCard = null, shown = null, tickAnim = 0;
   var warnView, warnPanel, warnStay, warnOpen = false, warnGo = null, warnHeard = null, afterCard = null;
   var tnpTrip = false;            // this trip is TNP's: the elf in his fake truck (1m)
@@ -229,6 +236,7 @@ GW.ship = (function () {
     // An open slip covers the whole room, so the chain and everything else under it get no taps.
     menus.items = buildMenu('items', K.menuLabel);
     menus.supplies = buildMenu('supplies', K.supplies.label);
+    menus.contents = buildMenu('contents', K.contents.label);   // the box contents screen (3a), a menu like the others
     viewer = U.el('div', 'ship-slip-view');
     viewer.hidden = true;
     viewer.addEventListener('pointerdown', function (e) {
@@ -294,16 +302,33 @@ GW.ship = (function () {
   }
   // One order from a random place that buys something the shelf can spare; a place with nothing to spare is
   // passed over for another.  used = item ids already asked for on this board.
+  // An order holds its lines (3a: [{ item, qty }], different items), and its first line's item and qty as `item` and
+  // `qty`, so one-item code and old saves read it as before.
   function pickOrder(places, used) {
     var O = P.orders, shelf = GW.game.s.items || {}, list = shuffled(places);
     for (var i = 0; i < list.length; i++) {
       var ok = list[i].buys.filter(function (id) { return (shelf[id] || 0) > O.keep && !used[id] && GW.econ.itemDef(id); });
       if (!ok.length) continue;
-      var item = GW.econ.itemDef(ok[Math.floor(Math.random() * ok.length)]);
-      return { place: list[i], item: item, qty: pickCount(item, shelf[item.id] - O.keep) };
+      var n = lineCount(list[i].region), ids = n > 1 ? shuffled(ok).slice(0, n) : [ok[Math.floor(Math.random() * ok.length)]];
+      var lines = ids.map(function (id) { var item = GW.econ.itemDef(id); return { item: item, qty: pickCount(item, shelf[id] - O.keep) }; });
+      return { place: list[i], lines: lines, item: lines[0].item, qty: lines[0].qty };
     }
     return null;
   }
+  // How many lines an order from region rid asks for (3a): orders.lines' [min, max] from pack.multi.from regions, else 1.
+  function lineCount(rid) { var r = multi() && P.orders.lines[rid]; return r ? between(r) : 1; }
+  // Multi-item boxes and orders (3a): from pack.multi.from unlocked regions.
+  function multi() { return GW.regions.count() >= K.multi.from; }
+  // An order's lines, and a packed record's items ([{ item: id, count }]); both read one-item shapes too (old saves, tests).
+  function linesOf(o) { return o.lines && o.lines.length ? o.lines : [{ item: o.item, qty: o.qty }]; }
+  function itemsOf(rec) { return rec.items || (rec.item ? [{ item: rec.item, count: rec.count }] : []); }
+  // An order's item words for the report card and the log: the first line and " +2" for the rest (3a).
+  function orderName(o) {
+    var lines = linesOf(o);
+    return countName(lines[0].qty, lines[0].item) + (lines.length > 1 ? P.score.more.replace('{n}', lines.length - 1) : '');
+  }
+  // Every line, for spoken labels: "50 Socks, 2 Toilet".
+  function linesSaid(o) { return linesOf(o).map(function (l) { return l.qty + ' ' + l.item.name; }).join(', '); }
   // "500 × Toilet Paper", for the slips and the report card.
   function countName(qty, item) { return qty + ' ' + P.orders.countSign + ' ' + item.name; }
   // The unlocked regions (2a): the first `regions` (the save's count) of GW.DESTINATIONS.regions, in unlock order.
@@ -323,7 +348,7 @@ GW.ship = (function () {
     for (var k = 0; k < O.count; k++) {
       var o = pickAnyOrder(used) || (O.repeatItems ? pickAnyOrder({}) : null);
       if (!o) break;
-      used[o.item.id] = true;
+      o.lines.forEach(function (l) { used[l.item.id] = true; });
       list.push(o);
     }
     if (!tnpTrip) addFakes(list);          // an elf's own slips have no glitter (1m)
@@ -377,11 +402,13 @@ GW.ship = (function () {
   function div(cls, text) { return U.el('div', cls, text); }
   // A slip: the parchment with live text over it.  order null makes the "nothing to ship" note.  verdict = its
   // APPROVED or DENIED stamp (1l), if any.  A fake's glitter sits over the paper, under the text.
-  function makeSlip(order, stampPct, verdict) {
+  // full = the slip open full size: every ITEM line (3a); the board's small slip shows the first and slip.more.
+  function makeSlip(order, stampPct, verdict, full) {
     var S = P.slip, el = div('ship-slip' + (order ? '' : ' slip-note') + (order && order.fake ? ' is-fake' : ''));
     el.style.setProperty('--stamp', stampPct);
     el.style.setProperty('--ship-gap', S.shipGap + 'px');
     el.style.setProperty('--ship-lift-max', S.shipLift + 'cqh');
+    el.style.setProperty('--more-gap', S.moreGap + 'px');
     el.appendChild(img('slip-paper', S.paper));
     if (order && order.fake) el.appendChild(makeGlitter(order.glitter || []));
     el.appendChild(U.el('i', 'slip-pin'));
@@ -399,18 +426,26 @@ GW.ship = (function () {
     el.appendChild(ship);
     var what = div('slip-block slip-what');
     what.appendChild(div('slip-label', 'ITEM'));
-    var line = div('slip-item');
-    // The item's name and picture never break apart: when the line is too narrow, the count takes the first line
-    // ("500 ×" / "Toilet Paper 🧻"), and fitSlips shrinks a name still too wide for its line.
-    var tail = U.el('span', 'slip-tail', order.item.name);
-    line.appendChild(U.el('span', '', order.qty + ' ' + P.orders.countSign + ' '));   // the space stays outside the tail, so the line can break there
-    tail.appendChild(GW.ui.itemIcon(order.item));
-    line.appendChild(tail);
-    what.appendChild(line);
+    var lines = linesOf(order), shown = full ? lines : lines.slice(0, 1);
+    shown.forEach(function (l) {
+      var line = div('slip-item');
+      // The item's name and picture never break apart: when the line is too narrow, the count takes the first line
+      // ("500 ×" / "Toilet Paper 🧻"), and fitSlips shrinks a name still too wide for its line.
+      var tail = U.el('span', 'slip-tail', l.item.name);
+      line.appendChild(U.el('span', '', l.qty + ' ' + P.orders.countSign + ' '));   // the space stays outside the tail, so the line can break there
+      tail.appendChild(GW.ui.itemIcon(l.item));
+      line.appendChild(tail);
+      what.appendChild(line);
+    });
+    if (shown.length < lines.length) {               // "and 2 more" on the board's small slip (3a)
+      var more = div('slip-more', S.more.replace('{n}', lines.length - shown.length));
+      more.dataset.size = S.moreFont;
+      what.appendChild(more);
+    }
     el.appendChild(what);
     if (!only) el.appendChild(img('slip-stamp', S.stampImg.replace('{region}', region.id)));
     if (verdict) el.appendChild(verdictMark(verdict));
-    el.setAttribute('aria-label', 'Work order: ship ' + order.qty + ' ' + order.item.name + ' to ' + order.place.name + (only ? '' : ', ' + region.name) +
+    el.setAttribute('aria-label', 'Work order: ship ' + linesSaid(order) + ' to ' + order.place.name + (only ? '' : ', ' + region.name) +
       (verdict ? ', ' + verdict.toUpperCase() : ''));
     return el;
   }
@@ -449,7 +484,7 @@ GW.ship = (function () {
     if (trip !== 'here') return;
     var list = orders.length ? orders : [null];
     list.forEach(function (o, i) {
-      var el = makeSlip(o, P.slip.stamp.board, o && verdicts[i]);
+      var el = makeSlip(o, P.slip.stamp.board, o && verdicts[i], false);
       if (o && packed[i]) { el.classList.add('is-packed'); el.appendChild(U.el('i', 'slip-check', '\u2714')); }
       else if (o && i === boxFor) el.classList.add('is-active');
       else if (o && !verdicts[i]) el.classList.add('is-unstamped');     // the soft glow, a tip (css)
@@ -464,6 +499,8 @@ GW.ship = (function () {
     fitSlips(board);
   }
   // Each slip's ITEM line shrinks when its unbreakable piece (the item's name and picture) is wider than the line (CONFIG.shipping.slip.itemFont).  Sizes are in cqw, so the fit holds as the slip grows or shrinks.
+  // An ITEM block with more than one line (3a: a full size multi-item slip, or a small one with "and 2 more") then
+  // shrinks all its lines together until it ends above itemFont.bottom, never below itemFont.min.
   function fitSlips(box) {
     var F = P.slip.itemFont;
     function fit() {
@@ -473,6 +510,17 @@ GW.ship = (function () {
         var need = Math.max(tail ? tail.offsetWidth : 0, line.scrollWidth), room = line.clientWidth;   // layout sizes, untouched by the pop-in's scale
         if (need > room && room > 0) size = Math.max(F.min, size * room / need * P.card.fitSlack);
         line.style.fontSize = size + 'cqw';
+        line.dataset.size = size;
+      });
+      Array.prototype.forEach.call(box.querySelectorAll('.slip-what'), function (what) {
+        var lines = what.querySelectorAll('.slip-item, .slip-more'), slip = what.parentNode;
+        Array.prototype.forEach.call(what.querySelectorAll('.slip-more'), function (m) { m.style.fontSize = m.dataset.size + 'cqw'; });
+        if (lines.length < 2) return;
+        var room = slip.clientHeight * F.bottom / 100 - what.offsetTop;
+        for (var k = 1, n = 0; n < 12 && what.offsetHeight > room && room > 0; n++) {
+          k *= 0.93;
+          Array.prototype.forEach.call(lines, function (l) { l.style.fontSize = Math.max(F.min, +l.dataset.size * k) + 'cqw'; });
+        }
       });
     }
     fit();
@@ -513,7 +561,7 @@ GW.ship = (function () {
     viewer.textContent = '';
     slipIndex = o ? i : -1;
     var wrap = div('slip-open' + (o ? ' has-stamps' : ''));
-    wrap.appendChild(makeSlip(o, P.slip.stamp.open, o && verdicts[i]));
+    wrap.appendChild(makeSlip(o, P.slip.stamp.open, o && verdicts[i], true));
     if (o) wrap.appendChild(stampButtons(i));
     viewer.appendChild(wrap);
     viewer.hidden = false;
@@ -601,10 +649,11 @@ GW.ship = (function () {
     if (trip !== 'here') return;
     if (boxEl && verdicts[boxFor] !== 'approved') {
       endBoxDrag(false);
+      if (menuKind === 'contents') closeMenu();
       boxEl.remove(); boxEl = null; boxFor = -1;
-      boxItem = null; boxCount = 0; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
+      boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
     }
-    if (boxEl && boxState === 'open' && !boxItem && !insideList().length && activeIndex() >= 0) boxFor = activeIndex();
+    if (boxEl && boxState === 'open' && !boxItems.length && !insideList().length && activeIndex() >= 0) boxFor = activeIndex();
     nextBox();
     showBoard();
   }
@@ -668,6 +717,10 @@ GW.ship = (function () {
     el.appendChild(body);
     el.style.setProperty('--label-x', K.label[0] + '%'); el.style.setProperty('--label-y', K.label[1] + '%');
     el.style.setProperty('--label-w', K.label[2] + '%');
+    var Bg = K.multi.badge;                     // the "+N" badge on the label (3a)
+    el.style.setProperty('--badge-size', Bg.size + 'cqw'); el.style.setProperty('--badge-x', Bg.at[0] + '%'); el.style.setProperty('--badge-y', Bg.at[1] + '%');
+    el.style.setProperty('--badge-shift', Bg.shift[0] + '% ' + Bg.shift[1] + '%');
+    el.style.setProperty('--badge-bg', Bg.bg); el.style.setProperty('--badge-ink', Bg.ink); el.style.setProperty('--badge-ring', Bg.ring);
     el.style.setProperty('--mark-x', K.mark[0] + '%'); el.style.setProperty('--mark-y', K.mark[1] + '%');
     el.style.setProperty('--mark-w', K.mark[2] + '%'); el.style.setProperty('--mark-tilt', K.mark[3] + 'deg');
     return el;
@@ -676,14 +729,21 @@ GW.ship = (function () {
   function showBox() {
     if (!boxEl) return;
     boxEl.classList.toggle('is-closed', boxState === 'closed');
-    var label = boxPart('box-label');
+    var label = boxPart('box-label'), top = lastIn();
     label.textContent = '';
-    label.hidden = !boxItem || boxState !== 'open';
+    label.hidden = !top || boxState !== 'open';
     if (!label.hidden) {
-      label.appendChild(GW.ui.itemIcon(boxItem));
-      var t = tagIcon(boxItem, 'box-tag');          // the item's packing tag beside its picture (1i)
+      label.appendChild(GW.ui.itemIcon(top.item));   // the last item in (3a)
+      var t = tagIcon(top.item, 'box-tag');          // the item's packing tag beside its picture (1i)
       if (t) label.appendChild(t);
-      label.setAttribute('aria-label', boxItem.name + (t ? ', ' + K.tags[boxItem.pack].name : ''));
+      if (boxItems.length > 1) {                     // "+N": how many are under it (3a)
+        var badge = div('box-badge', K.multi.badge.text.replace('{n}', boxItems.length - 1));
+        badge.setAttribute('aria-hidden', 'true');
+        label.appendChild(badge);
+        label.setAttribute('aria-label', K.multi.said.replace('{list}', boxItems.slice().reverse().map(function (b) {
+          return b.count + ' ' + b.item.name + (b.item.pack && K.tags[b.item.pack] ? ', ' + K.tags[b.item.pack].name : '');
+        }).join('; ')));
+      } else label.setAttribute('aria-label', top.item.name + (t ? ', ' + K.tags[top.item.pack].name : ''));
     }
     Array.prototype.forEach.call(boxEl.querySelectorAll('.box-in'), function (pic) {
       pic.hidden = boxState !== 'open' || !boxIn[pic.dataset.supply];
@@ -743,7 +803,8 @@ GW.ship = (function () {
   }
   function resetPack() {
     endBoxDrag(false);
-    packed = []; verdicts = []; boxFor = -1; boxItem = null; boxCount = 0; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
+    if (menuKind === 'contents') closeMenu();
+    packed = []; verdicts = []; boxFor = -1; boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
     if (boxEl) { boxEl.remove(); boxEl = null; }
     stacked.forEach(function (el) { el.remove(); }); stacked = [];
   }
@@ -752,7 +813,7 @@ GW.ship = (function () {
     if (boxEl || trip !== 'here' || activeIndex() < 0) return;
     var L = layout();
     boxFor = activeIndex();
-    boxItem = null; boxCount = 0; boxState = 'open'; boxIn = {}; boxOut = {}; boxStamp = null;
+    boxItems = []; boxState = 'open'; boxIn = {}; boxOut = {}; boxStamp = null;
     boxEl = makeBox();
     setBoxPlace(boxEl, L.box.x, L.box.y, L.box.h, 0);
     boxEl.addEventListener('pointerdown', boxDown);       // a tap opens or closes it; a drag hands it over (1n)
@@ -767,18 +828,34 @@ GW.ship = (function () {
       { duration: K.nextMs, easing: 'cubic-bezier(.3,1.4,.5,1)' });
   }
   function tapBox() {
-    if (boxState === 'open' && boxItem) { boxState = 'closed'; GW.sfx.click(); showBox(); GW.tutorial.due('hand'); }
+    if (boxState === 'open' && boxItems.length) { boxState = 'closed'; GW.sfx.click(); showBox(); GW.tutorial.due('hand'); }
     else if (boxState === 'closed') { boxState = 'open'; GW.sfx.click(); showBox(); }
   }
+  // The last item in the box (3a: the one on top), or null.
+  function lastIn() { return boxItems.length ? boxItems[boxItems.length - 1] : null; }
+  // What the shelf can spare of an item: its count less the display copy, less what the handed-over boxes hold of it.
+  function spareOf(id) {
+    var spare = ((GW.game.s.items || {})[id] || 0) - P.orders.keep;
+    packed.forEach(function (r) { if (r) itemsOf(r).forEach(function (x) { if (x.item === id) spare -= x.count; }); });
+    return spare;
+  }
   // Drop an item in the open box: the active order's count of it (1h), right item or wrong, or everything the shelf
-  // can spare if it has fewer.  What the handed-over boxes already hold of the same item is not spare.  A different
-  // item replaces the first.
+  // can spare if it has fewer.  A different item replaces the first.
+  // From pack.multi.from regions (3a) every drop adds instead: an item on the order at its line's count, any other at
+  // its tag's smallest count (never more than the shelf can spare), and an item already in the box only shakes it.
   function fillBox(item) {
     if (boxState !== 'open') return;
-    var spare = ((GW.game.s.items || {})[item.id] || 0) - P.orders.keep, o = orders[boxFor];
-    packed.forEach(function (r) { if (r && r.item === item.id) spare -= r.count; });
-    if (spare <= 0 || !o) return;
-    boxItem = item; boxCount = Math.min(o.qty, spare);
+    var spare = spareOf(item.id), o = orders[boxFor];
+    if (!o) return;
+    if (multi()) {
+      if (boxItems.some(function (b) { return b.item.id === item.id; })) { shakeBox(); return; }
+      if (spare <= 0) return;
+      var line = linesOf(o).filter(function (l) { return l.item.id === item.id; })[0], Cn = P.orders.counts;
+      boxItems.push({ item: item, count: Math.min(line ? line.qty : (Cn[item.pack || ''] || Cn[''])[0], spare) });
+    } else {
+      if (spare <= 0) return;
+      boxItems = [{ item: item, count: Math.min(o.qty, spare) }];
+    }
     GW.sfx.drop(item.tier, true);
     showBox();
     if (!GW.calm()) boxEl.firstChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2%) scaleY(.97)' }, { transform: 'translateY(0)' }],
@@ -862,7 +939,7 @@ GW.ship = (function () {
     e.stopPropagation();
     if (!e.isTrusted || e.button > 0 || !e.isPrimary || boxDrag || trip !== 'here') return;
     e.preventDefault();
-    var d = boxDrag = { id: e.pointerId, el: boxEl, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', mode: 'press', hold: null };
+    var d = boxDrag = { id: e.pointerId, el: boxEl, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', mode: 'press', hold: null, pic: onPicture(e.clientX, e.clientY) };
     try { boxEl.setPointerCapture(e.pointerId); } catch (err) {}
     if (d.touch) d.hold = setTimeout(function () { if (boxDrag === d && d.mode === 'press') liftBox(d.x0, d.y0); }, K.holdMs);
   }
@@ -875,9 +952,19 @@ GW.ship = (function () {
   function boxUp(e) {
     var d = boxDrag;
     if (!d || e.pointerId !== d.id) return;
-    if (d.mode === 'press') { endBoxDrag(false); tapBox(); return; }
+    if (d.mode === 'press') { endBoxDrag(false); if (d.pic) openMenu('contents'); else tapBox(); return; }
     if (boxState === 'closed' && overDriver(e.clientX, e.clientY)) handOver();
     else endBoxDrag(true);
+  }
+  // From pack.multi.from regions (3a), whether a point is on the open box's item picture (its label, badge included):
+  // a tap there opens the box contents screen.  Below that, the picture closes the box like the rest of it.
+  function onPicture(x, y) {
+    var label = boxPart('box-label');
+    if (!multi() || boxState !== 'open' || !boxItems.length || !label || label.hidden) return false;
+    return [label].concat(Array.prototype.slice.call(label.children)).some(function (el) {
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    });
   }
   function liftBox(x, y) {
     var d = boxDrag;
@@ -922,16 +1009,23 @@ GW.ship = (function () {
     var d = boxDrag, el = boxEl, i = boxFor, r = box.getBoundingClientRect();
     var from = { x: parseFloat(el.style.left) + d.dx / r.width * 100, y: parseFloat(el.style.top) + d.dy / r.height * 100, h: parseFloat(el.style.height), tilt: 0 };
     endBoxDrag(false);
-    packed[i] = { item: boxItem.id, count: boxCount, inside: insideList(), outside: outsideList(), stamp: boxStamp };
+    packed[i] = boxRecord();
     var L = layout(), spot = stackSpot(L, stacked.length);
     setBoxPlace(el, spot.x, spot.y, spot.h, spot.tilt);
     el.classList.add('is-stacked');
     stacked.push(el);
-    boxEl = null; boxFor = -1; boxItem = null; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
+    boxEl = null; boxFor = -1; boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
     dropBox(el, from, spot);
     showBoard();
     nextBox();
     updateReady();
+  }
+  // The bench box's record for the hand-off: its items in the order they went in (3a), the last one's item and count
+  // (the one item below pack.multi.from regions), the inside supplies, the outside marks, and the stamp.
+  function boxRecord() {
+    var top = lastIn();
+    return { items: boxItems.map(function (b) { return { item: b.item.id, count: b.count }; }), item: top && top.item.id, count: top ? top.count : 0,
+      inside: insideList(), outside: outsideList(), stamp: boxStamp };
   }
   // The driver sets the box on the stack (1o): one eased arc from where it was dropped (a short rise, then down), its
   // size and tilt changing on the way, then one small settle and the thump, and it stops.  The arc is drawn as many
@@ -965,7 +1059,7 @@ GW.ship = (function () {
   function placePack(L) {
     setRect(conveyor, L.conveyor);
     setRect(computer, L.computer.hit);
-    ['items', 'supplies'].forEach(function (k) {
+    ['items', 'supplies', 'contents'].forEach(function (k) {
       setRect(menus[k].el, L.menu);
       menus[k].el.style.setProperty('--frame-w', K.menuFrame.border[tallQuery.matches ? 'tall' : 'wide'] + 'px');   // the frame's drawn width
     });
@@ -1063,10 +1157,10 @@ GW.ship = (function () {
   // by its stamp alone, and a real order DENIED or unstamped never reaches the box checks.
   function scoreShift() {
     var Sc = P.score, R = Sc.reasons, Fk = Sc.fake, rows = [], delta = 0, tnp = 0, shipped = [], a = boxFor;
-    var bench = a >= 0 && boxState === 'closed' && boxItem ? { item: boxItem.id, count: boxCount, inside: insideList(), outside: outsideList(), stamp: boxStamp } : null;
+    var bench = a >= 0 && boxState === 'closed' && boxItems.length ? boxRecord() : null;
     if (tnpTrip) return scoreTnp(bench);
     orders.forEach(function (o, i) {
-      var v = verdicts[i], rec = v === 'approved' ? packed[i] || (i === a ? bench : null) : null, miss = {}, note = null;
+      var v = verdicts[i], rec = v === 'approved' ? packed[i] || (i === a ? bench : null) : null, miss = {}, note = null, extras = [];
       if (o.fake) {
         var call = v === 'denied' ? 'caught' : v === 'approved' ? 'approved' : 'missed';
         if (call === 'caught') note = Sc.caught;
@@ -1082,14 +1176,21 @@ GW.ship = (function () {
       else if (!rec) miss.notPacked = true;
       else {
         // The supplies follow what is in the box: bubble wrap only matters around a Breakable item (1i), and each
-        // sticker only on an item with its tag (1j: FRAGILE on a Breakable, HEAVY on a Heavy).
-        var def = GW.econ.itemDef(rec.item), inside = rec.inside || [], outside = rec.outside || [];
-        if (rec.item !== o.item.id) miss.item = true;
+        // sticker only on an item with its tag (1j: FRAGILE on a Breakable, HEAVY on a Heavy).  A multi-item box (3a)
+        // follows every item in it, extras included.  Nothing ordered in the box is "Wrong item"; part of it is
+        // "Missing item".  Counts are set by the drops, so they are never scored.
+        var have = itemsOf(rec), want = linesOf(o), inside = rec.inside || [], outside = rec.outside || [];
+        var defs = have.map(function (x) { return GW.econ.itemDef(x.item); }).filter(Boolean);
+        function any(f) { return defs.some(f); }
+        var hit = want.filter(function (l) { return have.some(function (x) { return x.item === l.item.id; }); }).length;
+        extras = have.filter(function (x) { return !want.some(function (l) { return l.item.id === x.item; }); });
+        if (!hit) miss.item = true;
+        else if (hit < want.length) miss.missing = true;
         if (inside.indexOf('peanuts') < 0) miss.noPeanuts = true;
-        if (def && def.pack === 'breakable' && inside.indexOf('bubble') < 0) miss.noBubble = true;
-        K.stickers.list.forEach(function (st) { if (def && def.pack === st.need && outside.indexOf(st.id) < 0) miss[st.reason] = true; });
+        if (any(function (d) { return d.pack === 'breakable'; }) && inside.indexOf('bubble') < 0) miss.noBubble = true;
+        K.stickers.list.forEach(function (st) { if (any(function (d) { return d.pack === st.need; }) && outside.indexOf(st.id) < 0) miss[st.reason] = true; });
         if (warnOn()) K.warn.list.forEach(function (w) {   // the warning stamps follow the item's marks (2f)
-          if (hasMark(def, w.mark) && outside.indexOf(w.id) < 0) miss[w.reason] = true;
+          if (any(function (d) { return hasMark(d, w.mark); }) && outside.indexOf(w.id) < 0) miss[w.reason] = true;
         });
         if (!rec.stamp) miss.noStamp = true;
         else if (rec.stamp !== o.place.region) miss.wrongStamp = true;
@@ -1097,9 +1198,11 @@ GW.ship = (function () {
       }
       var why = Sc.order.filter(function (k) { return miss[k]; }).map(function (k) { return R[k]; });   // main reason first
       var pts = Sc.regions[o.place.region] || Sc.regions[GW.DESTINATIONS.regions[0].id];   // no entry: Gnomerica's (2a)
+      // Extras on a box that is otherwise right (3a): still a check, with the gray note and score.extras less.
+      var extra = !why.length && extras.length > 0 && multi();
       if (miss.notApproved) { delta += Sc.notApproved.ours; tnp += Sc.notApproved.tnp; }
-      else delta += why.length ? -pts.wrong : pts.right;
-      rows.push({ order: o, ok: !why.length, why: why, note: null, rec: rec });
+      else delta += why.length ? -pts.wrong : pts.right - (extra ? Sc.extras : 0);
+      rows.push({ order: o, ok: !why.length, why: why, note: extra ? Sc.extrasNote : null, extras: extra, rec: rec });
     });
     var perfect = rows.every(function (r) { return r.ok; });
     if (perfect) tnp += Sc.perfectTnp;           // clean shifts push TNP back down
@@ -1132,8 +1235,10 @@ GW.ship = (function () {
   function applyShift(r) {
     var s = GW.game.s, keep = P.orders.keep, before = s.stonks || 0;
     r.shipped.forEach(function (rec) {
-      var have = s.items[rec.item] || 0;
-      s.items[rec.item] = Math.max(Math.min(have, keep), have - rec.count);
+      itemsOf(rec).forEach(function (x) {          // every item in the box (3a)
+        var have = s.items[x.item] || 0;
+        s.items[x.item] = Math.max(Math.min(have, keep), have - x.count);
+      });
     });
     s.stonks = Math.max(0, before + r.delta);
     r.change = s.stonks - before;
@@ -1181,15 +1286,15 @@ GW.ship = (function () {
         return;
       }
       words.appendChild(cardLine('town', o.place.name));
-      words.appendChild(cardLine('item', countName(o.qty, o.item)));
+      words.appendChild(cardLine('item', orderName(o)));    // "50 × Socks +2" (3a)
       if (!row.ok) words.appendChild(cardLine('why', mainWhy(row.why)));
-      else if (row.note) words.appendChild(cardLine('why', row.note)).classList.add('card-note');   // "Caught a fake!" (1l)
+      else if (row.note) words.appendChild(cardLine('why', row.note)).classList.add(row.extras ? 'card-extra' : 'card-note');   // "Caught a fake!" (1l) in green, "Extras in the box" (3a) in gray
       line.appendChild(words);
       var pic = div('card-pic');
       pic.style.left = Cd.pic[0] + '%'; pic.style.width = (Cd.pic[1] - Cd.pic[0]) + '%';
-      pic.appendChild(GW.ui.itemIcon(o.item));
+      pic.appendChild(GW.ui.itemIcon(linesOf(o)[0].item));
       line.appendChild(pic);
-      line.setAttribute('aria-label', o.place.name + ', ' + countName(o.qty, o.item) + ': ' + (row.ok ? row.note || 'shipped' : row.why.join(', ')));
+      line.setAttribute('aria-label', o.place.name + ', ' + linesSaid(o) + ': ' + (row.ok ? row.note || 'shipped' : row.why.join(', ')));
       el.appendChild(line);
     });
     // The bottom line: both lines' changes (1l).
@@ -1261,8 +1366,10 @@ GW.ship = (function () {
     // unread (1p): the clipboards glow until each is opened once.
     return { tnp: !!r.tnp, fleet: r.fleet || null, sentAway: !!r.sentAway, good: !!r.good, goodLine: r.goodLine || null, change: r.change || 0, tnpChange: r.tnpChange || 0, unread: { card: true, log: true }, rows: r.rows.map(function (row) {
       var o = row.order;
-      return { town: o ? o.place.name : null, region: o ? o.place.region : null, item: o ? o.item.id : null, qty: o ? o.qty : 0,
-        ok: row.ok, why: row.why.slice(), note: row.note || null, fake: !!(o && o.fake), log: o && row.rec ? makeLog(row, r.tnp) : null };
+      // lines (3a): every line of the order; item and qty stay the first line's, as in older saves.
+      return { town: o ? o.place.name : null, region: o ? o.place.region : null, item: o ? linesOf(o)[0].item.id : null, qty: o ? linesOf(o)[0].qty : 0,
+        lines: o ? linesOf(o).map(function (l) { return { item: l.item.id, qty: l.qty }; }) : null,
+        ok: row.ok, why: row.why.slice(), note: row.note || null, extras: !!row.extras, fake: !!(o && o.fake), log: o && row.rec ? makeLog(row, r.tnp) : null };
     }) };
   }
   function pickN(list, n) { return shuffled(list).slice(0, n); }
@@ -1270,33 +1377,48 @@ GW.ship = (function () {
   // One box's log, built as docs/lore/shipping-log-v0.1.md says: the start, road lines and packing lines shuffled
   // together, then the end line for its result, each with a clock time.  An approved fake on GRIP's truck (1p, lore
   // v0.2) also gets one of its own lines in the middle and always its own end.  Returns [[time, line], ...].
+  // A multi-item box (3a) follows every item in it; `many` names the order's line with the largest count at or above
+  // manyAt, `extras` one of the extras (shelf junk not on the order), and every other {item} and {count} the first line.
   function makeLog(row, tnp) {
-    var Lg = P.log, o = row.order, rec = row.rec, def = GW.econ.itemDef(rec.item) || {}, inside = rec.inside || [], outside = rec.outside || [];
+    var Lg = P.log, o = row.order, rec = row.rec, inside = rec.inside || [], outside = rec.outside || [], want = linesOf(o), have = itemsOf(rec);
+    var defs = have.map(function (x) { return GW.econ.itemDef(x.item); }).filter(Boolean);
+    function any(f) { return defs.some(f); }
+    var big = want.filter(function (l) { return l.qty >= Lg.manyAt; }).sort(function (a, b) { return b.qty - a.qty; })[0];
+    var extras = have.filter(function (x) { return !want.some(function (l) { return l.item.id === x.item; }); })
+      .map(function (x) { return GW.econ.itemDef(x.item) || { name: x.item }; });
     var road = tnp ? Lg.tnp.road : (Lg.road[o.place.region] || []).concat(Lg.road.any);
     var on = { peanuts: inside.indexOf('peanuts') >= 0, noPeanuts: inside.indexOf('peanuts') < 0, bubble: inside.indexOf('bubble') >= 0,
-      fragile: outside.indexOf('fragile') >= 0, heavy: outside.indexOf('heavy') >= 0, heavyBare: def.pack === 'heavy' && outside.indexOf('heavy') < 0,
-      soft: def.pack === 'soft', many: o.qty >= Lg.manyAt };
-    // The warning stamps (2f): only on a box whose item needs one, from pack.warn.from regions.
-    var needs = warnOn() ? K.warn.list.filter(function (w) { return hasMark(def, w.mark); }) : [];
+      fragile: outside.indexOf('fragile') >= 0, heavy: outside.indexOf('heavy') >= 0,
+      heavyBare: any(function (d) { return d.pack === 'heavy'; }) && outside.indexOf('heavy') < 0,
+      soft: any(function (d) { return d.pack === 'soft'; }), many: !!big, extras: extras.length > 0 };
+    // The warning stamps (2f): only on a box whose items need one, from pack.warn.from regions.
+    var needs = warnOn() ? K.warn.list.filter(function (w) { return any(function (d) { return hasMark(d, w.mark); }); }) : [];
     if (needs.length) on[needs.every(function (w) { return outside.indexOf(w.id) >= 0; }) ? 'warnRight' : 'warnMissing'] = true;
-    var packing = Lg.packing.filter(function (p) { return on[p.when]; }).map(function (p) { return p.text; });
+    var packing = Lg.packing.filter(function (p) { return on[p.when]; }).map(function (p) {
+      if (p.when === 'many') return p.text.split('{item}').join(big.item.name).split('{count}').join(String(big.qty));
+      if (p.when === 'extras') return p.text.split('{extra}').join(extras[Math.floor(Math.random() * extras.length)].name);
+      return p.text;
+    });
     var middle = shuffled(pickN(road, between(Lg.roadCount)).concat(pickN(packing, between(Lg.packCount))));
     var fake = !tnp && !!o.fake;
     if (fake) middle.splice(Math.floor(middle.length / 2), 0, Lg.fake.road[Math.floor(Math.random() * Lg.fake.road.length)]);
     var R = P.score.reasons, why = row.why, end = tnp ? Lg.tnp.end : fake ? Lg.fake.end : row.ok ? Lg.end.right[Math.floor(Math.random() * Lg.end.right.length)]
-      : why.indexOf(R.item) >= 0 ? Lg.end.item : why.indexOf(R.noStamp) >= 0 ? Lg.end.noStamp : Lg.end.other;
+      : why.indexOf(R.item) >= 0 || why.indexOf(R.missing) >= 0 ? Lg.end.item : why.indexOf(R.noStamp) >= 0 ? Lg.end.noStamp : Lg.end.other;
     var t = Lg.startMin;
     return [Lg.start].concat(middle, [end]).map(function (line, k) {
       if (k) t += Math.round(between(Lg.stepMin) / Lg.stepRound) * Lg.stepRound;
       var h = Math.floor(t / 60) % 24, m = t % 60;
       return [(h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m,
-        line.split('{town}').join(o.place.name).split('{item}').join(o.item.name).split('{count}').join(String(o.qty))];
+        line.split('{town}').join(o.place.name).split('{item}').join(want[0].item.name).split('{count}').join(String(want[0].qty))];
     });
   }
   // A saved row back as the report card's row: the order's place and item, or null for the sent-packing line.
+  // Every line of it (3a); a row from an older save (one item, no lines) reads as one line.
   function savedOrder(x) {
     if (!x.town) return null;
-    return { place: { name: x.town, region: x.region }, qty: x.qty, item: GW.econ.itemDef(x.item) || { id: x.item, name: x.item, emoji: '\ud83d\udce6' } };
+    function def(id) { return GW.econ.itemDef(id) || { id: id, name: id, emoji: '\ud83d\udce6' }; }
+    var lines = (Array.isArray(x.lines) && x.lines.length ? x.lines : [{ item: x.item, qty: x.qty }]).map(function (l) { return { item: def(l.item), qty: l.qty }; });
+    return { place: { name: x.town, region: x.region }, lines: lines, qty: lines[0].qty, item: lines[0].item };
   }
   function lastShift() { return GW.game.s.lastShift || null; }
   // An invisible tap area over a painted clipboard.  A real tap only; nothing happens before the first shift, or
@@ -1318,7 +1440,7 @@ GW.ship = (function () {
     var L = lastShift();
     if (!L) return;
     markRead('card');
-    showCard({ rows: L.rows.map(function (x) { return { order: savedOrder(x), ok: x.ok, why: x.why, note: x.note }; }), change: L.change, tnpChange: L.tnpChange, good: !!L.good, goodLine: L.goodLine, fleet: L.fleet });
+    showCard({ rows: L.rows.map(function (x) { return { order: savedOrder(x), ok: x.ok, why: x.why, note: x.note, extras: !!x.extras }; }), change: L.change, tnpChange: L.tnpChange, good: !!L.good, goodLine: L.goodLine, fleet: L.fleet });
   }
   // The right clipboard: the Shipping Log, opened on its list.
   function openLog() {
@@ -1432,7 +1554,7 @@ GW.ship = (function () {
       if (x) {
         var sub = div('log-sub ' + (x.ok ? 'is-right' : 'is-wrong'));
         sub.appendChild(U.el('span', 'log-mark', x.ok ? '\u2714' : '\u2718'));
-        sub.appendChild(U.el('span', '', countName(x.qty, savedOrder(x).item)));
+        sub.appendChild(U.el('span', '', orderName(savedOrder(x))));
         body.appendChild(sub);
       }
       body.appendChild(U.el('i', 'log-rule'));
@@ -1447,10 +1569,10 @@ GW.ship = (function () {
         row.dataset.row = k;
         row.appendChild(div('log-mark', x.ok ? '\u2714' : '\u2718'));
         words.appendChild(div('log-town', x.town));
-        words.appendChild(div('log-item', countName(x.qty, savedOrder(x).item)));
+        words.appendChild(div('log-item', orderName(savedOrder(x))));
         row.appendChild(words);
         row.appendChild(div('log-go', '\u203a'));
-        row.setAttribute('aria-label', x.town + ', ' + countName(x.qty, savedOrder(x).item) + (x.ok ? ', right' : ', ' + x.why.join(', ')));
+        row.setAttribute('aria-label', x.town + ', ' + linesSaid(savedOrder(x)) + (x.ok ? ', right' : ', ' + x.why.join(', ')));
         list.appendChild(row);
       });
       if (!n) list.appendChild(div('log-empty', Lg.empty));
@@ -1640,8 +1762,18 @@ GW.ship = (function () {
       m.tabs.setAttribute('aria-label', K.supplies.tabsLabel);
       m.el.appendChild(m.tabs);
     }
+    if (kind === 'contents') {                    // the box contents screen's heading (3a), above the list
+      m.head = div('ship-contents-head');
+      m.el.appendChild(m.head);
+    }
     m.list = div('ship-menu-list');
     m.el.appendChild(m.list);
+    if (kind === 'contents') {                    // and the inside supplies' row under it
+      m.foot = div('ship-contents-supplies');
+      m.foot.setAttribute('role', 'group');
+      m.foot.setAttribute('aria-label', K.contents.supplies);
+      m.el.appendChild(m.foot);
+    }
     m.list.addEventListener('pointerdown', function (e) { menuDown(e, m); });
     m.list.addEventListener('pointermove', menuMove);
     m.list.addEventListener('pointerup', menuUp);
@@ -1798,6 +1930,7 @@ GW.ship = (function () {
     closeMenu();
     var m = menus[kind];
     if (kind === 'items') { fillItems(m.list); beltTip = false; updateReady(); }
+    else if (kind === 'contents') fillContents(m);
     else { fillSupplies(m); showTab(openingTab()); }
     m.el.hidden = false; menuKind = kind;
     m.list.scrollTop = 0;
@@ -1807,6 +1940,54 @@ GW.ship = (function () {
     endDrag();
     if (!menuKind) return;
     menus[menuKind].el.hidden = true; menuKind = null;
+  }
+
+  // The box contents screen (3a; words in CONFIG.shipping.pack.contents): every item in the open box, the last one in at
+  // the top, each with its picture, count and name, tag icon, and a button that takes it out, between the TOP and BOTTOM
+  // marks; the inside supplies as small pictures under the list.  A finger scrolls the list as in the other menus.
+  function fillContents(m) {
+    var Ct = K.contents, list = m.list;
+    m.head.textContent = Ct.title;
+    list.textContent = '';
+    list.appendChild(div('contents-end contents-top', Ct.top));
+    for (var k = boxItems.length - 1; k >= 0; k--) list.appendChild(contentsRow(boxItems[k], k));
+    list.appendChild(div('contents-end contents-bottom', Ct.bottom));
+    m.foot.textContent = '';
+    insideList().forEach(function (id) {
+      var sp = K.inside.filter(function (x) { return x.id === id; })[0], pic = img('contents-supply', sp.img);
+      pic.alt = sp.name; pic.title = sp.name;
+      m.foot.appendChild(pic);
+    });
+    m.foot.hidden = !m.foot.children.length;
+  }
+  function contentsRow(b, k) {
+    var row = div('contents-row');
+    row.appendChild(GW.ui.itemIcon(b.item));
+    row.appendChild(div('contents-name', countName(b.count, b.item)));
+    row.appendChild(tagIcon(b.item, 'contents-tag') || U.el('span', 'contents-tag'));
+    var x = U.el('button', 'contents-out', '\u2715');
+    x.type = 'button';
+    x.setAttribute('aria-label', K.contents.remove.replace('{item}', b.item.name));
+    x.addEventListener('pointerdown', function (e) {
+      e.stopPropagation(); e.preventDefault();     // the list's own press would start a scroll
+      if (!e.isTrusted || e.button > 0) return;
+      takeOut(k);
+    });
+    x.addEventListener('click', function (e) { e.stopPropagation(); if (e.detail === 0 && e.isTrusted) takeOut(k); });
+    row.appendChild(x);
+    return row;
+  }
+  // Takes item k (its place in the drop order) out of the open box; it goes back on the shelf untouched (nothing left
+  // the shelf yet).  The last one out closes the screen and leaves the box open and empty, as a new box (syncBox may
+  // move an empty box to the leftmost APPROVED order).
+  function takeOut(k) {
+    if (boxState !== 'open' || !boxItems[k]) return;
+    boxItems.splice(k, 1);
+    GW.sfx.click();
+    showBox();
+    if (boxItems.length) { fillContents(menus.contents); return; }
+    closeMenu();
+    syncBox();
   }
 
   // Dragging a tile: a mouse picks it up after a small move.  A finger scrolls the menu, unless it holds still
@@ -2151,10 +2332,13 @@ GW.ship = (function () {
     // without scoring or saving, so screenshots can try the longest names.
     testCard: function (r) { if (built) showCard(r); },
     // What was packed, for the hand-off (1e): one entry per order, null until handed to the driver (1n).
-    packed: function () { return packed.map(function (r) { return r && { item: r.item, count: r.count, inside: r.inside.slice(), outside: r.outside.slice(), stamp: r.stamp }; }); },
-    // What is in the box on the bench (1i): its state, item, inside supplies, and stickers (1j) with the warning
-    // stamps (2f).
-    bench: function () { return { state: boxState, item: boxItem && boxItem.id, inside: insideList(), outside: outsideList(), stamp: boxStamp }; },
+    // items (3a) = every item in the box in drop order; item and count = the last one in.
+    packed: function () { return packed.map(function (r) { return r && { items: itemsOf(r).map(function (x) { return { item: x.item, count: x.count }; }), item: r.item, count: r.count, inside: r.inside.slice(), outside: r.outside.slice(), stamp: r.stamp }; }); },
+    // What is in the box on the bench (1i): its state, item (the last one in), items in drop order (3a), inside
+    // supplies, and stickers (1j) with the warning stamps (2f).
+    bench: function () { var top = lastIn(); return { state: boxState, item: top && top.item.id, items: boxItems.map(function (b) { return { item: b.item.id, count: b.count }; }), inside: insideList(), outside: outsideList(), stamp: boxStamp }; },
+    // Multi-item boxes (3a): whether they are on (pack.multi.from regions).
+    multi: function () { return multi(); },
     // Whether the box on the bench is being dragged (1n).
     dragging: function () { return !!(boxDrag && boxDrag.mode === 'drag'); },
     // The clipboards (1o): what the Shipping Log shows (null closed, 'list', or a row's index).
