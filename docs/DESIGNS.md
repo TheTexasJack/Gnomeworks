@@ -369,10 +369,10 @@ Work orders and drivers are two separate calls.
 
 **The Gnafrica build, in small orders (approved with the above):** 3a, multi-item orders, the box contents screen, and their scoring; 3b, Gnafrica's truck, driver, fake truck, and elf, and their placement pass; 3c, the box row, the cooler, and "Wrong box"; 3d, the rule page and road lines; 3e, the real unlock.
 
-**Open (Claudia's draft, 2026-12-09): how the packing order shows.**  Nathan asked whether to show the order or only the last thing in the box and track the rest behind the scenes.  Claudia's draft: show it, since anything that scores should be something the player can see and fix (the report card exists so kids learn from their mistakes).
+**How the packing order shows (approved by Nathan 2026-12-09: "That works.  approved.").**  Nathan asked whether to show the order or only the last thing in the box and track the rest behind the scenes.  Claudia's draft: show it, since anything that scores should be something the player can see and fix (the report card exists so kids learn from their mistakes).
 
 - ~~**The open box on the bench:** the items pile up in the opening, the first lowest and furthest back, each new one a little higher and in front.~~  Replaced by Nathan's direction (2026-12-09): "show the last.  We want them to be able to throw anything in there so what happens if they put 20 things in there?"  A pile breaks down at 20 things.
-- **The open box on the bench shows only the last thing in** (Nathan, 2026-12-09), at the size layer 1 uses today.  Claudia's draft: a small code-drawn badge beside it, "+N," counts what sits under it, so a player who drops in a second item sees the first is still there.
+- **The open box on the bench shows only the last thing in** (Nathan, 2026-12-09), at the size layer 1 uses today.  A small code-drawn badge beside it, "+N," counts what sits under it, so a player who drops in a second item sees the first is still there.
 - **The box contents screen holds the order:** every item listed the way you look into a box, TOP first and BOTTOM last, each with its count and packing tag icon, so a Heavy icon at the top of the list stands out.  The list scrolls, so 20 things fit.
 - **Fixing it:** take the item out on the contents screen and drag it back in; it lands on top.  No drag to reorder (fiddly on a phone, and pulling a thing out and putting it back is how real packing works).
 - **Supplies stay out of the stack:** peanuts and bubble wrap keep their small spots in the opening.

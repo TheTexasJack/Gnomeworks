@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-09, at v0.2.0-draft.110 (2i, reviewed).  Next: Gnafrica (design calls approved, the packing order display open).  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-09, at v0.2.0-draft.110 (2i, reviewed).  Next: Gnafrica work order 3a (the design calls and the packing order display are approved).  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -13,7 +13,7 @@ Last updated 2026-12-09, at v0.2.0-draft.110 (2i, reviewed).  Next: Gnafrica (de
     - [x] 2i (draft.110): the supplies menu gets tabs (Rules, Packing, Stickers, Stamps); all ten stamps on a phone with no scrolling.  Narrow menus (1280 x 800 desktop, sideways) get fewer stamp columns and scroll (Nathan, 2026-12-09).  Reviewed by Claudia 2026-12-09.
     - [ ] After 1.0: a real landscape layout for phones (Nathan, 2026-12-09: "It can be after 1 since it's just layout cleanup").  The 2g sign promises it.  Found in 2g: sideways (915 x 412, no zoom), the tutorial page and the unlock card are taller than the screen; since 2h (draft.109) they scroll to their button, and the real layout still waits.
     - [x] The Gnafrica design talk: the calls are approved (Nathan, 2026-12-09: "all look good.").  DESIGNS.md, "Gnafrica."
-    - [ ] **Next: Gnafrica.**  How the packing order shows (Claudia's draft, open), then the rule page and road lines, then the build in small orders: 3a multi-item orders and the box contents screen, 3b the placement pass, 3c the box row and the cooler, 3d the rule page and road lines, 3e the real unlock.
+    - [ ] **Next: Gnafrica.**  The packing order display is approved (2026-12-09).  Next: 3a's small calls, then the build in small orders: 3a multi-item orders and the box contents screen, 3b the placement pass, 3c the box row and the cooler, 3d the rule page and road lines, 3e the real unlock.
     - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i review, not approved): a scroll cue on the Rules page (its last line, Gnohio's rule, is cut on a phone), the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass and the faster smoke test are done (2i, 2h).
     - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
