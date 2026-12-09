@@ -1,7 +1,7 @@
 # Work order: Packing Line 2f, warning stamps replace the safety stickers (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-09.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("Approved")
 **Model:** Opus 5.5
 
 ## Goal
@@ -32,14 +32,14 @@ Gnohio's rule changes from a counted pile of safety stickers to two warning stam
     - No icon shows these marks anywhere: players judge sharp or electronic from the item.
 4. **Game copies** of the two stamps with `tools/art.py` from the 512 px PNG masters, the way FRAGILE and HEAVY were made (1j), in `assets/packing/`.  Record sizes and commands in `docs/ASSETS.md`.
 5. **The stamps in the supplies menu.**  From 2 unlocked regions (`warn.from: 2` or similar), the Stickers section adds **SHARP stamp** and **ELECTRONICS stamp** tiles after FRAGILE and HEAVY.  They behave like FRAGILE: free and unlimited, onto a closed box only (an open box shakes them off), a second drop changes nothing, and reopening keeps them.  Words in config.
-6. **On the box:** in the box face's lower right, side by side at FRAGILE and HEAVY's size and gap (box face v0.3's one-gap rule), drawn on top, showing only while the box is closed.  One stamp alone takes the slot nearest the corner (Claudia's draft, approved with this order; report it as a call if it reads oddly).  The label may cover them, as the box face allows.  Each goes on with a stamp thump lighter than the region stamp's BAM (Claude Code's pick of sound; numbers in config).
+6. **On the box:** in the box face's lower right, side by side at FRAGILE and HEAVY's size and gap (box face v0.3's one-gap rule), drawn on top, showing only while the box is closed.  One stamp alone takes the slot nearest the corner (Claudia's draft, approved by Nathan with this order, 2026-12-09; report it as a call if it reads oddly).  The label may cover them, as the box face allows.  Each goes on with a stamp thump lighter than the region stamp's BAM (Claude Code's pick of sound; numbers in config).
 7. **Scoring**, following the items in the box, like FRAGILE and HEAVY: a box holding a sharp item without SHARP scores **"No SHARP stamp,"** and one holding an electronic item without ELECTRONICS scores **"No ELECTRONICS stamp,"** each at the region's `wrong` amount.  Extras do nothing.  Main-reason order: Not packed, Wrong item, No peanuts, No bubble wrap, No FRAGILE, No HEAVY, No SHARP stamp, No ELECTRONICS stamp, No stamp, Wrong stamp.  From 2 regions only.
 8. **The Packing Rules bar:** the safety sticker line becomes one line with both stamp pictures (draft words: "Sharp or electronic?  Stamp it SHARP or ELECTRONICS."), from 2 regions, under the bar's usual open and minimize rules.
-9. **The shipping log:** the two safety sticker lines are replaced (Claudia's drafts, approved with this order), from 2 regions:
+9. **The shipping log:** the two safety sticker lines are replaced (Claudia's drafts, approved by Nathan with this order, 2026-12-09), from 2 regions:
     - When the box needed a warning stamp and has every one it needs: "The driver saw the warning stamps and carried the box extra carefully."
     - When one is missing: "A warning stamp was missing, so the driver had to guess what was inside."
     - Update `docs/lore/shipping-log-gnohio-v0.1.md` to match (as v0.2).
-10. **Gnohio's rule page** (Claudia's draft words, approved with this order; Claude Code may tighten them for fit, keeping them plain):
+10. **Gnohio's rule page** (Claudia's draft words, approved by Nathan with this order, 2026-12-09; Claude Code may tighten them for fit, keeping them plain):
     - Title: "New in Gnohio: warning stamps!"
     - Text: "Anything sharp gets the SHARP stamp, and anything electronic gets the ELECTRONICS stamp.  Drag them onto the closed box.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region."
     - A new picture with `tools/tutorial-shots.js`: an open work order for Scissors beside a closed box with the SHARP stamp on it.  New alt text.
