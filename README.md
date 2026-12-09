@@ -2,11 +2,11 @@
 
 A gnome-powered clicker game made for The Stoned Gnome.  Tap the little gear, the little gear turns the big gear, and every full turn of the big gear pops something out of the hatch in the wall.
 
-Current version: **v0.2.0-draft.58** (Layer 2 in progress: real art)
+Current version: shown in the game's footer, with every change in [CHANGELOG.md](CHANGELOG.md) and each tester release note in [docs/releases/](docs/releases/README.md).  Now building Beta 1, the Packing Line (add `?ship=1` to the address to try it).
 
 ## Play it
 
-* **Online:** once GitHub Pages is on, the game lives at https://thetexasjack.github.io/Gnomeworks/ (capital G matters)
+* **Online:** the game lives at https://thetexasjack.github.io/Gnomeworks/ (capital G matters)
 * **On your own computer:** download the repo and open `index.html` in a browser.  No install or build step needed.
 * **Testing helpers:** add `?debug=1` to the address for buttons that add cogs, spawn a rare popup, fire Wild Magic or a Clone Attack, or skip ahead an hour.  Add `?hat=witch` (or any hat id from the config) to preview a month's hat.
 
