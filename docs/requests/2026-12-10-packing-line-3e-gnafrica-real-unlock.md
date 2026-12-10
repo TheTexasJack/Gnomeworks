@@ -1,6 +1,6 @@
 # Work order: Packing Line 3e, the real Gnafrica unlock (v0.1)
 
-**Status:** Done (built by Claude Code 2026-12-10, v0.2.0-draft.117)
+**Status:** Reviewed (built by Claude Code 2026-12-10, v0.2.0-draft.117; reviewed by Claudia 2026-12-10)
 **Written by:** Claudia, 2026-12-10.  **Approved by:** Nathan, 2026-12-10 ("approved."), after his full-reset call on draft 4
 **Model:** Opus 5.5
 
@@ -133,3 +133,14 @@ Gnafrica, the Packing Line's third region, opens after 5 good shifts with Gnohio
 - The count toward the next region starts fresh each time a region opens.  If Gnohio is already open for you, your count toward Gnafrica starts at 0, whatever you played before.  If Gnohio is still locked, your good shifts still count toward it.
 - Gnafrica boxes pay the most: a right box scores 15.
 ```
+
+## Review (Claudia, 2026-12-10)
+
+Accepted as built.  Read the diff, the Result, and the release note.  The order lengthens the card line and adds a map tag, so under Nathan's review rule it got one targeted cloud run (`ONLY=unlock`): "All clear" on both layouts in 5 minutes.  "5 of 5 for Gnafrica" is 257 of 348 px on the phone card and 245 of 331 on desktop, and the screenshots (the "3 of 5" card and the map tag, both layouts) read cleanly.
+
+- The new count, the old-save rule, every unlock restarting at 0, and the full "Reset regions" match the order and Nathan's call.  The reset clears only the pages with a `region`, so the first five tutorial pages stay, as drafted.
+- **The warnCheck change is sound.**  The check plays many right trips at 2 regions, so its fifth good shift really opened Gnafrica; setting the count to 0 before each trip keeps it testing the warning stamps, and the unlock itself is covered by `unlockCheck`.  It hides nothing.
+- **The map tag:** on Gnafrica's desert below the volcanoes, clear of names, 14 px from the phone's left edge.  The same trade as Gnohio's in 2e; it stays on the housekeeping list with that one.
+- **The smoke test doubled, 11 to 21 minutes on Beast.**  Claudia's draft: in the housekeeping order, cut the five shifts after "Reset regions" to two (the five-shift path is already played twice, Gnohio and Gnafrica) and look for other repeats in `unlockCheck`.  Not approved yet.
+- **The release note** follows `docs/releases/README.md`: 1569 characters, no em dashes, two spaces after periods, players' words, and no Known issues or How to update.  Handed to Nathan to post.
+

@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-10, at v0.2.0-draft.117 (3e, built; waiting on Claudia's review).  Gnafrica is live for testers behind `?ship=1`.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-10, at v0.2.0-draft.117 (3e, reviewed).  Gnafrica is live for testers behind `?ship=1`.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -20,10 +20,10 @@ Last updated 2026-12-10, at v0.2.0-draft.117 (3e, built; waiting on Claudia's re
     - [x] 3d (draft.115): Gnafrica's rule page and road lines (the words and road lines approved 2026-12-09), plus the menus' scroll cue.  Built by Claude Code 2026-12-09; reviewed by Claudia.
     - [x] Nathan's phone test of Gnafrica through the debug bar (2026-12-09).  He left the tutorial picture as it is.  The driver's 1.12 height is still a draft.
     - [x] 3d.1 (draft.116): players get their own box (Nathan, 2026-12-09: "It would be better if they have to get their own box instead of having the wrong one given to them").  Claudia's six drafts approved ("these are approved."); work order approved 2026-12-09 ("approved.").  Built by Claude Code 2026-12-10; reviewed by Claudia.
-    - [x] 3e (draft.117): Gnafrica's real unlock.  5 good shifts with Gnohio open bring Gnafrica in; the count (`goodSinceUnlock`) restarts at each unlock; the card's "3 of 5 for Gnafrica" and Gnafrica's map tag; "Reset regions" is a full region reset (Nathan, 2026-12-10).  Built by Claude Code 2026-12-10; waiting on Claudia's review.  Gnafrica is live for testers.
+    - [x] 3e (draft.117): Gnafrica's real unlock.  5 good shifts with Gnohio open bring Gnafrica in; the count (`goodSinceUnlock`) restarts at each unlock; the card's "3 of 5 for Gnafrica" and Gnafrica's map tag; "Reset regions" is a full region reset (Nathan, 2026-12-10).  Built by Claude Code 2026-12-10; reviewed by Claudia.  Gnafrica is live for testers.
     - [x] Gnafrica (3a to 3e, draft.111 to draft.117, 2026-12-09 and 10).
     - [ ] Nathan's call on the Gnafrica driver's 1.12 height (a draft since 3b).
-    - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i review, not approved): the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass, the faster smoke test, and the Rules tab's scroll cue are done (2i, 2h, 3d).
+    - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i and 3e reviews, not approved): the smoke test's time (21 minutes since 3e; fewer shifts after "Reset regions"), the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass, the faster smoke test, and the Rules tab's scroll cue are done (2i, 2h, 3d).
     - [ ] Slanic (the water-resistant box, and the packing order rule switches on), Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first, a wider Rules line, and its own plain-box log line).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
 - [ ] The additional producers set up in the six empty stations.
