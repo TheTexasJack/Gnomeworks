@@ -562,6 +562,18 @@ body {
 .night #ship .ship-menu-frame { filter: brightness(var(--slip-night, .88)); }
 #ship .ship-menu[hidden] { display: none; }
 #ship .ship-menu-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: none; padding: 0 2px; }
+/* the scroll cue (3d; numbers from CONFIG.shipping.pack.scrollCue, set by js/shipping.js): while a list has more below
+   its bottom edge (has-more), its last --cue-fade px fade out, and a brass down chevron sits centered on its bottom
+   edge, bobbing slowly (still with reduced or Calm motion).  Neither catches taps. */
+#ship .ship-menu-list.has-more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cue-fade, 24px)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--cue-fade, 24px)), transparent); }
+#ship .ship-scroll-cue { position: absolute; z-index: 2; width: var(--cue-w, 22px); height: var(--cue-h, 12px); overflow: visible; pointer-events: none;
+  transform: translate(-50%, -100%); fill: none; stroke: var(--brass); stroke-width: var(--cue-stroke, 3px); stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 .7px #4a2a10) drop-shadow(0 0 .7px #4a2a10) drop-shadow(0 1px 1px rgba(0,0,0,.4));
+  animation: cueBob var(--cue-bob-ms, 1600ms) ease-in-out infinite; }
+@keyframes cueBob { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% + var(--cue-bob, 2px))); } }
+@media (prefers-reduced-motion: reduce) { #ship .ship-scroll-cue { animation: none; } }
+/* the same under Calm motion (js/motion.js) */ :where(html.calm) #ship .ship-scroll-cue { animation: none; }
 #ship .ship-menu-head { position: sticky; top: 0; z-index: 1; padding: 4px 4px 3px; font-weight: bold; font-size: .85rem; color: #4a2a10; background: #f1cf9c; border-bottom: 1px solid rgba(110, 60, 20, .35); }
 #ship .ship-menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; padding: 2px 2px 8px; }
 #ship .ship-tile { cursor: grab; user-select: none; -webkit-user-select: none; }

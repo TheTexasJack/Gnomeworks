@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.114';
+GW.VERSION = '0.2.0-draft.115';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -693,6 +693,13 @@ GW.CONFIG = {
       // game copy's pixels (512 x 768; 62 = 124 in the 1024 x 1536 master, the brass corner and the parchment's
       // round corner), border = how wide the frame draws on screen per layout, in px.
       menuFrame: { img: 'assets/packing/menu_frame.webp', slice: 62, border: { wide: 34, tall: 24 } },
+      // The scroll cue (3d; Claudia's draft, approved by Nathan with work order 3d, 2026-12-09), on every menu list
+      // (the item menu, each supplies tab, the box contents screen): while a list has more below its bottom edge, its
+      // last `fade` px fade out and a small brass down chevron (`w` x `h` px, `stroke` px lines) sits centered on its
+      // bottom edge, `lift` px above it.  Both go once the list is scrolled to within `endPx` of its end and come back
+      // if it is scrolled up; a list that fits shows neither.  The chevron bobs `bob` px down and back every `bobMs`
+      // (still with reduced or Calm motion).  Neither catches taps, and screen readers skip the chevron.
+      scrollCue: { fade: 24, endPx: 2, w: 22, h: 12, stroke: 3, lift: 3, bob: 2, bobMs: 1600 },
       // The menu on touch: a finger that holds still holdMs on a tile picks it up; one that moves slopPx first
       // scrolls the menu, and becomes a drag of the tile it pressed once it leaves the menu.  A mouse picks a tile
       // up after slopPx.  dropPad widens the box's drop area (% of its size on each side).
@@ -904,6 +911,30 @@ GW.CONFIG = {
           'Apple blossoms blew across the road like pink snow.',
           'A fishing pole stuck out from every bridge.  Somebody caught a boot.'
         ],
+        // Gnafrica's road lines (3d): docs/lore/shipping-log-gnafrica-v0.1.md, approved by Nathan 2026-12-09.
+        gnafrica: [
+          'The weather office said it would be windy.  It was right again.',
+          'Passed the old "Almost There" sign.  We have seen it in three different places now.',
+          'The road was under a dune again, so we followed the stone markers.',
+          'Stopped at a well with blue stones.  Blue stones mean the water is safe.',
+          'The sign at Hot Fire Volcano says HOT FIRE.  The driver believed it.',
+          'A sign at Minor Heat Volcano says "Minor Heat, Major Complaints."',
+          'A Magmander named Toast was asleep in the bakery window again.',
+          'Auntie Ember showed the driver how to cross hot rock without burning his socks.',
+          'Saw the giant sock sign from miles away.  Sockarillo must be close!',
+          'Gliders floated over Flybar.  The driver held onto his hat.',
+          'Had stew at Grit Spit and Fellers.  The cook stirred it with a shovel.',
+          'A guide swore there is a third volcano.  The map says "probably lunch."',
+          'A sphinx asked the driver a riddle before he could fill his water jug.',
+          'Dug under a dune for treasure.  Found an old picnic basket.',
+          'The Dungeon of Anger grumbled under the road.  The driver said "please," just in case.',
+          'Pretty Good Chances said there was a pretty good chance of sunshine.  There was.',
+          'Hot sand all day, cold stars all night.  The driver needed a blanket.',
+          'A village was arguing about who folded the shade cloth last.',
+          'A Zapfox raced the truck, then zipped off into the dunes.',
+          'A line of Pebblems rolled across the road.  We waited for them to pass.',
+          'A Dunehopper hopped right over the hood.'
+        ],
         any: [
           'Flat tire!  Fixed in four minutes.  A new record.',
           'Took a shortcut.  It was longer.  Shortcuts usually are.',
@@ -1056,7 +1087,12 @@ GW.CONFIG = {
         // so a save that saw 2c's safety sticker page ('gnohio') sees this one once; the old id is no page now.
         { id: 'gnohio-warn', region: 'gnohio', title: 'New in Gnohio: warning stamps!', pic: 'assets/tutorial/gnohio.webp',
           alt: 'An open work order for Scissors, beside a closed box with the SHARP stamp on it.',
-          text: 'Anything sharp gets the SHARP stamp, and anything electronic gets the ELECTRONICS stamp.  Drag them onto the closed box.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region.' }
+          text: 'Anything sharp gets the SHARP stamp, and anything electronic gets the ELECTRONICS stamp.  Drag them onto the closed box.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region.' },
+        // Gnafrica's page (3d): Claudia's words, approved by Nathan with work order 3d (2026-12-09); the alt is her draft.
+        // Its picture is made by tools/tutorial-shots.js (node tools/tutorial-shots.js gnafrica).
+        { id: 'gnafrica-cooler', region: 'gnafrica', title: 'New in Gnafrica: the cooler!', pic: 'assets/tutorial/gnafrica.webp',
+          alt: 'An open work order for three things, beside an open cooler.',
+          text: 'Gnafrica is hot, so its boxes go in the cooler.  Tap the computer, then drag the Cooler from Packing onto the open box.  Gnafrica orders ask for two or three things, so drag in each one.  Tap the picture on the box to see what is inside, or to take something out.  Every other region still uses the plain box.' }
       ],
       book: {
         label: 'How to Ship',

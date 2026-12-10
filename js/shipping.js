@@ -1885,6 +1885,7 @@ GW.ship = (function () {
       m.foot.setAttribute('aria-label', K.contents.supplies);
       m.el.appendChild(m.foot);
     }
+    scrollCue(m);
     m.list.addEventListener('pointerdown', function (e) { menuDown(e, m); });
     m.list.addEventListener('pointermove', menuMove);
     m.list.addEventListener('pointerup', menuUp);
@@ -1892,6 +1893,48 @@ GW.ship = (function () {
     m.list.addEventListener('lostpointercapture', function () { if (drag && drag.mode !== 'drag') endDrag(); });
     box.appendChild(m.el);
     return m;
+  }
+  // The scroll cue (3d; numbers in CONFIG.shipping.pack.scrollCue): while a menu's list has more below its bottom edge,
+  // the list wears has-more (css fades its last px out with a mask) and a brass chevron sits centered on its bottom
+  // edge.  Both go within endPx of the end.  The chevron belongs to the menu, outside the list, so it never scrolls or
+  // takes a tap (pointer-events: none), and it is placed on the list's bottom edge, above the contents screen's
+  // supplies row.  It updates on a scroll, a change in the list's size (a turned phone, the menu opening), and a
+  // change in what the list holds (a tab switch, a new box tile, an item taken out, a picture loading).
+  function scrollCue(m) {
+    var Q = K.scrollCue, list = m.list, ns = 'http://www.w3.org/2000/svg';
+    var cue = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+    cue.setAttribute('class', 'ship-scroll-cue');
+    cue.setAttribute('viewBox', '0 0 ' + Q.w + ' ' + Q.h);
+    cue.setAttribute('aria-hidden', 'true');
+    var t = Q.stroke / 2 + 1;
+    path.setAttribute('d', 'M' + t + ' ' + t + 'L' + Q.w / 2 + ' ' + (Q.h - t) + 'L' + (Q.w - t) + ' ' + t);
+    cue.appendChild(path);
+    cue.style.display = 'none';
+    m.el.style.setProperty('--cue-fade', Q.fade + 'px');
+    m.el.style.setProperty('--cue-w', Q.w + 'px');
+    m.el.style.setProperty('--cue-h', Q.h + 'px');
+    m.el.style.setProperty('--cue-stroke', Q.stroke + 'px');
+    m.el.style.setProperty('--cue-bob', Q.bob + 'px');
+    m.el.style.setProperty('--cue-bob-ms', Q.bobMs + 'ms');
+    m.el.appendChild(cue);
+    m.cue = cue;
+    var queued = false;
+    m.updateCue = function () {
+      queued = false;
+      var more = !m.el.hidden && list.clientHeight > 0 && list.scrollHeight - list.clientHeight - list.scrollTop > Q.endPx;
+      list.classList.toggle('has-more', more);
+      cue.style.display = more ? '' : 'none';
+      if (more) {
+        cue.style.left = (list.offsetLeft + list.clientWidth / 2) + 'px';
+        cue.style.top = (list.offsetTop + list.clientHeight - Q.lift) + 'px';
+      }
+    };
+    var later = function () { if (!queued) { queued = true; requestAnimationFrame(m.updateCue); } };
+    list.addEventListener('scroll', m.updateCue, { passive: true });
+    list.addEventListener('load', later, true);
+    if (window.ResizeObserver) new ResizeObserver(later).observe(list);
+    if (window.MutationObserver) new MutationObserver(later).observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', later);
   }
   // An invisible tap area over a painted button in the room: a real tap opens its menu, or closes it when open.
   function menuButton(cls, kind) {
@@ -2059,6 +2102,7 @@ GW.ship = (function () {
     else { fillSupplies(m); showTab(openingTab()); }
     m.el.hidden = false; menuKind = kind;
     m.list.scrollTop = 0;
+    m.updateCue();
     GW.sfx.click();
   }
   function closeMenu() {

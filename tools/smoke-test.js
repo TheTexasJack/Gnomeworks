@@ -179,7 +179,7 @@ async function packCheck(page, errors) {
       if (await page.$$eval('.ship-menu-supplies .ship-pane', p => p.filter(x => !x.hidden).map(x => x.dataset.tab).join()) !== 'rules') fail('more than the Rules page shows');
       if (await page.$$eval('.ship-menu-supplies .ship-rules .ship-rule', r => r.length) !== 4) fail('the Packing rules chart does not show 4 rules');
       if (!await shown('.ship-menu-supplies .ship-rules')) fail('the chart is hidden with instructions on');
-      if (await page.$eval('.ship-menu-supplies .ship-rules-title', t => t.textContent) !== 'Packing Rules' || await page.$('.ship-menu-supplies svg')) fail('the Rules page is not headed "Packing Rules" without a chevron');
+      if (await page.$eval('.ship-menu-supplies .ship-rules-title', t => t.textContent) !== 'Packing Rules' || await page.$('.ship-menu-supplies svg:not(.ship-scroll-cue)')) fail('the Rules page is not headed "Packing Rules" without a chevron');
       await page.evaluate(() => document.documentElement.classList.add('no-hints'));
       if (!await shown('.ship-menu-supplies .ship-rules')) fail('the Packing Rules hid with instructions off (they always show, 1l)');
       await page.evaluate(() => document.documentElement.classList.remove('no-hints'));
@@ -909,6 +909,7 @@ async function tabsCheck(browser, errors) {
     await ctx.close();
   }
   console.log('supplies tabs: order, opening tab, Stamps fit, Rules scroll, drags from every tab ok');
+  await cueCheck(browser, errors);   // 3d
 }
 
 async function leaveCheck(page, errors) {
@@ -2403,6 +2404,273 @@ async function gnohioCheck(page, errors, name, touch) {
   console.log(`gnohio (${name}): debug bar on screen; none at 1 region; card ${mode} (page text ${c.textPx ? c.textPx.toFixed(1) : '?'} px); seen after fakes; book 6 / 6; reset and old save once; road lines ${gn}/30`);
 }
 
+// Gnafrica's rule page and road lines (3d), on both layouts.  At 2 regions nothing shows and the book has no Gnafrica
+// page; "Unlock next region" from 2 to 3 shows Gnafrica's card with its page (inline on desktop, after "Next ›" on the
+// phone), "Got it!" adds it to the book as its 7th page; Gnafrica's 21 road lines match the lore doc word for word,
+// Gnafrica logs draw them and never Gnomerica's or Gnohio's, and the other two never draw Gnafrica's; a real Gnafrica
+// box's log shows one.  Screenshots: 3d-<layout>-*.png.
+async function gnafricaCheck(page, errors, name, touch) {
+  const fail = m => errors.push(`gnafrica (${name}): ` + m);
+  const T = await page.evaluate(() => GW.CONFIG.shipping.tutorial), RC = await page.evaluate(() => GW.CONFIG.shipping.regions.card);
+  const mode = RC.rulePage[name === 'phone' ? 'tall' : 'wide'], PID = 'gnafrica-cooler', pg = T.pages.find(p => p.id === PID);
+  const ids = T.pages.map(p => p.id);
+  if (!pg || pg.region !== 'gnafrica' || ids.indexOf(PID) !== ids.indexOf('gnohio-warn') + 1) fail('no gnafrica page right after the gnohio page');
+  const SIX = ['welcome', 'stamp', 'pack', 'hand', 'fakes', 'gnohio-warn'];
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); };
+  const shot = f => page.screenshot({ path: path.join(OUT, `3d-${name}-${f}.png`) });
+  const both = async f => { await page.evaluate(() => GW.theme.set('day')); await page.waitForTimeout(150); await shot(f);
+    await page.evaluate(() => GW.theme.set('night')); await page.waitForTimeout(150); await shot(f + '-night'); await page.evaluate(() => GW.theme.set('day')); };
+  const cur = () => page.evaluate(() => GW.tutorial.current());
+  const seen = () => page.evaluate(() => GW.tutorial.seenList().join());
+  const arm = () => page.waitForTimeout(450);
+  const enter = async () => { await page.click('[data-view="shipping"]'); await page.waitForTimeout(400); };
+  const leaveView = async () => { await page.click('[data-view="machine"]'); await page.waitForTimeout(300); };
+  const debugTap = async label => { const b = await page.locator('.debug-bar button', { hasText: label }).first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  const card = () => page.evaluate(() => { const v = document.querySelector('.reg-view'), p = v.querySelector('.reg-page'), r = p.getBoundingClientRect(), b = p.querySelector('.tut-body'),
+    g = p.querySelector('.tut-got').getBoundingClientRect(), rule = p.querySelector('.reg-rule'), pic = p.querySelector('.reg-rule-pic'), vis = el => !!el.offsetParent;
+    return { open: GW.regions.cardOpen(), region: GW.regions.cardRegion(), page: GW.regions.cardPage(), btn: p.querySelector('.tut-got').textContent,
+      fits: r.top >= 0 && r.bottom <= innerHeight && g.bottom <= innerHeight && b.scrollHeight <= b.clientHeight + 1,
+      rule: vis(rule), title: p.querySelector('.reg-rule-title').textContent, text: p.querySelector('.reg-rule-text').textContent, alt: pic.getAttribute('alt'),
+      pic: pic.complete && pic.naturalWidth > 0 && pic.getAttribute('src'), head: vis(p.querySelector('.reg-title')), pics: vis(p.querySelector('.reg-pics')) }; });
+  const pressGot = async () => { const g = await (await page.$('.reg-view .tut-got')).boundingBox(); await page.mouse.click(g.x + g.width / 2, g.y + g.height / 2); await page.waitForTimeout(150); };
+  const bookEnd = async n => { await tap('.ship-book'); await page.waitForTimeout(200);
+    for (let k = 0; k < n + 1; k++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60); }
+    return { page: await cur(), count: await page.$eval('.tut-view:not(.reg-view) .tut-count', e => e.textContent).catch(() => null) }; };
+
+  // ---- 2 regions: no Gnafrica page anywhere ----
+  await page.goto(URL + '?ship=1&debug=1'); await page.waitForTimeout(400);
+  await page.evaluate(six => { GW.state.save = () => false; const s = GW.game.s, F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day');
+    s.regions = 2; s.tutorial.seen = {}; six.forEach(id => { s.tutorial.seen[id] = true; }); }, SIX);
+  await enter();
+  if (await cur() !== null) fail('at 2 regions a page showed on entering: ' + await cur());
+  { const b = await bookEnd(6); if (b.page !== 'gnohio-warn' || b.count !== '6 / 6') fail('at 2 regions the book: ' + JSON.stringify(b)); }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  if (/gnafrica/.test(await seen())) fail('at 2 regions the gnafrica page counts as seen');
+
+  // ---- "Unlock next region" from 2 to 3: Gnafrica's card with its page ----
+  await debugTap(await page.evaluate(() => GW.CONFIG.shipping.regions.debug.unlock));
+  await page.waitForTimeout(500);
+  if (await page.evaluate(() => GW.game.s.regions) !== 3) fail('the unlock did not reach 3 regions');
+  let c = await card();
+  if (!c.open || c.region !== 'gnafrica' || !c.page || c.page.id !== PID || c.page.mode !== mode) fail('the unlock did not show Gnafrica\'s card with its page: ' + JSON.stringify(c));
+  if (!c.fits) fail('the card does not fit the screen: ' + JSON.stringify(c));
+  if (mode === 'inline' && (!c.rule || !c.head || !c.pics || c.btn !== T.gotIt)) fail('inline: the page is not on the card under the pictures: ' + JSON.stringify(c));
+  if (mode === 'next' && (c.rule || c.btn !== T.next)) fail('next: the card\'s button is not "Next ›" or the page shows early: ' + JSON.stringify(c));
+  if (c.title !== pg.title || c.text !== pg.text || c.alt !== pg.alt) fail('the page\'s words differ from the config');
+  if (touch) { await page.setViewportSize({ width: 390, height: 664 }); await page.waitForTimeout(250); c = await card(); if (!c.fits) fail('the card does not fit a 390 x 664 phone: ' + JSON.stringify(c)); }
+  await both('card');
+  if (mode === 'next') {
+    await arm(); await pressGot();
+    c = await card();
+    if (!c.open || !c.page || c.page.step !== 'page' || !c.rule || c.head || c.pics || c.btn !== T.gotIt) fail('"Next ›" did not show the page in the same panel: ' + JSON.stringify(c));
+    if (!c.fits) fail('the page does not fit the screen: ' + JSON.stringify(c));
+    await both('card-page');
+  }
+  if (!c.pic || !/gnafrica\.webp$/.test(c.pic)) fail('the page\'s picture did not load: ' + c.pic);
+  if (/gnafrica/.test(await seen())) fail('the page counted as seen before "Got it!"');
+  await arm(); await pressGot();
+  if (await page.evaluate(() => GW.regions.cardOpen())) fail('"Got it!" did not close the card');
+  if (await seen() !== SIX.concat(PID).join()) fail('"Got it!" did not mark the page seen after the gnohio page: ' + await seen());
+  if (touch) await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  { const b = await bookEnd(7); if (b.page !== PID || b.count !== '7 / 7') fail('the book does not end on the gnafrica page: ' + JSON.stringify(b)); }
+  await both('book-gnafrica');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  await leaveView(); await enter();
+  if (await cur() !== null) fail('the page showed again after it was seen');
+
+  // ---- road lines ----
+  const L = await page.evaluate(() => GW.CONFIG.shipping.log);
+  const doc = fs.readFileSync(path.join(ROOT, 'docs/lore/shipping-log-gnafrica-v0.1.md'), 'utf8').split('## Road: Gnafrica')[1].split('\n').filter(l => l.startsWith('- ')).map(l => l.slice(2).trim());
+  if (!L.road.gnafrica || L.road.gnafrica.length !== 21 || L.road.gnafrica.join('\n') !== doc.join('\n')) fail('Gnafrica\'s road lines differ from the lore doc (' + (L.road.gnafrica || []).length + ' lines)');
+  const logs = await page.evaluate(() => { const P = GW.DESTINATIONS.places, out = [];
+    for (const reg of ['gnafrica', 'gnohio', 'gnomerica']) { const pl = P.find(p => p.region === reg), it = GW.CONFIG.items.find(i => pl.buys.includes(i.id));
+      for (let k = 0; k < 30; k++) out.push({ reg, lines: GW.ship.testLog({ place: pl, item: it, qty: 1 }, { item: it.id, count: 1, inside: ['peanuts'], outside: [], stamp: reg }, true, []).map(x => x[1]) }); }
+    return out; });
+  const has = (lines, list) => lines.filter(l => list.includes(l)).length;
+  let gn = 0;
+  logs.forEach(g => {
+    if (new Set(g.lines).size !== g.lines.length) fail(`a ${g.reg} log repeats a line`);
+    if (g.reg === 'gnafrica') { gn += has(g.lines, L.road.gnafrica) ? 1 : 0; if (has(g.lines, L.road.gnomerica) || has(g.lines, L.road.gnohio)) fail('a Gnafrica log drew another region\'s road line'); }
+    else if (has(g.lines, L.road.gnafrica)) fail(`a ${g.reg} log drew a Gnafrica road line`);
+    if (g.reg === 'gnohio' && has(g.lines, L.road.gnomerica)) fail('a Gnohio log drew a Gnomerica road line');
+    if (g.reg === 'gnomerica' && has(g.lines, L.road.gnohio)) fail('a Gnomerica log drew a Gnohio road line');
+  });
+  if (gn < 25) fail(`only ${gn} of 30 Gnafrica logs drew a Gnafrica road line`);
+  // A real shift with a Gnafrica box (one item is enough for a log), its log in the Shipping Log.
+  await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });
+  await page.evaluate(() => { const P = GW.CONFIG.shipping; P.orders.count = 1; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 400; }); });
+  let logged = null;
+  for (let t = 0; t < 10 && !logged; t++) {
+    await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(200);
+    const o = await page.evaluate(() => { const x = GW.ship.orders()[0]; return { reg: x.place.region, item: x.item.id }; });
+    if (o.reg === 'gnafrica') {
+      await stampSlip(page, 0, 'approved');
+      await tap('.ship-conveyor');
+      const sel = `.ship-menu-items .ship-tile[data-item="${o.item}"]`;
+      await toTab(page, sel); await page.locator(sel).first().scrollIntoViewIfNeeded();
+      const a = await mid(sel), b = await mid('.ship-box:not(.is-stacked)');
+      await page.mouse.move(a.x, a.y); await page.mouse.down(); for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8); await page.mouse.up();
+      await page.keyboard.press('Escape');
+      const bb = await page.locator('.ship-box:not(.is-stacked)').boundingBox();
+      await page.mouse.click(bb.x + bb.width * 0.82, bb.y + bb.height * 0.6); await page.waitForTimeout(150);   // the box's edge closes it (the picture opens the contents)
+      await handToDriver(page); await page.waitForTimeout(800);
+    }
+    await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => {});
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+    if (o.reg !== 'gnafrica') continue;
+    const lines = (await page.evaluate(() => (GW.game.s.lastShift.rows[0] || {}).log || [])).map(x => x[1]);
+    if (has(lines, L.road.gnafrica)) logged = lines;
+  }
+  if (!logged) fail('no real Gnafrica box got a Gnafrica road line in 10 shifts');
+  else {
+    await tap('.ship-clip-log'); await page.waitForTimeout(200);
+    await tap('.ship-log .log-row'); await page.waitForTimeout(250);
+    const shown = await page.$$eval('.ship-log .log-entry', e => e.map(x => x.textContent));
+    if (!L.road.gnafrica.some(l => shown.some(x => x.includes(l)))) fail('the Shipping Log does not show the Gnafrica road line');
+    await both('log');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  }
+  console.log(`gnafrica (${name}): none at 2 regions; card ${mode}; seen after gnohio; book 7 / 7; road lines match the doc, ${gn}/30`);
+}
+
+// The scroll cue (3d), from the supplies tabs pass: on a 390 x 844 phone at 3 regions the Rules tab shows the fade and
+// the chevron (centered on the list's bottom edge, catching no taps), scrolled to its end shows neither, scrolled back up
+// shows both again; on desktop the Rules tab fits and shows neither.  The item menu shows the cue exactly while it has
+// more below.  A 20-item box's contents screen on the phone shows it; a drag from under the chevron picks up the tile
+// there, and a tap on a ✕ inside the faded edge takes its item out.  Screenshots: 3d-<size>-*.png.
+async function cueCheck(browser, errors) {
+  for (const [name, viewport, touch] of [['390x844', { width: 390, height: 844 }, true], ['1400x900', { width: 1400, height: 900 }, false]]) {
+    const fail = m => errors.push(`scroll cue (${name}): ` + m);
+    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => fail('page error: ' + e.message));
+    const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+    const tap = async sel => { const c = await mid(sel); await page.mouse.click(c.x, c.y); await page.waitForTimeout(100); };
+    const BOX = '.ship-box:not(.is-stacked)';
+    const dragPts = async (a, b) => { await page.mouse.move(a.x, a.y); await page.mouse.down();
+      for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
+      await page.mouse.up(); await page.waitForTimeout(150); };
+    const shot = f => page.screenshot({ path: path.join(OUT, `3d-${name}-${f}.png`) });
+    // The cue's state on a menu: has-more, the chevron shown, where it sits against the list, and what is under it.
+    const cue = kind => page.evaluate(k => { const m = document.querySelector('.ship-menu-' + k), l = m.querySelector('.ship-menu-list'), c = m.querySelector('.ship-scroll-cue');
+      const lr = l.getBoundingClientRect(), cr = c.getBoundingClientRect(), on = getComputedStyle(c).display !== 'none';
+      const under = on ? document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2) : null;
+      return { more: l.classList.contains('has-more'), on, left: l.scrollHeight - l.clientHeight - l.scrollTop, mask: getComputedStyle(l).maskImage || getComputedStyle(l).webkitMaskImage,
+        dx: Math.abs((cr.left + cr.right) / 2 - (lr.left + lr.left + l.clientWidth) / 2), gap: lr.top + l.clientHeight - cr.bottom, pe: getComputedStyle(c).pointerEvents,
+        anim: getComputedStyle(c).animationName, under: under ? (l.contains(under) ? 'list' : under.className.baseVal !== undefined ? under.getAttribute('class') : under.className) : null }; }, kind);
+    const fine = (s, what) => {
+      if (!s.more || !s.on || !/gradient/.test(s.mask)) fail(`${what}: no cue with ${s.left} px more below: ` + JSON.stringify(s));
+      else { if (s.dx > 1 || s.gap < 0 || s.gap > 8) fail(`${what}: the chevron is not centered on the list's bottom edge: ` + JSON.stringify(s));
+        if (s.pe !== 'none' || s.under !== 'list') fail(`${what}: the chevron catches taps: ` + JSON.stringify(s));
+        if (s.anim !== 'cueBob') fail(`${what}: the chevron does not bob: ` + s.anim); }
+    };
+    const none = (s, what) => { if (s.more || s.on || /gradient/.test(s.mask)) fail(`${what}: a cue with ${s.left} px left: ` + JSON.stringify(s)); };
+    await page.goto(URL + '?ship=1&debug=1');
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { const s = GW.game.s; GW.state.save = () => false; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 3; s.shifts = 0;
+      GW.CONFIG.shipping.fakes.chance = 0; GW.CONFIG.shipping.fakes.elfChance = 0; GW.CONFIG.shipping.orders.count = 1;
+      GW.CONFIG.items.forEach(i => { s.items[i.id] = i.group === 'monsters' ? 0 : 900; }); });
+    await page.click('[data-view="shipping"]'); await page.waitForTimeout(400);
+    await page.addStyleTag({ content: '.debug-bar { display: none !important; }' });
+
+    // The Rules tab (the first opening).
+    await tap('.ship-computer');
+    await page.waitForTimeout(150);
+    if (await page.evaluate(() => GW.ship.supplyTab()) !== 'rules') fail('the menu did not open on Rules');
+    const LIST = '.ship-menu-supplies .ship-menu-list';
+    if (touch) {
+      fine(await cue('supplies'), 'the Rules tab');
+      await shot('rules-cue');
+      const r = await page.locator(LIST).boundingBox(), x = r.x + r.width / 2, y = r.y + r.height - 30;
+      const cdp = await ctx.newCDPSession(page);
+      const swipe = async dy => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: dy < 0 ? y : r.y + 30 }] });
+        for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: (dy < 0 ? y : r.y + 30) + dy * i / 10 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(250); };
+      await swipe(-200);                                     // a finger scrolls it to its end
+      none(await cue('supplies'), 'the Rules tab scrolled to its end');
+      await shot('rules-end');
+      await swipe(30);                                       // and back up a little
+      fine(await cue('supplies'), 'the Rules tab scrolled back up');
+      // A tab that fits (Stamps on a phone) shows none, and Rules shows it again from the top.
+      await tap('.ship-tab[data-tab="stamps"]');
+      none(await cue('supplies'), 'the Stamps tab');
+      await tap('.ship-tab[data-tab="rules"]');
+      fine(await cue('supplies'), 'the Rules tab after a tab switch');
+    } else {
+      none(await cue('supplies'), 'the desktop Rules tab');
+      await shot('rules');
+    }
+    await page.keyboard.press('Escape');
+
+    // The item menu: the cue shows exactly while it has more below.
+    await tap('.ship-conveyor');
+    { const s = await cue('items'); if (s.left > 2) fine(s, 'the item menu'); else none(s, 'the item menu'); }
+    await page.$eval('.ship-menu-items .ship-menu-list', l => { l.scrollTop = l.scrollHeight; }); await page.waitForTimeout(100);
+    none(await cue('items'), 'the item menu at its end');
+    await page.keyboard.press('Escape');
+
+    if (touch) {
+      // A 20-item box: an order, approved, then twenty different items in.
+      await tap('.ship-chain');
+      await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => fail('the driver did not arrive'));
+      await page.waitForTimeout(200);
+      await stampSlip(page, 0, 'approved');
+      await tap('.ship-conveyor');
+      const twenty = await page.$$eval('.ship-menu-items .ship-tile:not(.is-off)', t => t.slice(-20).map(x => x.dataset.item));   // from the end, so the tiles near the top are not in the box
+      for (const id of twenty) {
+        const sel = `.ship-menu-items .ship-tile[data-item="${id}"]`;
+        await page.locator(sel).first().scrollIntoViewIfNeeded();
+        await dragPts(await mid(sel), await mid(BOX));
+      }
+      // A drag that starts under the chevron picks up the tile there (the list scrolled so a tile sits under it).
+      await page.$eval('.ship-menu-items .ship-menu-list', l => { l.scrollTop = 0; }); await page.waitForTimeout(100);
+      let s = await cue('items');
+      if (s.on) {
+        const under = await page.evaluate(() => { const l = document.querySelector('.ship-menu-items .ship-menu-list'), c = document.querySelector('.ship-menu-items .ship-scroll-cue');
+          for (let y = 0; y < 120; y += 4) { l.scrollTop = y; const r = c.getBoundingClientRect(); if (getComputedStyle(c).display === 'none') return null;
+            const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const tile = t && t.closest('.ship-tile:not(.is-off)');
+            if (tile) return { id: tile.dataset.item, x: r.left + r.width / 2, y: r.top + r.height / 2 }; } return null; });
+        await page.waitForTimeout(100);
+        if (!under) fail('no tile came under the item menu\'s chevron');
+        else {
+          const n = (await page.evaluate(() => GW.ship.bench())).items.length;
+          await dragPts({ x: under.x, y: under.y }, await mid(BOX));
+          const after = await page.evaluate(() => GW.ship.bench());
+          if (after.items.length !== n + 1 || after.items[after.items.length - 1].item !== under.id) fail('a drag from under the chevron did not pick up ' + under.id + ': ' + JSON.stringify(after.items.slice(-2)));
+        }
+      }
+      await page.keyboard.press('Escape');
+      const count = (await page.evaluate(() => GW.ship.bench())).items.length;
+      if (count < 20) fail(`only ${count} items went in the box`);
+      await tap(BOX + ' .box-label .item-icon');
+      if (await page.evaluate(() => GW.ship.menuKind()) !== 'contents') fail('the contents screen did not open');
+      fine(await cue('contents'), `the ${count}-item contents screen`);
+      await shot('contents-cue');
+      // A tap on a ✕ inside the faded edge takes its item out.
+      const x = await page.evaluate(() => { const l = document.querySelector('.ship-menu-contents .ship-menu-list'), xs = [...l.querySelectorAll('.contents-out')], k = 5, r = xs[k].getBoundingClientRect();
+        l.scrollTop += r.top + r.height / 2 - (l.getBoundingClientRect().top + l.clientHeight - 8); return k; });
+      await page.waitForTimeout(150);
+      { const s2 = await cue('contents'), b = await page.locator('.ship-menu-contents .contents-out').nth(x).boundingBox(), lr = await page.locator('.ship-menu-contents .ship-menu-list').boundingBox();
+        if (!s2.more) fail('the contents screen lost its cue mid-list');
+        if (b.y + b.height / 2 < lr.y + lr.height - 24) fail('the ✕ is not in the faded edge');
+        const name0 = await page.$$eval('.ship-menu-contents .contents-name', e => e.map(t => t.textContent));
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(200);
+        const left = (await page.evaluate(() => GW.ship.bench())).items.length;
+        if (left !== count - 1) fail(`a tap on a ✕ in the faded edge did not take its item out (${count} -> ${left})`);
+        const name1 = await page.$$eval('.ship-menu-contents .contents-name', e => e.map(t => t.textContent));
+        if (name1.includes(name0[x])) fail('the wrong item came out'); }
+      await page.$eval('.ship-menu-contents .ship-menu-list', l => { l.scrollTop = l.scrollHeight; }); await page.waitForTimeout(100);
+      none(await cue('contents'), 'the contents screen at its end');
+      await page.keyboard.press('Escape');
+    }
+    console.log(`scroll cue (${name}): ${touch ? 'Rules shows it, hides at the end, back on scroll up; contents and drags through it ok' : 'the Rules tab fits and shows none'}`);
+    await ctx.close();
+  }
+}
+
 // Multi-item orders and the box contents screen (3a), on both layouts.  At 1 and 2 regions: one line per order, a
 // second drop replaces the first, and a tap on the item picture closes the box.  At 3 regions: Gnafrica orders hold 2
 // or 3 different lines and Gnomerica's and Gnohio's 1, no item repeats on a board; drops add in order, the same item
@@ -3015,7 +3283,7 @@ async function boxesCheck(page, errors, name) {
   console.log(`boxes (${name}): 1 and 2 regions plain only; 3 regions box row, swap keeps everything, closed shakes, same type nothing, next box plain, face fits, scoring 15/−3/−3/10/TNP x2, log lines, Rules line, old save`);
 }
 
-// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock multi boxes calm phone
+// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
 // tabs sideways) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
 // commit needs.  calm, phone (the 2g phone polish), and sideways run as passes of their own beside the basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -3387,6 +3655,7 @@ async function mainPass(browser, errors, name, viewport, touch) {
   if (want('fleet')) await fleetCheck(page, errors, name);
   if (want('warn')) await warnCheck(page, errors, name);
   if (want('gnohio')) await gnohioCheck(page, errors, name, touch);
+  if (want('gnafrica')) await gnafricaCheck(page, errors, name, touch);
   if (want('unlock')) await unlockCheck(page, errors, name, touch);
   if (want('multi')) await multiCheck(page, errors, name);
   if (want('boxes')) await boxesCheck(page, errors, name);

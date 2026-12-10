@@ -10,10 +10,12 @@
 //   fakes.webp    a glitter slip beside the elf in his fake truck
 //   gnohio.webp   an open work order for Scissors beside a close crop of the closed box: its label and the SHARP stamp
 //                 (2f; cropped closer in 2g so the stamp reads clearly), Gnohio unlocked
+//   gnafrica.webp an open Gnafrica work order for three things beside a close crop of the open cooler: the last item
+//                 in, its "+2," and the packing peanuts in its cavity (3d), Gnafrica unlocked
 //
 // Needs: Node 18+ and Playwright with Chromium (as the smoke test).  The WebP is made by Chromium's own canvas, so
 // nothing else is needed.  Run from the repo root:  node tools/tutorial-shots.js
-// One picture only (the others stay as they are):  node tools/tutorial-shots.js gnohio
+// One picture only (the others stay as they are):  node tools/tutorial-shots.js gnohio  (or gnafrica)
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -24,8 +26,8 @@ const OUT = path.join(ROOT, 'assets', 'tutorial');
 const QUALITY = 0.82;                 // WebP quality
 fs.mkdirSync(OUT, { recursive: true });
 
-const ONLY = process.argv[2] || null;    // 'gnohio' makes only gnohio.webp
-if (ONLY && ONLY !== 'gnohio') { console.log('Unknown picture: ' + ONLY + ' (only gnohio can be made alone)'); process.exit(1); }
+const ONLY = process.argv[2] || null;    // 'gnohio' makes only gnohio.webp, 'gnafrica' only gnafrica.webp
+if (ONLY && ONLY !== 'gnohio' && ONLY !== 'gnafrica') { console.log('Unknown picture: ' + ONLY + ' (only gnohio or gnafrica can be made alone)'); process.exit(1); }
 
 (async () => {
   const browser = await chromium.launch();
@@ -144,6 +146,7 @@ if (ONLY && ONLY !== 'gnohio') { console.log('Unknown picture: ' + ONLY + ' (onl
   await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 });
   }
 
+  if (!ONLY || ONLY === 'gnohio')
   // 6. Gnohio's rule page (2f): an open work order for Scissors (town only), beside a closed box with the SHARP stamp
   // on it, stamped for its region.  Two regions unlocked, a Gnohio truck, one Gnohio order.  Only Scissors is on the
   // shelf, and in this headless page every Gnohio town buys Scissors, so the order is for Scissors.
@@ -193,6 +196,56 @@ if (ONLY && ONLY !== 'gnohio') { console.log('Unknown picture: ' + ONLY + ' (onl
     const bx = (cx - cw / 2 - room.x) / room.width * 100, by = (cy - ch / 2 - room.y) / room.height * 100;
     const boxShot = await shot(bx, by, cw / room.width * 100, half);
     save('gnohio.webp', await webp([slip, boxShot]));
+  }
+
+  // 7. Gnafrica's rule page (3d): an open Gnafrica work order for three things, beside a close crop of the open cooler
+  // with all three in it: the last one in on top with its "+2," and the packing peanuts in the cavity.  Three regions
+  // unlocked, a Gnafrica truck, one Gnafrica order of three lines.  Only Socks, Cheese, and a Kite are on the shelf, and
+  // every Gnafrica town buys just those, so the order asks for all three.
+  if (!ONLY || ONLY === 'gnafrica') {
+    const THREE = ['socks', 'cheese', 'kite'];
+    await page.evaluate(t => { const s = GW.game.s, P = GW.CONFIG.shipping; s.regions = 3; P.fakes.chance = 0; P.fakes.elfChance = 0;
+      P.orders.count = 1; P.orders.lines.gnafrica = [3, 3]; s.tnpRow = 0; GW.DESTINATIONS.places.forEach(p => { if (p.region === 'gnafrica') p.buys = t.slice(); }); }, THREE);
+    while (await page.evaluate(() => GW.ship.debugFleet()) !== 'gnafrica') await page.evaluate(() => GW.ship.debugNextFleet());
+    let tries = 0;
+    for (;;) {
+      await page.evaluate(t => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = t.includes(it.id) ? 600 : 0; }), THREE);
+      await open();
+      const o = await page.evaluate(() => { const x = GW.ship.orders()[0]; return x ? { region: x.place.region, n: (x.lines || []).length } : {}; });
+      if (o.region === 'gnafrica' && o.n === 3) break;
+      if (++tries > 30) throw new Error('no three-item Gnafrica order came');
+      await tap('.ship-chain');
+      await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 });
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 });
+    }
+    const half = W / 2 / H, sw = 92 * room.height / room.width * half;
+    await tap('.ship-board .ship-slip');
+    await page.waitForTimeout(500);
+    const slip = await shot((100 - sw) / 2, 4, sw, half);
+    await page.click('.slip-stamp-btn[data-verdict="approved"]');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const BOX = '.ship-box:not(.is-stacked)';
+    const ids = await page.evaluate(() => GW.ship.orders()[0].lines.map(l => l.item.id));
+    await tap('.ship-computer');
+    await page.waitForTimeout(300);
+    await page.click('.ship-tab[data-tab="packing"]');
+    await dragTo('.supply-tile[data-supply="box:temp"]', BOX);
+    await dragTo('.supply-tile[data-supply="supply:peanuts"]', BOX);
+    await page.keyboard.press('Escape');
+    await tap('.ship-conveyor');
+    for (const id of ids) await dragTo(`.ship-menu-items .ship-tile[data-item="${id}"]`, BOX);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const got = await page.evaluate(() => GW.ship.bench());
+    if (got.box !== 'temp' || got.state !== 'open' || got.items.length !== 3 || got.inside.join() !== 'peanuts') throw new Error('the cooler is not ready: ' + JSON.stringify(got));
+    // A close crop of the open cooler: its cavity (the last item, its "+2," and the peanuts) a little above center.
+    const b = await page.locator(BOX).boundingBox();
+    const cw = b.width * 1.06, ch = cw / half, cx = b.x + b.width / 2, cy = b.y + b.height * 0.5;
+    const boxShot = await shot((cx - cw / 2 - room.x) / room.width * 100, (cy - ch / 2 - room.y) / room.height * 100, cw / room.width * 100, half);
+    save('gnafrica.webp', await webp([slip, boxShot]));
   }
 
   await browser.close();

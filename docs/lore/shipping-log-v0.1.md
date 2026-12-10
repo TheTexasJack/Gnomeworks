@@ -9,7 +9,7 @@ Every shipped box gets its own log: about 8 entries with a clock time, picked at
 ## How a log is built
 
 1. **Start** (always first, 08:00).
-2. **Road:** 4 or 5 lines, from the box's region's lines (Gnomerica's below, Gnohio's in their own file) and the general lines, no repeats.
+2. **Road:** 4 or 5 lines, from the box's region's lines (Gnomerica's below, Gnohio's and Gnafrica's in their own files) and the general lines, no repeats.
 3. **Packing:** 1 or 2 lines picked from the ones that match the box (only lines whose condition is true).
 4. **End** (always last): the delivery line that matches the box's result.
 5. Times start at 08:00 and step 10 to 50 minutes per line.  The order is shuffled except the start and the end.
@@ -39,6 +39,10 @@ Every shipped box gets its own log: about 8 entries with a clock time, picked at
 ## Road: Gnohio
 
 Gnohio's 16 road lines are in [shipping-log-gnohio-v0.2.md](shipping-log-gnohio-v0.2.md) (approved by Nathan 2026-12-07).  A Gnohio box draws from them and the general lines below, as a Gnomerica box does from its own (in the game since 2d).
+
+## Road: Gnafrica
+
+Gnafrica's 21 road lines are in [shipping-log-gnafrica-v0.1.md](shipping-log-gnafrica-v0.1.md) (approved by Nathan 2026-12-09).  A Gnafrica box draws from them and the general lines below, as Gnomerica's and Gnohio's boxes do from their own (in the game since 3d).
 
 ## Road: anywhere
 
