@@ -1,7 +1,7 @@
 # Work order: Packing Line 3d, Gnafrica's rule page, Gnafrica's road lines, and the menus' scroll cue (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-09.  **Approved by:** (waiting on Nathan; the rule page words, the 21 road lines, and pulling the scroll cue into 3d are approved already, 2026-12-09: "approved.")
+**Status:** Approved
+**Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved."; the rule page words, the 21 road lines, and pulling the scroll cue into 3d were approved before it, also "approved.")
 **Model:** Opus 5.5
 
 ## Goal
