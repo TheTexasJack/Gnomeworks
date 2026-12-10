@@ -1,6 +1,6 @@
 # Work order: Packing Line 3d, Gnafrica's rule page, Gnafrica's road lines, and the menus' scroll cue (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved."; the rule page words, the 21 road lines, and pulling the scroll cue into 3d were approved before it, also "approved.")
 **Model:** Opus 5.5
 
@@ -106,3 +106,13 @@ Packing Line menus now show when there is more to scroll.
 - The arrow never gets in the way.  Taps and drags under it reach the menu as before.  With reduced motion or Calm motion it holds still.
 - Gnafrica's How to Ship page and its own Shipping Log lines are ready for when Gnafrica opens.  Nothing changes in play yet.
 ```
+
+## Review (Claudia, 2026-12-09)
+
+Accepted as built, with one detail for the next polish order.  Pulled draft.115, read the Result, and ran `ONLY=tabs,gnafrica` in the cloud (the Rules tab's overflow depends on fonts): **all clear**.  The phone's Rules tab shows the cue at 390 x 844, hides it at the end, and brings it back on a scroll up; drags and the contents screen's ✕ still work through it; the desktop Rules tab fits and shows none.  Gnafrica's card (inline on desktop, next on the phone), the book's page 7 of 7, and the road lines (21 in `log.road.gnafrica`, word for word) check out.
+
+- **Screenshots** (made here): the phone's Rules tab with the cue and at its end (the cooler's line and icon read well), the phone card's Gnafrica page, and a Gnafrica box's log with its road lines and the "plain box baked" line.
+- **Calls 1 and 2 (the fade by transparency, the outlined chevron): stand.**
+- **Call 3 (the picture's items): fix in the next polish order.**  The picture's Sockarillo work order asks for Wedge of Cheese and Kite, which Sockarillo does not buy (its Factory Imports are Socks, Work Boot, and Bathtub, plus any Bathroom item; Kite is Flybar's).  Nathan's tiny details rule: the teaching picture should show an order the game could really deal.  Claudia's pick: Socks, Toilet Paper, and Toothbrush, all Sockarillo-buyable and none needing a sticker or stamp, so call 3's reason holds.
+- **Release note:** checked against releases/README.md.  New only, 723 characters.  Fine as written.
+- **Before 3e turns Gnafrica on:** Nathan's phone test of Gnafrica through the debug bar, since 3e makes it live for testers (CLAUDE.md: show Nathan before anything big goes live).  Its findings and call 3's fix go in one polish order, 3d.1, then 3e.

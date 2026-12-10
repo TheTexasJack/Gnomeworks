@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-09, at v0.2.0-draft.115 (3d, built).  Next: Claudia's review of 3d, then 3e.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-09, at v0.2.0-draft.115 (3d, reviewed).  Next: Nathan's phone test of Gnafrica (debug bar), then 3d.1 (its findings and the tutorial picture's items), then 3e.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -17,7 +17,9 @@ Last updated 2026-12-09, at v0.2.0-draft.115 (3d, built).  Next: Claudia's revie
     - [x] 3a.1 (draft.112): contents screen and slip polish from the review (the ✕ on a tap, a whole 3-item box on the phone, whole slip lines, the "and 2 more" gap).  Built by Claude Code 2026-12-09; reviewed by Claudia.
     - [x] 3b (draft.113): Gnafrica's truck, driver, fake truck, and elf, placed on desktop and phone (like 2b); with 3 regions each trip's truck comes from any of the three.  Built by Claude Code 2026-12-09; reviewed by Claudia; waits on Nathan's phone test (the driver's 1.12 height is a draft).
     - [x] 3c (draft.114): the cooler, the box row in the Packing tab, and "Wrong box," from 3 regions (debug only).  Built by Claude Code 2026-12-09; reviewed by Claudia.
-    - [x] 3d (draft.115): Gnafrica's rule page and road lines (the words and road lines approved 2026-12-09), plus the menus' scroll cue.  Built by Claude Code 2026-12-09; waiting on Claudia's review.
+    - [x] 3d (draft.115): Gnafrica's rule page and road lines (the words and road lines approved 2026-12-09), plus the menus' scroll cue.  Built by Claude Code 2026-12-09; reviewed by Claudia.
+    - [ ] **Nathan's phone test of Gnafrica** through the debug bar (`?ship=1&debug=1`, "Unlock next region" to 3), and the driver's 1.12 height.
+    - [ ] 3d.1: the phone test's findings, and the tutorial picture's Sockarillo order (Cheese and Kite, which Sockarillo does not buy; Claudia's pick: Socks, Toilet Paper, Toothbrush).
     - [ ] **Next: Gnafrica.**  The packing order display is approved (2026-12-09).  3a is built (draft.111), then the rest of the build in small orders: 3a multi-item orders and the box contents screen, 3b the placement pass, 3c the box row and the cooler, 3d the rule page and road lines, 3e the real unlock.
     - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i review, not approved): a scroll cue on the Rules page (its last line, Gnohio's rule, is cut on a phone), the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass and the faster smoke test are done (2i, 2h).
     - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
