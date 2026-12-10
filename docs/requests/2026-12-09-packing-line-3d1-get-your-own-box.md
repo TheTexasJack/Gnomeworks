@@ -1,7 +1,7 @@
 # Work order: Packing Line 3d.1, players get their own box (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-09, from Nathan's phone test of Gnafrica.  **Approved by:** (waiting on Nathan; Claudia's six drafts below are approved already, 2026-12-09: "these are approved.")
+**Status:** Approved
+**Written by:** Claudia, 2026-12-09, from Nathan's phone test of Gnafrica.  **Approved by:** Nathan, 2026-12-09 ("approved."; Claudia's six drafts below were approved before it, "these are approved.")
 **Model:** Opus 5.5
 
 ## Goal
