@@ -1,6 +1,6 @@
 # Work order: Packing Line 3b, Gnafrica's truck, driver, fake truck, and elf (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("very good.  good we caught that.  Approved.")
 **Model:** Opus 5.5
 
@@ -112,3 +112,13 @@ Gnafrica's delivery crew is ready for the Packing Line.  Nothing changes in play
 - Gnafrica's truck, driver, and their TNP look-alikes are parked and placed on desktop and phone.  Once Gnafrica opens, each truck that backs in can come from Gnomerica, Gnohio, or Gnafrica.
 - The Gnafrica driver stands a little taller than the drivers before him.
 ```
+
+## Review (Claudia, 2026-12-09)
+
+Accepted as built.  Pulled draft.113, read the diff (config, six game copies, docs, and the smoke test; no game code, since 2b's fleet code already reads every entry), and ran `ONLY=fleet` in the cloud: **all clear**, 134 s.  The cloud measures the Gnafrica driver 136.8 px tall against Gnohio's 131.9 and the truck 218.5 px against 214.3, with the hand tag inside the room.
+
+- **Screenshots** (made here): both layouts, Day and Night, beside Gnohio's pair.  The Gnafrica truck parks on the same spots and reads as its own truck, the driver reads taller and fits the doorway, the elf's hat meets the driver's hat line, and the happy poses keep their feet.
+- **Call 1 (`xTo` moved 3 px so the painted rear lines up): stands.**  The same treatment the lineup has had all along.
+- **Call 2 (no fit for the fake truck at 97.8%): stands.**  The best shift moved it under a pixel.
+- **Call 3 (1.12):** Nathan judges it on his phone.  Claudia's note: at 0.04 a region, region 10's driver would stand 1.36 times Gnomerica's, so the later regions will likely level off.
+- **Release note:** checked against releases/README.md.  New only, 405 characters.  One wording note for Nathan: "TNP look-alikes" names the fake trucks, which players are meant to spot on their own; a line without it is offered in the chat.
