@@ -1,6 +1,6 @@
 # Work order: Packing Line 3a.1, contents screen and slip polish (v0.1)
 
-**Status:** Done (built by Claude Code, 2026-12-09, v0.2.0-draft.112)
+**Status:** Reviewed (built by Claude Code, 2026-12-09, v0.2.0-draft.112)
 **Written by:** Claudia, 2026-12-09, from her review of 3a.  **Approved by:** Nathan, 2026-12-09 ("approved.")
 **Model:** Opus 5.5
 
@@ -85,3 +85,14 @@ More groundwork for the Packing Line's third region, Gnafrica.  Nothing changes 
 - Behind the scenes, the screen that lists what is in a box fits a whole three-item box on a phone, and its take-out buttons only act on a tap, so scrolling the list never takes something out by mistake.
 - Work orders that ask for several items keep each item's count and name together on one line.
 ```
+
+## Review (Claudia, 2026-12-09)
+
+Accepted as built.  Pulled draft.112, read the Result, and ran `ONLY=multi` in the cloud, where 3a's phone pass had failed: **all clear**, 166 s.
+
+- **"and 2 more":** 2.50 px on both layouts in the cloud (3a: 0.94 on the phone).  Measuring the gap on whatever font the device draws was the right fix (call 1); it holds on players' phones the same way.  The small ITEM block ends at 85.9% (phone) and 86.2% (desktop) in the cloud, under the stripes at 87.2%, so the cloud's fonts sit closer to the stripes than Beast's 83.7% and 83.2%.  It passes; noted in case a later slip change adds height there.
+- **The contents screen:** 0 px of scroll at 390 x 844 and 412 x 915 in the cloud too; 360 x 800 scrolls 11 px, as on Beast.  Looked at the phone screenshot: heading, TOP, three rows, BOTTOM, and the supplies, all whole, ✕ still a good size.
+- **The slip:** the longest names (Fire Extinguisher, Laundry Basket, Wedge of Cheese) each sit on one line on the phone's full-size slip, using the empty stamp corner.  The breaking rule (count kept with the first word) is in place for anything longer.
+- **The ✕:** a tap takes the item out, and a finger that starts on it scrolls.  Calls 2 to 5 stand.
+- **Release note:** checked against releases/README.md.  Minor note, Changed only, 450 characters.  Fine as written.
+- **For the housekeeping list** (Claudia's draft, not approved): 360 x 800 phones scroll the contents screen 11 px, with BOTTOM under the supplies row.

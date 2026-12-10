@@ -18,7 +18,7 @@ Players and testers.  Write for someone who has never seen the code.  Say what t
 
 ## Format
 
-Discord markdown, under 2000 characters so it fits in one post:
+Discord markdown, under 2000 characters so it fits in one post (Nathan has Nitro, which allows 4000, and keeps the limit at 2000 on purpose, 2026-12-09: "we don't need bloated release notes"):
 
 ```
 **<Project> v<X.Y.Z>** (<date>)
