@@ -1,7 +1,7 @@
 # Work order: Packing Line 3f, housekeeping (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-10, from the 2i and 3e reviews and the Calm motion review.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-10, from the 2i and 3e reviews and the Calm motion review.  **Approved by:** Nathan, 2026-12-10 ("approved.")
 **Model:** Opus 5.5
 
 ## Goal
@@ -12,7 +12,7 @@ Four small fixes before the producers start: the smoke test gets fast again, one
 
 - The housekeeping order was offered "whenever Nathan wants it" (HANDOFF, from the 2i review); Nathan, 2026-12-10, after 3e: "ok.  hit me with it".
 - Review rule (2026-12-08): "don't waste resources doing something twice if it isn't needed."  A 21-minute smoke test on every build is the same waste in the other direction.
-- **Claudia's drafts (2026-12-10, approved with this order):**
+- **Claudia's drafts (2026-12-10, approved with this order, Nathan: "approved."):**
     1. **The smoke test, back near its 2h time.**  3e took a full run on Beast from about 11 minutes to 21, mostly from about 19 extra played shifts per layout in `unlockCheck`.  Each path still gets played once in full; repeats get set up through the save in place of played shifts.  Target: 13 minutes or less on Beast, with every check 3e added still checking the same thing.
     2. **"ELECTRONICS stamp" fits its tile** on the Stickers tab at 412 px wide (it runs past the tile's edges; Claude Code's note in 2i).  It shrinks to fit or takes two lines, whichever reads better at 412, 390, and 360; the other three Stickers tiles keep their size.
     3. **The map viewer's progress tag is smaller on phones.**  Gnohio's tag (2e) and Gnafrica's (3e) cover most of their region on a phone and sit 14 px or so from the screen's left edge.  Draft: a phone font size of its own in config (draft 13 px, desktop stays 15), with each region's spot nudged if needed so the tag sits at least 16 px from either screen edge on a 390 px phone.
