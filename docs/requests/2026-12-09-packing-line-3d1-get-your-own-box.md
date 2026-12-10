@@ -1,6 +1,6 @@
 # Work order: Packing Line 3d.1, players get their own box (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-09, from Nathan's phone test of Gnafrica.  **Approved by:** Nathan, 2026-12-09 ("approved."; Claudia's six drafts below were approved before it, "these are approved.")
 **Model:** Opus 5.5
 
@@ -63,3 +63,60 @@ From 3 unlocked regions, no box comes out on its own.  The bench stays empty unt
 - The smoke test passes, the screenshots exist, and the release note is in `docs/releases/`.
 
 ## Result (filled in by Claude Code)
+
+Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-09 to 10, as **v0.2.0-draft.116**.  **Build time:** about 42 minutes, 23:55 to 00:37 CST, of which about 32 minutes were the smoke test running: one targeted run before the test changes (`ONLY=regionOrder,fleet,gnafrica,unlock,multi,boxes,tabs`, 2 min, stopping at the first 3-region check that expected a box on its own), one after (`ONLY=fleet,gnafrica,unlock,multi,boxes,tabs`, 10.6 min, two problems below), one `ONLY=gnafrica` (26 s), and the full run: **All clear**, 1137 s.  Docs were written during the runs.  No background shell is left running.
+
+**What was built** (every number and word in `js/config.js`):
+
+- **No box on its own from 3 regions:** `CONFIG.shipping.pack.fetch: { from: 3, pad: 25 }`.  `fetchOn()` = a choice of box (`boxChoice()`) and `from` reached.  Then `nextBox()` does nothing, so the bench stays empty at the start of a trip, on an APPROVED stamp, and after each hand-off.  `syncBox()` is unchanged otherwise: a box whose order stops being APPROVED goes away, and an empty open box moves to the leftmost APPROVED order.  Below 3 regions `nextBox()` calls the same code as at draft.115 (now `placeBox('plain')`).
+- **Getting a box:** in `menuUp()`, a box tile dropped with no bench box inside `overBench()` (the box's square canvas on that layout, grown 25% on each side) calls `placeBox(id)`: that box, open and empty, for the leftmost APPROVED order, with the same pop-in (none with Calm motion), the supply pat, and the tutorial's `pack` page due.  With no APPROVED order waiting it returns false and the tile springs back like any tile; anywhere else it springs back too.  With a box on the bench the 3c drop is untouched (swap, the closed box's shake, the same type does nothing).
+- **The hint:** `wantsBox()` (from 3 regions, the trip here, no bench box, an APPROVED order waiting) shows the new `.ship-box-tag` ("Get a box from the computer!", `tips.box`) and the computer's screen glow, the same glow it uses for its stamp tip.  Both are `.ship-tip`, so instructions off hides them.  The belt tip already waited for a box.
+- **Where the tag sits** (`layouts.<layout>.boxTag`, [left, center y, width] in % of the room, the belt tag's look):
+    - Desktop: `[2, 64, 28.5]`, right under the computer, at x 2.0 to 30.5% and y 60.2 to 67.8% of the room.  Clear of the board, the clipboards, the bench, and the driver.  The supplies menu covers it while open (the menu is drawn above the room's tags), so it never sits on the menu.
+    - Phone: `[3, 64.6, 58]`, under the computer and the clipboards, on the back edge of the empty bench, at x 3.0 to 61.0% and y 62.2 to 67.0%.  Clear of the board, the clipboards, the computer, the driver, and the menus (they cover the room's top 38%).
+    - The smoke test checks both: no overlap with the board, the clipboards, the computer, or the driver, and inside the room.
+- **The rule page** (`gnafrica-cooler`): the approved text, word for word; id, title, picture, and alt unchanged.
+- **Test hooks:** `GW.ship.fetchOn()`, `wantsBox()`, `wantedBox()` (the type the waiting order needs), `benchSpot()` (the empty bench's canvas on screen).
+
+Scoring is unchanged: an APPROVED order with no box handed over scores "Not packed."  TNP trips work the same way (the player gets a box for the elf's order).  Nothing changed with 1 or 2 regions, the tutorial picture, the box face, scoring, or the road lines.  3e is not started.  Nothing was installed.
+
+**Smoke test** (`node tools/smoke-test.js`, All clear, 1137 s):
+
+- **New `getBox(page, id)`:** while the bench waits, it opens the supplies menu, taps Packing, drags the box tile (default: the type the order needs) onto the bench with the mouse, and closes the menu; below 3 regions it does nothing.  Used where checks pack at 3 or more regions: `fleetCheck` (`packSoft`, which no longer swaps in the cooler, and the elf's box), `tabsCheck` (10 regions), `gnafricaCheck` (the real Gnafrica box), `cueCheck` (the 20-item box), `multiCheck` (its `approve`; its scoring trips no longer drag the Cooler in), `unlockCheck` (`pack`), and `boxesCheck`'s scoring trips (the Cooler or the Plain box tile straight onto the bench).
+- **`boxesCheck` adds:**
+    - 1 and 2 regions: getting your own box is off; a plain box comes out open on the APPROVED stamp and again after the hand-off; no hint.
+    - 3 regions: no box at the start of the trip, no hint with no APPROVED order; a Cooler tile with no APPROVED order springs back; after an APPROVED stamp the bench stays empty, the tag shows with its words and the computer glows, the belt tip waits; with instructions off both hide; a second APPROVED stamp brings no box; a Plain box tile dropped on the driver springs back; dropped on the bench it lands open and empty for order 0, pops in, the hint goes, and the belt tip shows; the Cooler tile does the same in the scoring trips.  Swapping, the closed box's shake, and the same type are 3c's checks, unchanged.  After the cooler's hand-off the bench stays empty and the hint shows for the second order, which then scores "Not packed" with no box.
+- **Changed:** `gnafricaCheck`'s real Gnafrica shift now tries up to 20 trips (was 10).
+
+**Problems found on the way:** the second targeted run had two.  (1) My new "Not packed" check also asked that the first order score right, but that box holds three items picked for the face test, so it rightly scores "Missing item."  The check now looks only at the second order.  (2) `gnafricaCheck` found no Gnafrica road line in 10 real shifts on desktop.  It passed on the next run on both layouts with the cooler.  It needs a random Gnafrica order (about 1 in 3) whose log draws a Gnafrica road line (about 5 in 6), so 10 tries miss about 1 time in 27.  This was there before 3d.1.  20 tries miss about 1 time in 700.
+
+**Screenshots** (`tools/out/`, Day, 3 regions, `<name>` = `desktop` (1400 x 900) and `phone` (390 x 844)):
+
+- `3d1-<name>-empty-bench.png`: the empty bench, the hint tag, and the glowing computer.
+- `3d1-<name>-dragging-box.png`: the Packing tab with the Plain box tile being dragged to the bench.
+- `3d1-<name>-box-landed.png`: the plain box on the bench, open and empty, the belt tip showing.
+- `3d1-<name>-rule-page.png`: the How to Ship book's Gnafrica page with its new text (fits on the phone with no scrolling).
+
+**Calls (my picks are in place):**
+
+1. **The computer's glow** is the screen glow it already uses for "stamp the closed box."  Each glow means "tap the computer," so one glow serves both.
+2. **The tag stays up while the supplies menu is open.**  On desktop the menu covers it; on the phone it shows below the menu, by the bench it points to.  Hiding it while the menu is open is a one-line change if Nathan prefers.
+3. **The drop target** is the box's own spot, grown 25% on each side (`fetch.pad`), wider than the 12% a box gives for supplies (`dropPad`), since the bench is empty and nothing else there takes drops.
+4. **No drop glow on the empty bench** while a tile is over it.  The box pops in when it lands, and the order did not ask for one.
+5. **A sound:** the box landing plays the supply pat, as a swap does.
+6. **The phone tag is a little narrower** than the belt's (58% of the room against 62%), so it stays clear of the truck's edge; its words are about 6% smaller.
+
+**Release note** (`docs/releases/v0.2.0-draft.116.md`, 640 characters):
+
+```
+**Gnomeworks v0.2.0-draft.116** (2026-12-10)
+Gnafrica's packers will pick their own boxes.  Nothing changes in play yet.
+
+**New**
+- Once Gnafrica opens, no box is waiting on the bench.  Tap the computer and drag the Plain box or the Cooler from Packing onto the bench, so the box is always your choice.
+- While an approved order waits for its box, the computer glows and a tag reads "Get a box from the computer!"
+- Picked the wrong one?  Drag the other box onto it to swap.  Everything inside moves over.
+- Gnafrica's How to Ship page explains the new step.
+- Gnomerica and Gnohio work as before: the plain box still comes out on its own.
+```
+

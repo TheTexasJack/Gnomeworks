@@ -542,6 +542,27 @@ async function handToDriver(page) {
   await page.mouse.up();
 }
 
+// Getting your own box (3d.1): from pack.fetch.from regions no box comes out on its own.  While the bench waits for
+// one, this opens the supplies menu on its Packing tab, drags box tile `id` (default: the type the waiting order needs)
+// onto the empty bench with the mouse, and closes the menu.  Returns the type it got, or null when none was waiting.
+async function getBox(page, id) {
+  if (!await page.evaluate(() => GW.ship.wantsBox())) return null;
+  id = id || await page.evaluate(() => GW.ship.wantedBox());
+  const click = async sel => { const b = await page.locator(sel).first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(120); };
+  if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') await click('.ship-computer');
+  if (await page.evaluate(() => GW.ship.supplyTab()) !== 'packing') await click('.ship-menu-supplies .ship-tab[data-tab="packing"]');
+  await dragTile(page, `.ship-menu-supplies .supply-tile[data-supply="box:${id}"]`, await page.evaluate(() => GW.ship.benchSpot()));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(80);
+  return await page.evaluate(() => GW.ship.bench().box);
+}
+// Drags a menu tile (by selector) with the mouse to the middle of rect `to` ({ x, y, width, height } on screen).
+async function dragTile(page, sel, to) {
+  const a = await page.locator(sel).first().boundingBox(), x0 = a.x + a.width / 2, y0 = a.y + a.height / 2, x1 = to.x + to.width / 2, y1 = to.y + to.height / 2;
+  await page.mouse.move(x0, y0); await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8);
+  await page.mouse.up(); await page.waitForTimeout(120);
+}
+
 // Opens order i's slip full size, taps its APPROVED or DENIED button, and closes the slip (1l).
 async function stampSlip(page, i, v) {
   const slip = page.locator('.ship-board .ship-slip').nth(i), b = await slip.boundingBox();
@@ -879,6 +900,7 @@ async function tabsCheck(browser, errors) {
     { const b = await page.locator('.ship-board .ship-slip').nth(0).boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(250);
       const btn = await page.locator('.ship-slip-view .slip-stamp-btn[data-verdict="approved"]').boundingBox(); await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2);
       await page.waitForTimeout(350); await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
+    await getBox(page);                                   // 10 regions: the player gets the box (3d.1)
     await tap('.ship-computer');
     if (await tab() !== 'packing') fail('with an open box the menu opened on ' + await tab());
     await tap('.ship-tab[data-tab="stamps"]');
@@ -1598,10 +1620,9 @@ async function fleetCheck(page, errors, name) {
     await page.mouse.up(); };
   // The bench box packed right for a Soft order (the item and peanuts, closed, the order's region stamp), then handed over.
   const packSoft = async () => {
+    await getBox(page);                                   // from 3 regions the box the order needs, from the Packing tab (3d.1; the cooler for Gnafrica, 3c)
     const o = await page.evaluate(() => { const x = GW.ship.orders()[GW.ship.activeOrder()]; return { it: x.item.id, reg: x.place.region }; });
     await tap('.ship-conveyor'); await drag(`.ship-menu-items .ship-tile[data-item="${o.it}"]`); await page.keyboard.press('Escape');
-    const nb = await page.evaluate(r => GW.ship.boxChoice() ? GW.ship.needBox(r) : 'plain', o.reg);   // the cooler for Gnafrica (3c)
-    if (nb !== 'plain') { await tap('.ship-computer'); await drag(`.supply-tile[data-supply="box:${nb}"]`); await page.keyboard.press('Escape'); await page.waitForTimeout(100); }
     await tap('.ship-computer'); await drag('.supply-tile[data-supply="supply:peanuts"]'); await page.keyboard.press('Escape');
     await tap('.ship-box:not(.is-stacked)');
     await tap('.ship-computer'); await drag(`.supply-tile[data-supply="stamp:${o.reg}"]`); await page.keyboard.press('Escape');
@@ -1705,6 +1726,7 @@ async function fleetCheck(page, errors, name) {
     if (!near(gC.driver.t - gC.tag.b, gB.driver.t - gB.tag.b, tol)) fail(`the hand tag does not follow the ${nm} elf`);
     await shots2(id + '-elf-grumpy');
     await stampSlip(page, 0, 'approved');
+    await getBox(page);                                   // 3d.1
     { const it = await page.evaluate(() => GW.ship.orders()[0].item.id);
       await tap('.ship-conveyor'); await drag(`.ship-menu-items .ship-tile[data-item="${it}"]`); await page.keyboard.press('Escape');
       await tap('.ship-box:not(.is-stacked)'); await handToDriver(page); await page.waitForTimeout(600); }
@@ -2042,6 +2064,7 @@ async function unlockCheck(page, errors, name, touch) {
     await page.mouse.up(); };
   // One Soft order: right = the item, peanuts, closed, its stamp; wrong leaves the peanuts out.
   const pack = async right => {
+    await getBox(page);                                   // from 3 regions (3d.1)
     const o = await page.evaluate(() => { const x = GW.ship.orders()[GW.ship.activeOrder()]; return { it: x.item.id, reg: x.place.region }; });
     await tap('.ship-conveyor'); await drag(`.ship-menu-items .ship-tile[data-item="${o.it}"]`); await page.keyboard.press('Escape');
     if (right) { await tap('.ship-computer'); await drag('.supply-tile[data-supply="supply:peanuts"]'); await page.keyboard.press('Escape'); }
@@ -2476,6 +2499,7 @@ async function gnafricaCheck(page, errors, name, touch) {
   await page.waitForTimeout(200);
   { const b = await bookEnd(7); if (b.page !== PID || b.count !== '7 / 7') fail('the book does not end on the gnafrica page: ' + JSON.stringify(b)); }
   await both('book-gnafrica');
+  await page.screenshot({ path: path.join(OUT, `3d1-${name}-rule-page.png`) });     // the page's new text (3d.1)
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   await leaveView(); await enter();
   if (await cur() !== null) fail('the page showed again after it was seen');
@@ -2502,12 +2526,13 @@ async function gnafricaCheck(page, errors, name, touch) {
   await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });
   await page.evaluate(() => { const P = GW.CONFIG.shipping; P.orders.count = 1; GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 400; }); });
   let logged = null;
-  for (let t = 0; t < 10 && !logged; t++) {
+  for (let t = 0; t < 20 && !logged; t++) {      // 20 tries (3d.1): about 1 in 3 orders is Gnafrica's, and its log draws a road line about 5 times in 6
     await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(200);
     const o = await page.evaluate(() => { const x = GW.ship.orders()[0]; return { reg: x.place.region, item: x.item.id }; });
     if (o.reg === 'gnafrica') {
       await stampSlip(page, 0, 'approved');
+      if (await getBox(page) !== 'temp') fail('the Cooler tile did not put a cooler on the bench: ' + JSON.stringify(await page.evaluate(() => GW.ship.bench())));   // 3d.1
       await tap('.ship-conveyor');
       const sel = `.ship-menu-items .ship-tile[data-item="${o.item}"]`;
       await toTab(page, sel); await page.locator(sel).first().scrollIntoViewIfNeeded();
@@ -2524,7 +2549,7 @@ async function gnafricaCheck(page, errors, name, touch) {
     const lines = (await page.evaluate(() => (GW.game.s.lastShift.rows[0] || {}).log || [])).map(x => x[1]);
     if (has(lines, L.road.gnafrica)) logged = lines;
   }
-  if (!logged) fail('no real Gnafrica box got a Gnafrica road line in 10 shifts');
+  if (!logged) fail('no real Gnafrica box got a Gnafrica road line in 20 shifts');
   else {
     await tap('.ship-clip-log'); await page.waitForTimeout(200);
     await tap('.ship-log .log-row'); await page.waitForTimeout(250);
@@ -2618,6 +2643,7 @@ async function cueCheck(browser, errors) {
       await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => fail('the driver did not arrive'));
       await page.waitForTimeout(200);
       await stampSlip(page, 0, 'approved');
+      await getBox(page);                                 // 3d.1
       await tap('.ship-conveyor');
       const twenty = await page.$$eval('.ship-menu-items .ship-tile:not(.is-off)', t => t.slice(-20).map(x => x.dataset.item));   // from the end, so the tiles near the top are not in the box
       for (const id of twenty) {
@@ -2720,6 +2746,7 @@ async function multiCheck(page, errors, name) {
     await page.waitForTimeout(250);
     const btn = await page.locator('.ship-slip-view .slip-stamp-btn[data-verdict="approved"]').boundingBox(); await page.mouse.click(btn.x + btn.width / 2, btn.y + btn.height / 2);
     await page.waitForTimeout(350); await page.keyboard.press('Escape');
+    await getBox(page);                                   // from 3 regions the player gets the box the order needs (3d.1)
   };
   const send = async () => { await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail('no report card')); };
   const closeCard = async () => { await page.keyboard.press('Escape'); await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {}); };
@@ -2941,7 +2968,7 @@ async function multiCheck(page, errors, name) {
     await arrive(); await approve();
     const before = await page.evaluate(() => Object.assign({}, GW.game.s.items));
     await drop(dropIds);
-    await supply(['box:temp', 'supply:peanuts', 'supply:bubble']);    // Gnafrica's orders go in the cooler (3c)
+    await supply(['supply:peanuts', 'supply:bubble']);    // approve() got the cooler Gnafrica's orders need (3c, 3d.1)
     await tapBoxEdge();
     await supply(marks.concat(['stamp:gnafrica']));
     const box = (await bench()).items;
@@ -3036,6 +3063,7 @@ async function boxesCheck(page, errors, name) {
     await page.mouse.up(); await page.waitForTimeout(120);
   };
   const shot = f => page.screenshot({ path: path.join(OUT, `3c-${name}-${f}.png`) });
+  const shot1 = f => page.screenshot({ path: path.join(OUT, `3d1-${name}-${f}.png`) });
   const cdp = await page.context().newCDPSession(page);
   const closeup = async (sel, scale = 4) => {
     const b = await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
@@ -3097,6 +3125,21 @@ async function boxesCheck(page, errors, name) {
     if (!r.row.ok || r.stonks - s0 !== r.right || r.row.box !== 'plain') fail(`with ${regs} region(s) a right box scored ${r.stonks - s0} ${JSON.stringify(r.row.why)} in a ${r.row.box} box`);
     await closeCard();
   }
+  // 3d.1: with 1 and 2 regions the plain box still comes out on its own, for the first APPROVED order and after each
+  // hand-off, and the box hint never shows.
+  for (const regs of [1, 2]) {
+    await page.evaluate(r => { GW.game.s.regions = r; }, regs);
+    await full(); await setup(regs === 1 ? 'gnomerica' : 'gnohio', ['socks', 'salt'], 2);
+    await arrive();
+    if (await page.evaluate(() => GW.ship.fetchOn() || GW.ship.wantsBox())) fail(`with ${regs} region(s) getting your own box is on`);
+    await approve(0); await approve(1);
+    { const b = await bench(); if (b.box !== 'plain' || b.state !== 'open') fail(`with ${regs} region(s) no plain box came out on the APPROVED stamp: ` + JSON.stringify(b)); }
+    if (await page.isVisible('.ship-box-tag')) fail(`with ${regs} region(s) the box hint shows`);
+    await drop(['socks']); await tapBoxEdge(); await handToDriver(page); await page.waitForTimeout(800);
+    { const b = await bench(); if (b.box !== 'plain' || b.state !== 'open' || b.items.length) fail(`with ${regs} region(s) no plain box came out after the hand-off: ` + JSON.stringify(b)); }
+    if (await page.isVisible('.ship-box-tag')) fail(`with ${regs} region(s) the box hint shows after the hand-off`);
+    await send(); await closeCard();
+  }
   // A plain box at 2 regions never scores "Wrong box", whatever the order's region (only Gnafrica's need the cooler).
   { const w = await page.evaluate(() => { const R = GW.CONFIG.shipping.score.reasons, d = GW.econ.itemDef, o = { place: { name: 'Flybar', region: 'gnafrica' }, lines: [{ item: d('socks'), qty: 50 }] };
       const seen = {}; for (let k = 0; k < 30; k++) GW.ship.testLog(o, { items: [{ item: 'socks', count: 50 }], inside: ['peanuts'], outside: [], stamp: 'gnafrica', box: 'plain' }, true, []).forEach(l => { seen[l[1]] = true; });
@@ -3111,8 +3154,52 @@ async function boxesCheck(page, errors, name) {
     return GW.DESTINATIONS.places.map(p => p.name).sort((a, b) => cx.measureText(b).width - cx.measureText(a).width)[0]; });
   await full(); await setup('gnafrica', ['socks', 'salt', 'scissors', 'bucket', 'cheese', 'printer'], 2, 3);   // two 3-item orders
   await page.evaluate(t => { GW.DESTINATIONS.places.forEach(p => { if (p.region === 'gnafrica') p.name = t; }); }, longTown);
-  await arrive(); await approve(0); await approve(1);
-  if ((await bench()).box !== 'plain') fail('at 3 regions the bench box came out ' + (await bench()).box);
+  await arrive();
+  // ---- 3 regions: getting your own box (3d.1) ----
+  const hint = () => page.evaluate(() => { const v = q => { const e = document.querySelector(q); return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; };
+    return { tag: v('.ship-box-tag'), glow: v('.ship-screen-glow'), belt: v('.ship-belt-tag'), want: GW.ship.wantsBox(), box: GW.ship.bench().box,
+      text: document.querySelector('.ship-box-tag').textContent }; });
+  const benchAt = () => page.evaluate(() => GW.ship.benchSpot());
+  const tipBox = await page.evaluate(() => GW.CONFIG.shipping.tips.box);
+  if (!await page.evaluate(() => GW.ship.fetchOn())) fail('at 3 regions getting your own box is off');
+  { const h = await hint(); if (h.box || h.tag || h.glow || h.want) fail('the start of a 3-region trip: ' + JSON.stringify(h)); }
+  // With no APPROVED order a box tile dropped on the bench springs back.
+  await openSupplies(); await tap('.ship-tab[data-tab="packing"]');
+  await dragTile(page, '.supply-tile[data-supply="box:temp"]', await benchAt());
+  await page.keyboard.press('Escape');
+  if ((await bench()).box) fail('a Cooler tile with no APPROVED order put a box on the bench');
+  await approve(0);
+  { const h = await hint(); if (h.box || !h.tag || !h.glow || h.belt || !h.want || h.text !== tipBox) fail('an APPROVED order on the empty bench: ' + JSON.stringify(h)); }
+  // Where the tag sits: clear of the board, the clipboards, and the driver.
+  { const g = await page.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), t = r('.ship-box-tag'), room = r('#ship'),
+      hit = q => [...document.querySelectorAll(q)].some(e => { const b = e.getBoundingClientRect(); return b.width && !(b.right <= t.left || b.left >= t.right || b.bottom <= t.top || b.top >= t.bottom); });
+      return { at: [((t.left - room.left) / room.width * 100).toFixed(1), ((t.top - room.top) / room.height * 100).toFixed(1), ((t.right - room.left) / room.width * 100).toFixed(1), ((t.bottom - room.top) / room.height * 100).toFixed(1)],
+        hits: ['.ship-board', '.ship-clip', '.ship-driver img', '.ship-computer'].filter(hit), inRoom: t.left >= room.left && t.right <= room.right && t.top >= room.top && t.bottom <= room.bottom }; });
+    if (g.hits.length || !g.inRoom) fail('the box tag overlaps ' + g.hits.join() + (g.inRoom ? '' : ' or leaves the room'));
+    console.log(`boxes (${name}): box tag at x ${g.at[0]} to ${g.at[2]}%, y ${g.at[1]} to ${g.at[3]}% of the room, clear of the board, clipboards, computer, and driver`); }
+  await page.evaluate(() => document.documentElement.classList.add('no-hints'));
+  { const h = await hint(); if (h.tag || h.glow) fail('the box hint showed with instructions off: ' + JSON.stringify(h)); }
+  await page.evaluate(() => document.documentElement.classList.remove('no-hints'));
+  await shot1('empty-bench');
+  await approve(1);
+  if ((await bench()).box) fail('a second APPROVED stamp put a box on the bench');
+  // Dropped anywhere else (on the driver) the tile springs back.
+  await openSupplies(); await tap('.ship-tab[data-tab="packing"]');
+  await dragTile(page, '.supply-tile[data-supply="box:plain"]', await page.locator('.ship-driver img').boundingBox());
+  if ((await bench()).box) fail('a Plain box tile dropped on the driver put a box on the bench');
+  // The plain box tile onto the bench, with a screenshot mid-drag: an open, empty plain box for the leftmost APPROVED order.
+  { const a = await page.locator('.supply-tile[data-supply="box:plain"]').boundingBox(), to = await benchAt(), x0 = a.x + a.width / 2, y0 = a.y + a.height / 2, x1 = to.x + to.width / 2, y1 = to.y + to.height / 2;
+    await page.mouse.move(x0, y0); await page.mouse.down();
+    for (let i = 1; i <= 6; i++) await page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8);
+    await shot1('dragging-box');
+    for (let i = 7; i <= 8; i++) await page.mouse.move(x0 + (x1 - x0) * i / 8, y0 + (y1 - y0) * i / 8);
+    await page.mouse.up(); await page.waitForTimeout(40); }
+  { const m = await moving(), b = await bench(), h = await hint(), act = await page.evaluate(() => GW.ship.activeOrder());
+    if (b.box !== 'plain' || b.state !== 'open' || b.items.length || b.inside.length || act !== 0) fail('the Plain box tile on the empty bench: ' + JSON.stringify({ b, act }));
+    if (!m) fail('the box did not pop in');
+    if (h.tag || h.want || !h.belt) fail('with the box on the bench: ' + JSON.stringify(h)); }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await shot1('box-landed');
   await openSupplies(); await tap('.ship-tab[data-tab="packing"]');
   { const t = await tiles(), names = await page.$$eval('.ship-pane-packing .box-tile .tile-name', e => e.map(x => x.textContent).join());
     if (t !== 'box:plain,box:temp,supply:peanuts,supply:bubble' || names !== 'Plain box,Cooler') fail(`the Packing tab holds ${t} (${names})`);
@@ -3200,21 +3287,26 @@ async function boxesCheck(page, errors, name) {
   await handToDriver(page); await page.waitForTimeout(800);
   { const st = await page.evaluate(() => [...document.querySelectorAll('.ship-box.is-stacked')].map(e => e.dataset.box).join()), pk = await page.evaluate(() => GW.ship.packed()[0]);
     if (st !== 'temp' || !pk || pk.box !== 'temp') fail('the handed-over cooler: stack ' + st + ', record ' + JSON.stringify(pk));
-    if ((await bench()).box !== 'plain' || (await bench()).state !== 'open') fail('the next bench box came out ' + JSON.stringify(await bench())); }
+    const h = await hint();     // 3d.1: after the hand-off the bench stays empty, and the hint shows for the second order
+    if (h.box || !h.want || !h.tag) fail('after the hand-off: ' + JSON.stringify(h)); }
   await shot('cooler-on-stack');
-  // The plain box beside it, on the same layout: bottoms level, same width, the cooler about 6% taller.
-  { const g = await page.evaluate(() => { const a = q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { w: r.width, b: r.bottom }; };
-      return { stack: a('.ship-box.is-stacked .box-body'), bench: a('.ship-box:not(.is-stacked) .box-body') }; });
-    console.log(`boxes (${name}): stacked cooler canvas ${g.stack.w.toFixed(1)} px, bench canvas ${g.bench.w.toFixed(1)} px`); }
-  await send(); await closeCard();
+  // The stacked cooler beside the bench box's canvas on the same layout.
+  { const g = await page.evaluate(() => ({ stack: document.querySelector('.ship-box.is-stacked .box-body').getBoundingClientRect().width, bench: GW.ship.benchSpot().width }));
+    console.log(`boxes (${name}): stacked cooler canvas ${g.stack.toFixed(1)} px, bench canvas ${g.bench.toFixed(1)} px`); }
+  // The second APPROVED order never got a box: "Not packed".
+  await send();
+  { const r = await page.evaluate(() => ({ rows: GW.game.s.lastShift.rows.map(x => ({ ok: x.ok, why: x.why, box: x.box })), np: GW.CONFIG.shipping.score.reasons.notPacked }));
+    if (r.rows[1].ok || r.rows[1].why[0] !== r.np || r.rows[1].box !== null) fail('an APPROVED order with no box: ' + JSON.stringify(r)); }
+  await closeCard();
 
   // ---- 3 regions: scoring ----
   const trip = async (rid, buys, swap, want, wantWhy, opts = {}) => {
     await full(); await setup(rid, buys, 1, buys.length);
     if (opts.elf) await page.evaluate(() => GW.ship.debugElf(true));
     await arrive(); await approve();
+    if (await getBox(page, swap ? 'temp' : 'plain') !== (swap ? 'temp' : 'plain')) fail(`the ${swap ? 'Cooler' : 'Plain box'} tile put ${(await bench()).box} on the bench`);
     await drop(buys);
-    await supply((swap ? ['box:temp'] : []).concat(['supply:peanuts']));
+    await supply(['supply:peanuts']);
     await tapBoxEdge();
     await supply([`stamp:${rid}`]);
     await handToDriver(page); await page.waitForTimeout(800);
@@ -3280,7 +3372,7 @@ async function boxesCheck(page, errors, name) {
     if (rows.join() !== 'plain,') fail('an old save\'s rows load with box types ' + JSON.stringify(rows)); }
 
   await page.evaluate(names => { GW.DESTINATIONS.places.forEach((p, i) => { p.name = names[i].name; p.buys = names[i].buys.slice(); }); const P = GW.CONFIG.shipping; P.orders.count = 3; P.orders.lines.gnafrica = [2, 3]; P.pack.warn.from = 2; GW.game.s.regions = 1; }, real);
-  console.log(`boxes (${name}): 1 and 2 regions plain only; 3 regions box row, swap keeps everything, closed shakes, same type nothing, next box plain, face fits, scoring 15/−3/−3/10/TNP x2, log lines, Rules line, old save`);
+  console.log(`boxes (${name}): 1 and 2 regions plain only, a plain box on its own after each stamp and hand-off; 3 regions no box on its own, the hint, get a box (Cooler, Plain, springs back), Not packed; box row, swap keeps everything, closed shakes, same type nothing, next box plain, face fits, scoring 15/−3/−3/10/TNP x2, log lines, Rules line, old save`);
 }
 
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone

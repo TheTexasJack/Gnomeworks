@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.115';
+GW.VERSION = '0.2.0-draft.116';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -179,6 +179,8 @@ GW.CONFIG = {
         conveyor: [0, 84, 84, 16],
         belt: [[0, 84.1], [77.5, 84.1], [80.6, 84.7], [82.8, 86.4], [84.1, 89.2], [84.6, 92.5], [84.6, 100], [0, 100]],
         beltTag: [2, 80.4, 27],
+        // boxTag = the "Get a box from the computer!" tag (3d.1), under the computer: [x of its left edge, y of its center, width].
+        boxTag: [2, 64, 28.5],
         computer: { hit: [12.3, 46.4, 9.1, 13.6], screen: [[15.1, 48.1], [19.8, 48.1], [19.9, 54.7], [15.0, 54.7]] },
         box: { x: 57, y: 66.4, h: 24 },
         stack: { x: 77.6, y: 84, h: 16, spots: [[-0.36, 0, -3], [0.36, 0, 2], [0, -0.66, -1]] },
@@ -230,6 +232,7 @@ GW.CONFIG = {
         conveyor: [0, 87, 100, 13],
         belt: [[0, 87.3], [86, 87.3], [91.5, 87.7], [95.5, 89], [98.5, 91.5], [100, 94], [100, 100], [0, 100]],
         beltTag: [3, 83.6, 62],
+        boxTag: [3, 64.6, 58],               // the box tag (3d.1): under the computer and the clipboards, on the empty bench
         computer: { hit: [4.9, 48.1, 15.4, 8.1], screen: [[9.4, 49.3], [18.0, 49.3], [18.0, 53.1], [9.4, 53.1]] },
         box: { x: 38, y: 71.4, h: 17 },
         stack: { x: 78, y: 92, h: 11.5, spots: [[-0.36, 0, -3], [0.36, 0, 2], [0, -0.66, -1]] },
@@ -717,6 +720,12 @@ GW.CONFIG = {
       hand: { padX: 25, padY: 8, backMs: 320,
         drop: { ms: 560, rise: 22, settleMs: 200, settle: 3.5, calmMs: 300, frames: 32 } },
       nextMs: 300,          // the next order's box appearing
+      // Getting your own box (3d.1, Nathan, 2026-12-09): from `from` unlocked regions (when there is a choice of box),
+      // no box comes out on its own, at the start of a trip, after an APPROVED stamp, or after a hand-off.  The player
+      // drags a box tile from the Packing tab onto the empty bench (where the box stands, grown by `pad` % of its size
+      // on each side), and it lands open and empty for the leftmost APPROVED order, with the box's pop-in (nextMs).
+      // With no APPROVED order waiting the tile springs back.  Below `from` the plain box comes out on its own.
+      fetch: { from: 3, pad: 25 },
       // Multi-item boxes (3a, work order approved by Nathan 2026-12-09): from `from` unlocked regions every drop adds to
       // the open box, whatever the order's region.  An item on the order goes in at its line's count, any other at its
       // tag's smallest count (the first number of its orders.counts list), either way never more than the shelf can
@@ -811,6 +820,7 @@ GW.CONFIG = {
     tips: {
       belt: 'Tap the belt to fill the box!',
       hand: 'Hand it to the driver!',      // the tag near the driver while a closed box sits on the bench (1n)
+      box: 'Get a box from the computer!', // the tag by the computer while the bench waits for the player's box (3d.1)
       pulseMs: 1600,
       setting: 'Show instructions (the big signs during events, and the Packing Line\'s tips)'
     },
@@ -1092,7 +1102,7 @@ GW.CONFIG = {
         // Its picture is made by tools/tutorial-shots.js (node tools/tutorial-shots.js gnafrica).
         { id: 'gnafrica-cooler', region: 'gnafrica', title: 'New in Gnafrica: the cooler!', pic: 'assets/tutorial/gnafrica.webp',
           alt: 'An open work order for three things, beside an open cooler.',
-          text: 'Gnafrica is hot, so its boxes go in the cooler.  Tap the computer, then drag the Cooler from Packing onto the open box.  Gnafrica orders ask for two or three things, so drag in each one.  Tap the picture on the box to see what is inside, or to take something out.  Every other region still uses the plain box.' }
+          text: 'Gnafrica is hot, so its boxes go in the cooler.  From now on you pick every box: tap the computer and drag a box from Packing onto the bench.  Gnafrica orders ask for two or three things, so drag in each one.  Tap the picture on the box to see what is inside, or to take something out.  Every other region still uses the plain box.' }
       ],
       book: {
         label: 'How to Ship',

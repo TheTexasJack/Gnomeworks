@@ -95,7 +95,7 @@ GW.ship = (function () {
   var box, closedImg, openImg, door, doorImg, bay, truck, driver, driverImg, chain, roller, rollerClosed, rollerOpen, bounceTimer;
   var board, viewer, orders = [], slipOpen = false;
   var K = P.pack, conveyor, computer, packLayer, boxEl = null, menus = {}, menuKind = null, stacked = [];
-  var beltGlow, beltImg, beltTag, screenGlow, screenImg, beltTip = false;
+  var beltGlow, beltImg, beltTag, boxTag, screenGlow, screenImg, beltTip = false;
   var packed = [], boxItems = [], boxState = 'none', boxIn = {}, boxOut = {}, boxType = K.boxes[0].id;
   var verdicts = [], boxFor = -1, slipIndex = -1;
   // verdicts[i] = 'approved' | 'denied' | undefined, the stamp on order i (1l); boxFor = the order the bench box
@@ -232,6 +232,11 @@ GW.ship = (function () {
     beltTag.appendChild(U.el('span', '', P.tips.belt));
     beltTag.hidden = true;
     box.appendChild(beltTag);
+    // The box tag (3d.1), beside the computer while the bench is empty and an APPROVED order waits for its box.
+    boxTag = div('ship-finish ship-belt-tag ship-box-tag ship-tip');
+    boxTag.appendChild(U.el('span', '', P.tips.box));
+    boxTag.hidden = true;
+    box.appendChild(boxTag);
     // The driver's tag (1n), shown with his glow while a closed box sits on the bench.
     handTag = div('ship-finish ship-hand-tag ship-tip');
     handTag.appendChild(U.el('span', '', P.tips.hand));
@@ -369,6 +374,11 @@ GW.ship = (function () {
   function boxesOn() { return K.boxes.filter(function (b) { return GW.regions.count() >= b.from; }); }
   function boxChoice() { return boxesOn().length > 1; }
   function needBox(rid) { return (boxesOn().filter(function (b) { return b.regions.indexOf(rid) >= 0; })[0] || K.boxes[0]).id; }
+  // Getting your own box (3d.1): from pack.fetch.from unlocked regions (with a choice of box), no box comes out on its
+  // own; the player drags one from the Packing tab onto the empty bench.
+  function fetchOn() { return boxChoice() && GW.regions.count() >= K.fetch.from; }
+  // Waiting for the player's box: the bench is empty and an APPROVED order waits (the box tag and the computer's glow).
+  function wantsBox() { return fetchOn() && trip === 'here' && !boxEl && activeIndex() >= 0; }
   // Glitter fakes (1l): from the player's startShift-th shift on, up to perBoard of the board's orders become fakes,
   // each with its own chance.  A fake is made like any order, so it reads as a normal order from a real town.
   function fakesOn() { return (GW.game.s.shifts || 0) + 1 >= P.fakes.startShift; }
@@ -891,12 +901,18 @@ GW.ship = (function () {
     stacked.forEach(function (el) { el.remove(); }); stacked = [];
   }
   // The active order's empty box appears on the bench; with no APPROVED order waiting, none does.  It always comes out
-  // as the first box type, the plain box (3c).
+  // as the first box type, the plain box (3c).  From pack.fetch.from regions (3d.1) none comes out on its own: the
+  // bench waits for the player's box (placeBox, from a box tile).
   function nextBox() {
-    if (boxEl || trip !== 'here' || activeIndex() < 0) return;
+    if (fetchOn()) return;
+    placeBox(K.boxes[0].id);
+  }
+  // A box of `type` on the empty bench, open and empty, for the leftmost APPROVED order, with its pop-in.
+  function placeBox(type) {
+    if (boxEl || trip !== 'here' || activeIndex() < 0) return false;
     var L = layout();
     boxFor = activeIndex();
-    boxItems = []; boxState = 'open'; boxIn = {}; boxOut = {}; boxStamp = null; boxType = K.boxes[0].id;
+    boxItems = []; boxState = 'open'; boxIn = {}; boxOut = {}; boxStamp = null; boxType = boxDef(type).id;
     boxEl = makeBox(boxType);
     setBoxPlace(boxEl, L.box.x, L.box.y, L.box.h, 0);
     boxEl.addEventListener('pointerdown', boxDown);       // a tap opens or closes it; a drag hands it over (1n)
@@ -909,6 +925,7 @@ GW.ship = (function () {
     GW.tutorial.due('pack');                               // the tutorial (1q): the first box on the bench
     if (!GW.calm()) boxEl.firstChild.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
       { duration: K.nextMs, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    return true;
   }
   function tapBox() {
     if (boxState === 'open' && boxItems.length) { boxState = 'closed'; GW.sfx.click(); showBox(); GW.tutorial.due('hand'); }
@@ -1169,6 +1186,8 @@ GW.ship = (function () {
     screenImg.style.clipPath = polygon(L.computer.screen);
     var t = L.beltTag;
     beltTag.style.left = t[0] + '%'; beltTag.style.top = t[1] + '%'; beltTag.style.width = t[2] + '%';
+    t = L.boxTag;
+    boxTag.style.left = t[0] + '%'; boxTag.style.top = t[1] + '%'; boxTag.style.width = t[2] + '%';
     placeHandTag(L);
     endBoxDrag(false);
     if (boxEl) setBoxPlace(boxEl, L.box.x, L.box.y, L.box.h, 0);
@@ -1192,7 +1211,8 @@ GW.ship = (function () {
   // The room's tips.  The chain shows how to finish: glow and sway (css; no sway with reduced motion) and the tag.
   // The belt glows with its tag from the trip's first box until the item menu first opens (1g), and the computer's
   // screen glows while a closed box waits for its stamp.  While a closed box sits on the bench, the driver glows and
-  // his tag says to hand it over (1n).  With instructions off, css hides them all.
+  // his tag says to hand it over (1n).  While the bench waits for the player's box (3d.1), the computer's screen glows
+  // and the box tag shows.  With instructions off, css hides them all.
   function updateReady() {
     var on = allPacked();
     box.classList.toggle('has-last-shift', !!lastShift());      // the clipboards answer taps (1o)
@@ -1200,9 +1220,10 @@ GW.ship = (function () {
     bookGlow();
     chain.classList.toggle('is-ready', on);
     tag.hidden = !on;
-    var belt = beltTip && trip === 'here' && !!boxEl;
+    var belt = beltTip && trip === 'here' && !!boxEl, want = wantsBox();
     beltGlow.hidden = beltTag.hidden = !belt;
-    screenGlow.hidden = !(trip === 'here' && boxEl && boxState === 'closed' && !boxStamp);
+    boxTag.hidden = !want;
+    screenGlow.hidden = !(want || (trip === 'here' && boxEl && boxState === 'closed' && !boxStamp));
     var hand = trip === 'here' && !!boxEl && boxState === 'closed';
     handTag.hidden = !hand;
     driver.classList.toggle('is-hand', hand);
@@ -2218,6 +2239,8 @@ GW.ship = (function () {
       else if (th.kind === 'sticker') addSticker(th.id);
       else if (th.kind === 'warn') addWarn(th.id);
       else stampBox(th.id);
+    } else if (drag.mode === 'drag' && drag.thing.kind === 'box' && !boxEl && overBench(e.clientX, e.clientY)) {
+      if (placeBox(drag.thing.id)) { GW.sfx.drop('common', true); showBoard(); }   // getting a box (3d.1); none waiting: it springs back
     }
     endDrag();
   }
@@ -2241,6 +2264,14 @@ GW.ship = (function () {
     if (!boxEl || (boxState !== 'open' && boxState !== 'closed')) return false;
     var r = boxEl.getBoundingClientRect(), padX = r.width * K.dropPad / 100, padY = r.height * K.dropPad / 100;
     return x >= r.left - padX && x <= r.right + padX && y >= r.top - padY && y <= r.bottom + padY;
+  }
+  // The empty bench (3d.1): where the box stands on this layout (its square canvas), grown by fetch.pad % of its size
+  // on each side.
+  function overBench(x, y) {
+    if (!fetchOn() || trip !== 'here') return false;
+    var L = layout(), r = box.getBoundingClientRect(), w = boxWidth(L, L.box.h) / 100 * r.width, h = L.box.h / 100 * r.height;
+    var cx = r.left + L.box.x / 100 * r.width, bottom = r.top + L.box.y / 100 * r.height, pad = K.fetch.pad / 100;
+    return x >= cx - w / 2 - w * pad && x <= cx + w / 2 + w * pad && y >= bottom - h - h * pad && y <= bottom + h * pad;
   }
   function endDrag() {
     if (!drag) return;
@@ -2516,6 +2547,16 @@ GW.ship = (function () {
     testBox: function (id) { if (!boxEl) return null; boxType = boxDef(id).id; dressBox(boxEl, boxType); showBox(); return boxType; },
     // Box types (3c): the types reached, whether the box row shows, and the type a region's orders need.
     boxTypes: function () { return boxesOn().map(function (b) { return b.id; }); },
+    // Getting your own box (3d.1): whether it is on, whether the bench waits for the player's box, the box type the
+    // waiting order needs, and the empty bench's spot on screen (the box's canvas, without fetch.pad).
+    fetchOn: function () { return fetchOn(); },
+    wantsBox: function () { return wantsBox(); },
+    wantedBox: function () { var i = activeIndex(); return i < 0 ? null : needBox(orders[i].place.region); },
+    benchSpot: function () {
+      var L = layout(), r = box.getBoundingClientRect(), w = boxWidth(L, L.box.h) / 100 * r.width, h = L.box.h / 100 * r.height;
+      var cx = r.left + L.box.x / 100 * r.width, bottom = r.top + L.box.y / 100 * r.height;
+      return { x: cx - w / 2, y: bottom - h, width: w, height: h };
+    },
     boxChoice: function () { return boxChoice(); },
     needBox: needBox,
     // Multi-item boxes (3a): whether they are on (pack.multi.from regions).
