@@ -78,7 +78,12 @@
    box (the same item twice only shakes it), and the box keeps the order things went in.  The open box shows the last
    item in with a "+N" badge; a tap on that picture opens the box contents screen (the third menu, on the same frame),
    where any item can be taken out.  A box missing part of its order scores "Missing item"; extras cost a little.
-   Below that many regions everything works as before: one item per box, a new drop replaces the old one. */
+   Below that many regions everything works as before: one item per box, a new drop replaces the old one.
+   Box types (3c, Gnafrica's cooler): CONFIG.shipping.pack.boxes lists each type with its pictures and every number for
+   its face and opening.  The bench box always comes out as the first type, the plain box.  Once more than one type is
+   reached (each type's `from` unlocked regions), the supplies menu's Packing tab shows a row of box tiles above the
+   inside supplies; a box tile dragged onto the open box swaps its type, with everything in and on it kept (a closed
+   box shakes it off).  A box whose type is wrong for its order's region scores "Wrong box." */
 window.GW = window.GW || {};
 
 GW.ship = (function () {
@@ -91,13 +96,14 @@ GW.ship = (function () {
   var board, viewer, orders = [], slipOpen = false;
   var K = P.pack, conveyor, computer, packLayer, boxEl = null, menus = {}, menuKind = null, stacked = [];
   var beltGlow, beltImg, beltTag, screenGlow, screenImg, beltTip = false;
-  var packed = [], boxItems = [], boxState = 'none', boxIn = {}, boxOut = {};
+  var packed = [], boxItems = [], boxState = 'none', boxIn = {}, boxOut = {}, boxType = K.boxes[0].id;
   var verdicts = [], boxFor = -1, slipIndex = -1;
   // verdicts[i] = 'approved' | 'denied' | undefined, the stamp on order i (1l); boxFor = the order the bench box
   // belongs to (-1 with no box); slipIndex = the order open full size (-1 for none or the note)
   // boxState: 'none' | 'open' | 'closed'; boxIn = the inside supplies in the box (1i); boxOut = the
   // stickers on it (1j); boxItems = what is in it, [{ item: its def, count }], in the order it went in (3a: the last
-  // one in is on top; below pack.multi.from regions it holds one item at most)
+  // one in is on top; below pack.multi.from regions it holds one item at most); boxType = the bench box's type (3c,
+  // an id in pack.boxes; the first, the plain box, until a box tile swaps it)
   var screenEl, screenLines = [], tag, cardView, cardOpen = false, pendingCard = null, shown = null, tickAnim = 0;
   var warnView, warnPanel, warnStay, warnOpen = false, warnGo = null, warnHeard = null, afterCard = null;
   var tnpTrip = false;            // this trip is TNP's: the elf in his fake truck (1m)
@@ -356,6 +362,13 @@ GW.ship = (function () {
   }
   // Warning stamps (2f): from pack.warn.from unlocked regions.
   function warnOn() { return GW.regions.count() >= K.warn.from; }
+  // Box types (3c): a type's entry in pack.boxes (the first for an unknown id), the types reached (each type's `from`
+  // unlocked regions, in list order), whether there is a choice (more than one reached: the box row and "Wrong box"),
+  // and the type an order's region needs (the first reached type that lists it, else the first type).
+  function boxDef(id) { return K.boxes.filter(function (b) { return b.id === id; })[0] || K.boxes[0]; }
+  function boxesOn() { return K.boxes.filter(function (b) { return GW.regions.count() >= b.from; }); }
+  function boxChoice() { return boxesOn().length > 1; }
+  function needBox(rid) { return (boxesOn().filter(function (b) { return b.regions.indexOf(rid) >= 0; })[0] || K.boxes[0]).id; }
   // Glitter fakes (1l): from the player's startShift-th shift on, up to perBoard of the board's orders become fakes,
   // each with its own chance.  A fake is made like any order, so it reads as a normal order from a real town.
   function fakesOn() { return (GW.game.s.shifts || 0) + 1 >= P.fakes.startShift; }
@@ -705,7 +718,7 @@ GW.ship = (function () {
       endBoxDrag(false);
       if (menuKind === 'contents') closeMenu();
       boxEl.remove(); boxEl = null; boxFor = -1;
-      boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
+      boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null; boxType = K.boxes[0].id;
     }
     if (boxEl && boxState === 'open' && !boxItems.length && !insideList().length && activeIndex() >= 0) boxFor = activeIndex();
     nextBox();
@@ -722,17 +735,16 @@ GW.ship = (function () {
     return { x: S.x + sp[0] * boxWidth(L, S.h), y: S.y + sp[1] * S.h, h: S.h, tilt: sp[2] };
   }
   // A box: the open and closed pictures stacked (same canvas, so they swap with no jump), the label (the item's
-  // picture, only while the box is open and filled), and the stamp.
-  function makeBox() {
+  // picture, only while the box is open and filled), and the stamp.  Its type's numbers come from dressBox.
+  function makeBox(type) {
     var el = div('ship-box'), body = div('box-body');
-    body.appendChild(img('box-art box-open', K.boxOpen));
-    body.appendChild(img('box-art box-closed', K.boxClosed));
+    body.appendChild(img('box-art box-open'));
+    body.appendChild(img('box-art box-closed'));
     var label = div('box-label'); label.hidden = true;
-    // The inside supplies (1i) sit in the open box's opening, each at its own spot.
+    // The inside supplies (1i) sit in the open box's opening, each at its type's spot.
     K.inside.forEach(function (sp) {
       var pic = img('box-in', sp.img);
       pic.dataset.supply = sp.id; pic.hidden = true;
-      pic.style.left = sp.spot[0] + '%'; pic.style.top = sp.spot[1] + '%'; pic.style.width = sp.spot[2] + '%';
       body.appendChild(pic);
     });
     body.appendChild(label);
@@ -748,7 +760,6 @@ GW.ship = (function () {
       line.style.fontSize = A.font[n] + 'cqw';
       addr.appendChild(line);
     });
-    addr.style.left = A.place[0] + '%'; addr.style.top = A.place[1] + '%'; addr.style.width = A.place[2] + '%';
     body.appendChild(addr);
     // The outside stickers (1j), placed in their slots by showBox.
     var St = K.stickers;
@@ -757,27 +768,44 @@ GW.ship = (function () {
       pic.dataset.sticker = st.id; pic.hidden = true; pic.alt = st.name;
       body.appendChild(pic);
     });
-    el.style.setProperty('--sticker-w', St.width + '%'); el.style.setProperty('--sticker-tilt', St.tilt + 'deg');
+    el.style.setProperty('--sticker-tilt', St.tilt + 'deg');
     // The warning stamps (2f), on top like the stickers, placed in their lower right slots by showBox.
-    var W = K.warn;
-    W.list.forEach(function (w) {
+    K.warn.list.forEach(function (w) {
       var pic = img('box-warn', w.img);
       pic.dataset.warn = w.id; pic.hidden = true; pic.alt = w.name;
       body.appendChild(pic);
     });
-    el.style.setProperty('--warn-w', W.width + '%'); el.style.setProperty('--warn-h', W.height + '%');
     var mark = img('box-mark'); mark.hidden = true;
     body.appendChild(mark);
     el.appendChild(body);
-    el.style.setProperty('--label-x', K.label[0] + '%'); el.style.setProperty('--label-y', K.label[1] + '%');
-    el.style.setProperty('--label-w', K.label[2] + '%');
-    var Bg = K.multi.badge;                     // the "+N" badge on the label (3a)
+    var Bg = K.multi.badge;                     // the "+N" badge's colors (3a)
+    el.style.setProperty('--badge-bg', Bg.bg); el.style.setProperty('--badge-ink', Bg.ink); el.style.setProperty('--badge-ring', Bg.ring);
+    dressBox(el, type);
+    return el;
+  }
+  // A box's type (3c): its two pictures and every number on its face and in its opening (pack.boxes).  A swap on the
+  // bench redresses the same box, so everything in and on it stays.
+  function dressBox(el, type) {
+    var B = boxDef(type), body = el.firstChild;
+    el.dataset.box = B.id;
+    body.querySelector('.box-open').src = B.open;
+    body.querySelector('.box-closed').src = B.closed;
+    Array.prototype.forEach.call(body.querySelectorAll('.box-in'), function (pic) {
+      var sp = B.inside[pic.dataset.supply];
+      pic.style.left = sp[0] + '%'; pic.style.top = sp[1] + '%'; pic.style.width = sp[2] + '%';
+    });
+    var addr = body.querySelector('.box-addr');
+    addr.style.left = B.addr[0] + '%'; addr.style.top = B.addr[1] + '%'; addr.style.width = B.addr[2] + '%';
+    delete el.dataset.addr;                     // a new label size: its lines are fitted again
+    el.style.setProperty('--sticker-w', B.stickers.width + '%');
+    el.style.setProperty('--warn-w', B.warn.width + '%'); el.style.setProperty('--warn-h', B.warn.height + '%');
+    el.style.setProperty('--label-x', B.label[0] + '%'); el.style.setProperty('--label-y', B.label[1] + '%');
+    el.style.setProperty('--label-w', B.label[2] + '%');
+    var Bg = B.badge;                           // the "+N" badge on the label (3a)
     el.style.setProperty('--badge-size', Bg.size + 'cqw'); el.style.setProperty('--badge-x', Bg.at[0] + '%'); el.style.setProperty('--badge-y', Bg.at[1] + '%');
     el.style.setProperty('--badge-shift', Bg.shift[0] + '% ' + Bg.shift[1] + '%');
-    el.style.setProperty('--badge-bg', Bg.bg); el.style.setProperty('--badge-ink', Bg.ink); el.style.setProperty('--badge-ring', Bg.ring);
-    el.style.setProperty('--mark-x', K.mark[0] + '%'); el.style.setProperty('--mark-y', K.mark[1] + '%');
-    el.style.setProperty('--mark-w', K.mark[2] + '%'); el.style.setProperty('--mark-tilt', K.mark[3] + 'deg');
-    return el;
+    el.style.setProperty('--mark-x', B.mark[0] + '%'); el.style.setProperty('--mark-y', B.mark[1] + '%');
+    el.style.setProperty('--mark-w', B.mark[2] + '%'); el.style.setProperty('--mark-tilt', B.mark[3] + 'deg');
   }
   function boxPart(cls) { return boxEl && boxEl.querySelector('.' + cls); }
   function showBox() {
@@ -803,7 +831,7 @@ GW.ship = (function () {
       pic.hidden = boxState !== 'open' || !boxIn[pic.dataset.supply];
     });
     // The stickers show only on the closed box, side by side in menu order from the first slot (1j).
-    var closed = boxState === 'closed', slots = K.stickers.slots, k = 0;
+    var B = boxDef(boxType), closed = boxState === 'closed', slots = B.stickers.slots, k = 0;
     K.stickers.list.forEach(function (st) {
       var pic = boxEl.querySelector('.box-sticker[data-sticker="' + st.id + '"]');
       pic.hidden = !closed || !boxOut[st.id];
@@ -817,7 +845,7 @@ GW.ship = (function () {
       var pic = boxEl.querySelector('.box-warn[data-warn="' + w.id + '"]');
       pic.hidden = !closed || !boxOut[w.id];
       if (!boxOut[w.id]) return;
-      var sl = K.warn.slots[Math.min(wk++, K.warn.slots.length - 1)];
+      var sl = B.warn.slots[Math.min(wk++, B.warn.slots.length - 1)];
       pic.style.left = sl[0] + '%'; pic.style.top = sl[1] + '%';
     });
     boxEl.classList.toggle('is-stickered', closed && (k > 0 || wk > 0));
@@ -858,17 +886,18 @@ GW.ship = (function () {
   function resetPack() {
     endBoxDrag(false);
     if (menuKind === 'contents') closeMenu();
-    packed = []; verdicts = []; boxFor = -1; boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
+    packed = []; verdicts = []; boxFor = -1; boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null; boxType = K.boxes[0].id;
     if (boxEl) { boxEl.remove(); boxEl = null; }
     stacked.forEach(function (el) { el.remove(); }); stacked = [];
   }
-  // The active order's empty box appears on the bench; with no APPROVED order waiting, none does.
+  // The active order's empty box appears on the bench; with no APPROVED order waiting, none does.  It always comes out
+  // as the first box type, the plain box (3c).
   function nextBox() {
     if (boxEl || trip !== 'here' || activeIndex() < 0) return;
     var L = layout();
     boxFor = activeIndex();
-    boxItems = []; boxState = 'open'; boxIn = {}; boxOut = {}; boxStamp = null;
-    boxEl = makeBox();
+    boxItems = []; boxState = 'open'; boxIn = {}; boxOut = {}; boxStamp = null; boxType = K.boxes[0].id;
+    boxEl = makeBox(boxType);
     setBoxPlace(boxEl, L.box.x, L.box.y, L.box.h, 0);
     boxEl.addEventListener('pointerdown', boxDown);       // a tap opens or closes it; a drag hands it over (1n)
     boxEl.addEventListener('pointermove', boxMove);
@@ -924,6 +953,18 @@ GW.ship = (function () {
     if (!GW.calm()) boxEl.firstChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(1.5%) scaleY(.98)' }, { transform: 'translateY(0)' }],
       { duration: K.thumpMs, easing: 'ease-out' });
   }
+  // A box tile onto the open box (3c): the box takes that type, and everything in and on it stays (its items in their
+  // order, the inside supplies, and any stickers, warning stamps, or region stamp from before it was reopened), with
+  // the pat of a supply going in.  The same type again changes nothing.  (A closed box shakes the tile off: fits.)
+  function swapBox(id) {
+    if (boxState !== 'open' || boxType === id) return;
+    boxType = id;
+    dressBox(boxEl, id);
+    GW.sfx.drop('common', true);
+    showBox();
+    if (!GW.calm()) boxEl.firstChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(1.5%) scaleY(.98)' }, { transform: 'translateY(0)' }],
+      { duration: K.thumpMs, easing: 'ease-out' });
+  }
   // A sticker onto the closed box (1j): it presses on, the box jolts a little, and a soft pat.  Adding one twice
   // changes nothing.
   function addSticker(id) {
@@ -973,7 +1014,7 @@ GW.ship = (function () {
     var el = boxEl, calm = GW.calm();
     boxStamp = rid;
     showBox();
-    var mark = boxPart('box-mark'), turn = 'translate(-50%, -50%) rotate(' + K.mark[3] + 'deg) ';
+    var mark = boxPart('box-mark'), turn = 'translate(-50%, -50%) rotate(' + boxDef(boxType).mark[3] + 'deg) ';
     var down = calm ? Promise.resolve() : mark.animate([{ transform: turn + 'scale(2.2)', opacity: 0 }, { transform: turn + 'scale(1)', opacity: 1 }],
       { duration: K.stampMs, easing: 'ease-in' }).finished;
     var id = tripId;
@@ -1068,18 +1109,18 @@ GW.ship = (function () {
     setBoxPlace(el, spot.x, spot.y, spot.h, spot.tilt);
     el.classList.add('is-stacked');
     stacked.push(el);
-    boxEl = null; boxFor = -1; boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null;
+    boxEl = null; boxFor = -1; boxItems = []; boxState = 'none'; boxIn = {}; boxOut = {}; boxStamp = null; boxType = K.boxes[0].id;
     dropBox(el, from, spot);
     showBoard();
     nextBox();
     updateReady();
   }
   // The bench box's record for the hand-off: its items in the order they went in (3a), the last one's item and count
-  // (the one item below pack.multi.from regions), the inside supplies, the outside marks, and the stamp.
+  // (the one item below pack.multi.from regions), the inside supplies, the outside marks, the stamp, and its type (3c).
   function boxRecord() {
     var top = lastIn();
     return { items: boxItems.map(function (b) { return { item: b.item.id, count: b.count }; }), item: top && top.item.id, count: top ? top.count : 0,
-      inside: insideList(), outside: outsideList(), stamp: boxStamp };
+      inside: insideList(), outside: outsideList(), stamp: boxStamp, box: boxType };
   }
   // The driver sets the box on the stack (1o): one eased arc from where it was dropped (a short rise, then down), its
   // size and tilt changing on the way, then one small settle and the thump, and it stops.  The arc is drawn as many
@@ -1247,6 +1288,7 @@ GW.ship = (function () {
         extras = have.filter(function (x) { return !want.some(function (l) { return l.item.id === x.item; }); });
         if (!hit) miss.item = true;
         else if (hit < want.length) miss.missing = true;
+        if (boxChoice() && (rec.box || K.boxes[0].id) !== needBox(o.place.region)) miss.wrongBox = true;   // 3c
         if (inside.indexOf('peanuts') < 0) miss.noPeanuts = true;
         if (any(function (d) { return d.pack === 'breakable'; }) && inside.indexOf('bubble') < 0) miss.noBubble = true;
         K.stickers.list.forEach(function (st) { if (any(function (d) { return d.pack === st.need; }) && outside.indexOf(st.id) < 0) miss[st.reason] = true; });
@@ -1430,7 +1472,8 @@ GW.ship = (function () {
       // lines (3a): every line of the order; item and qty stay the first line's, as in older saves.
       return { town: o ? o.place.name : null, region: o ? o.place.region : null, item: o ? linesOf(o)[0].item.id : null, qty: o ? linesOf(o)[0].qty : 0,
         lines: o ? linesOf(o).map(function (l) { return { item: l.item.id, qty: l.qty }; }) : null,
-        ok: row.ok, why: row.why.slice(), note: row.note || null, extras: !!row.extras, fake: !!(o && o.fake), log: o && row.rec ? makeLog(row, r.tnp) : null };
+        ok: row.ok, why: row.why.slice(), note: row.note || null, extras: !!row.extras, fake: !!(o && o.fake), log: o && row.rec ? makeLog(row, r.tnp) : null,
+        box: row.rec ? row.rec.box || K.boxes[0].id : null };      // the box's type (3c); a row with no box keeps none
     }) };
   }
   function pickN(list, n) { return shuffled(list).slice(0, n); }
@@ -1453,9 +1496,16 @@ GW.ship = (function () {
       heavyBare: any(function (d) { return d.pack === 'heavy'; }) && outside.indexOf('heavy') < 0,
       soft: any(function (d) { return d.pack === 'soft'; }), many: !!big, extras: extras.length > 0 };
     // The warning stamps (2f): only on a box whose items need one, from pack.warn.from regions.
+    // Wrong box (3c): the type the order's region needed (boxMissing) and the type it got (boxExtra), each named only
+    // when it is not the plain box.
+    var got = rec.box || K.boxes[0].id, need = needBox(o.place.region);
+    if (!tnp && boxChoice() && got !== need) {
+      if (need !== K.boxes[0].id) on.boxMissing = need;
+      if (got !== K.boxes[0].id) on.boxExtra = got;
+    }
     var needs = warnOn() ? K.warn.list.filter(function (w) { return any(function (d) { return hasMark(d, w.mark); }); }) : [];
     if (needs.length) on[needs.every(function (w) { return outside.indexOf(w.id) >= 0; }) ? 'warnRight' : 'warnMissing'] = true;
-    var packing = Lg.packing.filter(function (p) { return on[p.when]; }).map(function (p) {
+    var packing = Lg.packing.filter(function (p) { return on[p.when] && (!p.box || on[p.when] === p.box) && (!p.region || p.region === o.place.region); }).map(function (p) {
       if (p.when === 'many') return p.text.split('{item}').join(big.item.name).split('{count}').join(String(big.qty));
       if (p.when === 'extras') return p.text.split('{extra}').join(extras[Math.floor(Math.random() * extras.length)].name);
       return p.text;
@@ -1885,11 +1935,14 @@ GW.ship = (function () {
     });
   }
   // The supplies the player has, by section (the inside supplies, the stickers, and every unlocked region's stamp, 2a).
-  // side = which box takes it: 'outside' marks go on a closed box, 'inside' supplies in an open one.
+  // side = which box takes it: 'outside' marks go on a closed box, 'inside' supplies in an open one.  With a choice of
+  // box types (3c) the Packing section starts with a tile per reached type (its closed picture), which an open box takes.
   function supplies(sid) {
-    if (sid === 'packing') return K.inside.map(function (sp) {
+    if (sid === 'packing') return (boxChoice() ? boxesOn().map(function (b) {
+      return { kind: 'box', side: 'inside', id: b.id, name: b.name, img: b.closed };
+    }) : []).concat(K.inside.map(function (sp) {
       return { kind: 'supply', side: 'inside', id: sp.id, name: sp.name, img: sp.img };
-    });
+    }));
     if (sid === 'stickers') return K.stickers.list.map(function (st) {
       return { kind: 'sticker', side: 'outside', id: st.id, name: st.name, img: st.img };
     }).concat(warnOn() ? K.warn.list.map(function (w) {   // the warning stamps (2f)
@@ -1922,6 +1975,13 @@ GW.ship = (function () {
       row.appendChild(U.el('span', 'ship-rule-text', r.text));
       rows.appendChild(row);
     });
+    if (boxChoice()) boxesOn().forEach(function (b) {   // each reached box type's rule, with its closed picture (3c)
+      if (!b.rule) return;
+      var row = div('ship-rule ship-rule-box');
+      row.appendChild(img('ship-rule-icon', b.closed));
+      row.appendChild(U.el('span', 'ship-rule-text', b.rule));
+      rows.appendChild(row);
+    });
     return el;
   }
   // The supplies menu's tabs (2i): one page per section, only the chosen one showing.  A section with nothing in it
@@ -1941,11 +2001,15 @@ GW.ship = (function () {
       else {
         var things = supplies(sec.id);
         if (!things.length) return;
-        var grid = div('ship-menu-grid');
-        if (sec.id === 'stamps') { grid.style.setProperty('--cols', K.supplies.stampCols); grid.style.setProperty('--min-w', K.supplies.stampMinPx + 'px'); }
-        page.appendChild(grid);
+        var grid = null, row = null;
         things.forEach(function (s) {
-          var t = div('shelf-tile ship-tile supply-tile');
+          if (!grid || (s.kind === 'box') !== row) {   // the box tiles get a row of their own, above the supplies (3c)
+            row = s.kind === 'box';
+            grid = div('ship-menu-grid' + (row ? ' ship-box-row' : ''));
+            if (sec.id === 'stamps') { grid.style.setProperty('--cols', K.supplies.stampCols); grid.style.setProperty('--min-w', K.supplies.stampMinPx + 'px'); }
+            page.appendChild(grid);
+          }
+          var t = div('shelf-tile ship-tile supply-tile' + (s.kind === 'box' ? ' box-tile' : ''));
           t.dataset.supply = s.kind + ':' + s.id;
           t.appendChild(supplyIcon(s));
           t.appendChild(div('tile-name', s.name));
@@ -2106,13 +2170,15 @@ GW.ship = (function () {
       if (!fits(th)) shakeBox();
       else if (th.kind === 'item') fillBox(th.item);
       else if (th.kind === 'supply') addSupply(th.id);
+      else if (th.kind === 'box') swapBox(th.id);
       else if (th.kind === 'sticker') addSticker(th.id);
       else if (th.kind === 'warn') addWarn(th.id);
       else stampBox(th.id);
     }
     endDrag();
   }
-  // An open box takes junk and inside supplies; a closed box takes outside marks (stickers and stamps, in any order, 1n).
+  // An open box takes junk, inside supplies, and box tiles (3c); a closed box takes outside marks (stickers and stamps,
+  // in any order, 1n).
   function fits(th) { return th.side === 'inside' ? boxState === 'open' : boxState === 'closed'; }
   function startDrag(x, y) {
     drag.mode = 'drag';
@@ -2125,7 +2191,7 @@ GW.ship = (function () {
   }
   function moveGhost(x, y) {
     drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px';
-    if (boxEl) boxEl.classList.toggle('drop-ok', overBox(x, y) && fits(drag.thing));
+    if (boxEl) boxEl.classList.toggle('drop-ok', overBox(x, y) && fits(drag.thing) && !(drag.thing.kind === 'box' && drag.thing.id === boxType));
   }
   function overBox(x, y) {
     if (!boxEl || (boxState !== 'open' && boxState !== 'closed')) return false;
@@ -2397,10 +2463,17 @@ GW.ship = (function () {
     testCard: function (r) { if (built) showCard(r); },
     // What was packed, for the hand-off (1e): one entry per order, null until handed to the driver (1n).
     // items (3a) = every item in the box in drop order; item and count = the last one in.
-    packed: function () { return packed.map(function (r) { return r && { items: itemsOf(r).map(function (x) { return { item: x.item, count: x.count }; }), item: r.item, count: r.count, inside: r.inside.slice(), outside: r.outside.slice(), stamp: r.stamp }; }); },
+    // box (3c) = its type.
+    packed: function () { return packed.map(function (r) { return r && { items: itemsOf(r).map(function (x) { return { item: x.item, count: x.count }; }), item: r.item, count: r.count, inside: r.inside.slice(), outside: r.outside.slice(), stamp: r.stamp, box: r.box }; }); },
     // What is in the box on the bench (1i): its state, item (the last one in), items in drop order (3a), inside
-    // supplies, and stickers (1j) with the warning stamps (2f).
-    bench: function () { var top = lastIn(); return { state: boxState, item: top && top.item.id, items: boxItems.map(function (b) { return { item: b.item.id, count: b.count }; }), inside: insideList(), outside: outsideList(), stamp: boxStamp }; },
+    // supplies, stickers (1j) with the warning stamps (2f), and its type (3c).
+    bench: function () { var top = lastIn(); return { state: boxState, item: top && top.item.id, items: boxItems.map(function (b) { return { item: b.item.id, count: b.count }; }), inside: insideList(), outside: outsideList(), stamp: boxStamp, box: boxEl ? boxType : null }; },
+    // Test hook (3c): sets the bench box's type, open or closed, with no sound or motion (for screenshots).
+    testBox: function (id) { if (!boxEl) return null; boxType = boxDef(id).id; dressBox(boxEl, boxType); showBox(); return boxType; },
+    // Box types (3c): the types reached, whether the box row shows, and the type a region's orders need.
+    boxTypes: function () { return boxesOn().map(function (b) { return b.id; }); },
+    boxChoice: function () { return boxChoice(); },
+    needBox: needBox,
     // Multi-item boxes (3a): whether they are on (pack.multi.from regions).
     multi: function () { return multi(); },
     // Whether the box on the bench is being dragged (1n).

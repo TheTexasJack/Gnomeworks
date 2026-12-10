@@ -90,7 +90,7 @@
 - [x] **10. Plain cardboard box.  APPROVED 2026-11-15.**  Square front-facing closed/taped master and open variant with flaps folded flat against the walls; minor side-flap compression accepted for consistency.
   - [x] Open (square silhouette; no outstretched flaps).
   - [x] Closed and taped, matching general silhouette.
-- [x] **11. Temperature-controlled box.  APPROVED 2026-11-15.**  Used for Gnafrica and Gnonmoon.  Closed cream-and-blue cooler with brass temperature unit; open has the lid/unit entirely removed and blue insulated cavity visible; Nathan confirmed strong alignment.
+- [x] **11. Temperature-controlled box.  APPROVED 2026-11-15.**  Used for Gnafrica and Gnonmoon.  Closed cream-and-blue cooler with brass temperature unit; open has the lid/unit entirely removed and blue insulated cavity visible; Nathan confirmed strong alignment.  **Integrated in 3c (draft.114):** `assets/packing/box_temp_closed.webp` and `box_temp_open.webp`, from `art-masters/packing-line/10-13-boxes/box_temp_closed.png` and `box_temp_open.png`.
   - [x] Open (removable lid/unit absent).
   - [x] Closed, matching front and base.
 - [x] **12. Water-resistant box.  APPROVED 2026-11-15.**  Used for Slanic, Slaanilok and Gnufoundland.  Olive-green case with orange gasket, brass clasps and dark reinforced corners; closed version remains master.  Final open lidless attempt accepted by Nathan as approximately 95% match, good enough for gameplay.

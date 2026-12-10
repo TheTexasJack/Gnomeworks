@@ -1,6 +1,6 @@
 # Work order: Packing Line 3c, the cooler, the box row, and "Wrong box" (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved!")
 **Model:** Opus 5.5
 
@@ -79,3 +79,72 @@ From 3 unlocked regions, the player picks the box.  The top of the supplies menu
 - The smoke test passes, the screenshots exist, and the release note is in `docs/releases/`.
 
 ## Result (filled in by Claude Code)
+
+Built by Claude Code (Opus 5.5) on Nathan's machine, 2026-12-09, as **v0.2.0-draft.114**.  **Build time:** about 75 minutes, 19:32 to 20:47 CST, of which about 55 minutes were the smoke test running: targeted runs while building (`ONLY=boxes` four times, `pack,warn,tabs,boxes` once, `fleet` twice, `fleet,multi,boxes` once), and three full runs.  The first full run (5 min) stopped on two old checks reading the moved numbers; the second (15 min) found the `fleetCheck` tap below; the third passed: **All clear**, 1013 s.  No background shell is left running.
+
+**Game copies** (`assets/packing/`, commands in `docs/ASSETS.md`): `box_temp_closed` (20 KB) and `box_temp_open` (17 KB), 400x400.  Each master is cropped with Pillow to the square (-51, -20, 1307, 1338), then `art.py resize --height 400`, as the plain box's copies were made.  The 1358 px square puts the cooler's alpha-over-40 width (982 px) at the plain box's (907 of 1254), centered on it, with its bottom (row 1153) on the plain box's bottom line.  Measured on the copies: plain x 55 to 345, y 53 to 346; cooler closed x 55 to 345, y 38 to 346 (290 by 308, 1.062 tall to wide); open y 87 to 346.
+
+**Config** (`CONFIG.shipping.pack.boxes`): a list, plain first.  Each entry: `id`, `name` ("Plain box", "Cooler"), `from` (1, 3), `regions` (none; `gnafrica`, `gnonmoon`), `open`, `closed`, `label`, `mark`, `addr`, `inside` (a spot per supply), `stickers` (slots, width), `warn` (slots, width, height), `badge` (size, at, shift), and the cooler's `rule`.  The plain box's numbers moved in unchanged.  `pack.boxOpen`, `boxClosed`, `label`, `mark`, `addr.place`, `inside[].spot`, `stickers.slots` and `width`, `warn.slots`, `width`, and `height`, and `multi.badge`'s size and spot are gone; the badge keeps its words and colors in `multi.badge`.  New `score.reasons.wrongBox` ("Wrong box"), placed in `score.order` after `missing`.  Two log lines in `log.packing` (`boxMissing`, `boxExtra`).
+
+**The cooler on screen:** every type is a 400 px square canvas standing on the same bottom center, so the cooler is drawn at the plain box's width, about 6% taller, bottoms level, on the bench, in the hand, and on the stack, with no placement code changed.  Its tap and drop areas are that canvas (plus `dropPad`), the same as the plain box, and its art sits inside it.  On screen: 91.6 px canvas on desktop, 112.8 on the phone; 64.2 and 80.2 on the stack.
+
+**The cooler's face** (box face v0.3, `FACE['temp']` and `L['temp']`, read against the art's width 290 and height 308), in % of its canvas:
+- stamp `mark` [73.38, 52.81, 6.16, 0]: 24.65 px wide, right edge 305.85 px, top 196 px (the gap `m`, 10.15 px, in from the face's top and right);
+- FRAGILE and HEAVY `slots` [[26.26, 49.0], [32.78, 49.0]], `width` 5.44 (21.75 px, gap 4.35 px), tops level with the stamp's;
+- SHARP and ELECTRONICS `slots` [[73.74, 73.18], [67.22, 73.18]], `width` 5.44, `height` 7.56 (FRAGILE's size), the corner slot's right edge at 305.85 px and both bottoms `m` above the face's bottom;
+- the label `addr` [50, 57.63, 29]: 116 px wide, its center 62.5% down the art.  Its lines shrink by 1o's rule; the longest town by measured width, "North Ham'n'Gnome," fits.
+
+**The open cooler:** the supplies stand on the cavity's white lip, at the plain box's spots scaled to the narrower cavity: `inside` peanuts [38, 37, 24], bubble [62, 37, 29].  The item picture with its tag, "+2" badge, and tap target sits on the cream front: `label` [48, 64, 56].
+
+**The box row:** with more than one reached type, the Packing tab's page starts with a grid of its own (`.ship-box-row`, a thin rule under it) holding a tile per reached type: closed picture and name, `data-supply="box:<id>"`.  It fits with no scrolling at 390 x 844 (and on desktop).  `swapBox(id)` redresses the same box element (`dressBox()`), so its items, supplies, stickers, warning stamps, and region stamp stay, with the supply's pat and thump.  A closed box shakes the tile off.  The same type does nothing and does not glow.  `nextBox()` always starts plain; the record, the stack, and `lastShift` rows keep `box`.  An older save's shipped rows load as `'plain'` (`js/state.js`).
+
+**Scoring:** `wrongBox` when more than one type is reached and a GRIP order's box is not `needBox()` of its region.  TNP trips and fakes are unchanged.
+
+**Rules tab:** "Shipping to Gnafrica?  Use the cooler." with the closed cooler's picture, after the warning stamps line, built from each reached type's `rule`.
+
+**Shipping Log:** both lines in `log.packing`, each shown only when true.  The plain box line also carries `region: 'gnafrica'`, so a Gnonmoon order in a plain box will not say "Gnafrican sun."  Lore file bumped to v0.4.
+
+**Test hooks:** `bench().box`, `packed()[i].box`, `GW.ship.testBox(id)`, `boxTypes()`, `boxChoice()`, `needBox(rid)`.
+
+**Smoke test:** new `boxesCheck` (`ONLY=boxes`, desktop and phone), covering everything in Do 13:
+- **1 and 2 regions:** only the plain type, no box tiles, no box rule, plain dressing, a right box scores right in a plain box, and no box log lines.
+- **3 regions, the menu:** the tiles in order, the box row above the supplies, and no scrolling on the phone.
+- **3 regions, the swap:** everything kept, the cooler pictures, a second Cooler changes nothing, the "+2" badge clear of the tag and the supplies, and a tap on the picture opens the contents screen.
+- **3 regions, the face:** both faces checked (the plain box's and the cooler's): every part inside its face, no two parts overlapping by more than 0.5 px, every label line fitting.
+- **3 regions, the rest:** a closed box shakes off a box tile; the handed cooler is on the stack and in the record; the next bench box is plain.
+- **Scoring:** Gnafrica in the cooler 15; Gnafrica in a plain box −3 "Wrong box"; Gnomerica in the cooler −3 "Wrong box"; Gnomerica in a plain box 10; a TNP trip in either box "Shipped to TNP".
+- **Log, Rules, save:** both log lines, only when true; the reason order; the Rules line and its picture; an old save's last shift opens in the Shipping Log; and after a reload its rows load as `plain`.
+
+Existing checks updated: the plain box's numbers are read from `boxes[0]` (`packCheck`, `warnCheck`).  `multiCheck`'s Gnafrica trips drag the Cooler in.  `fleetCheck`'s packing drags the Cooler in for a Gnafrica order, in its own opening of the menu.  `tabsCheck` expects 6 rules at 10 regions.
+
+**Screenshots** (`tools/out/`, Day, 3 regions, `<name>` = `desktop` (1400 x 900) and `phone` (390 x 844)):
+- `3c-<name>-packing-tab`: the Packing tab with the box row.
+- `3c-<name>-open-cooler` and `-open-cooler-closeup`: three items ("+2"), peanuts, and bubble wrap.
+- `3c-<name>-closed-cooler`: a Gnafrica stamp, FRAGILE, HEAVY, SHARP, ELECTRONICS, and the label with the longest town.
+- `3c-<name>-closed-cooler-vs-plain-and-mock`: the same box plain and as the cooler with the same marks, beside the v0.3 mock's cooler.
+- `3c-<name>-cooler-on-stack`.
+- `3c-<name>-card-wrong-box`.
+- `3c-<name>-rules-tab`: on the phone, scrolled to its last line.
+
+**Calls for Nathan (my picks are in place):**
+- **The cooler's size.**  At the plain box's width and about 6% taller it reads as the same size class, a little taller, beside the plain box and on the stack.  My pick: keep the order's size.
+- **The face is tight, as v0.3 drew it.**  FRAGILE and HEAVY end exactly where the label starts, SHARP and ELECTRONICS start exactly where it ends, and the warning stamps sit 0.2 px under the label (on screen: HEAVY to label 0.01 px, ELECTRONICS to label 0.2 px; nothing overlaps).  In the screenshots the face reads cleanly, like the mock.  My pick: keep v0.3's numbers.  A small inset (for example a label at 38%) is the fix if it looks crowded on a phone.
+- **The gap `m`** is 3.5% of the width on every side (10.15 px), so the stamp sits one gap in from the top and the right.  The mock's fraction read against the height would put the top gap 0.65 px lower (invisible).
+- **The item picture on the open cooler.**  The order reads "placed in its blue cavity the way the plain box shows them in its opening."  The plain box shows the supplies in its opening and the item picture on its front, so the cooler does the same: supplies in the cavity, item on the cream front.  I set it low (center 64%) so the box's middle stays bare to tap, as on the plain box.  At first it sat at 59.5%, and a tap on the middle of the open cooler opened the contents screen instead of closing it (the smoke test caught it).
+- **The box row** has no heading, only a thin rule between it and the supplies.
+- **On the phone the Rules tab** now scrolls 72 px to reach the cooler's line (it already scrolled for the warning stamps line).  The scroll cue on the housekeeping list would cover it.
+- **The cooler's Rules line names only Gnafrica**, by the order's words.  Gnonmoon will need the line widened, and its own plain box log line, when Gnonmoon is built.
+
+**Release note** (`docs/releases/v0.2.0-draft.114.md`):
+
+```
+**Gnomeworks v0.2.0-draft.114** (2026-12-09)
+Gnafrica's cooler is ready for the Packing Line.  Nothing changes in play yet.
+
+**New**
+- A cream-and-blue cooler joins the plain cardboard box.  Once Gnafrica opens, the Packing tab shows a row of boxes above the packing peanuts and bubble wrap.
+- Drag the Cooler onto an open box to swap it.  Everything already in it and on it moves over.
+- Orders for Gnafrica need the cooler, and every other order needs the plain box.  The wrong one scores ❌ "Wrong box."
+- The Packing Rules page gets a new line: "Shipping to Gnafrica?  Use the cooler."
+- Two new Shipping Log lines for a box sent in the wrong type.
+```

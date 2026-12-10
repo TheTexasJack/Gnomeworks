@@ -259,7 +259,7 @@ async function packCheck(page, errors) {
         }
         if (await page.evaluate(() => GW.ship.bench().outside.join()) !== st) fail(tag + `${o.id} box has stickers "${await page.evaluate(() => GW.ship.bench().outside.join())}", expected "${st}"`);
         const pics = await page.$$eval('.ship-box:not(.is-stacked) .box-sticker:not([hidden])', p => p.map(x => x.dataset.sticker + '@' + x.style.left));
-        const slot = await page.evaluate(() => GW.CONFIG.shipping.pack.stickers.slots[0][0] + '%');
+        const slot = await page.evaluate(() => GW.CONFIG.shipping.pack.boxes[0].stickers.slots[0][0] + '%');   // the plain box (3c)
         if (pics.join() !== (st ? st + '@' + slot : '')) fail(tag + `the box shows stickers "${pics.join()}"`);
       }
       if (shift === 1 && o === orders[0]) {
@@ -831,7 +831,7 @@ async function tabsCheck(browser, errors) {
     if (await page.$$eval('.ship-menu-supplies .ship-tab', t => t.map(x => x.textContent).join()) !== 'Rules,Packing,Stickers,Stamps') fail('the tabs are not Rules, Packing, Stickers, Stamps');
     if (await panes() !== 'rules') fail('pages showing: ' + await panes());
     await page.evaluate(() => document.documentElement.classList.add('no-hints'));
-    if (await panes() !== 'rules' || await page.$$eval('.ship-pane-rules .ship-rule', r => r.length) !== 5) fail('the Rules tab does not show its 5 rules with instructions off');
+    if (await panes() !== 'rules' || await page.$$eval('.ship-pane-rules .ship-rule', r => r.length) !== 6) fail('the Rules tab does not show its 6 rules with instructions off');   // 3c: the cooler's line
     await page.evaluate(() => document.documentElement.classList.remove('no-hints'));
     const sz = await page.$eval(LIST, l => ({ sh: l.scrollHeight, ch: l.clientHeight }));
     if (sz.sh > sz.ch + 1) {                                 // the Rules page scrolls inside the menu
@@ -1599,6 +1599,8 @@ async function fleetCheck(page, errors, name) {
   const packSoft = async () => {
     const o = await page.evaluate(() => { const x = GW.ship.orders()[GW.ship.activeOrder()]; return { it: x.item.id, reg: x.place.region }; });
     await tap('.ship-conveyor'); await drag(`.ship-menu-items .ship-tile[data-item="${o.it}"]`); await page.keyboard.press('Escape');
+    const nb = await page.evaluate(r => GW.ship.boxChoice() ? GW.ship.needBox(r) : 'plain', o.reg);   // the cooler for Gnafrica (3c)
+    if (nb !== 'plain') { await tap('.ship-computer'); await drag(`.supply-tile[data-supply="box:${nb}"]`); await page.keyboard.press('Escape'); await page.waitForTimeout(100); }
     await tap('.ship-computer'); await drag('.supply-tile[data-supply="supply:peanuts"]'); await page.keyboard.press('Escape');
     await tap('.ship-box:not(.is-stacked)');
     await tap('.ship-computer'); await drag(`.supply-tile[data-supply="stamp:${o.reg}"]`); await page.keyboard.press('Escape');
@@ -1833,7 +1835,7 @@ async function warnCheck(page, errors, name) {
     document.querySelectorAll(sel + ' .box-warn').forEach(p => { const r = p.getBoundingClientRect(), x = v => (v - body.left) / body.width * 100, y = v => (v - body.top) / body.height * 100;
       out[p.dataset.warn] = { shown: !p.hidden && p.offsetParent !== null, left: x(r.left), right: x(r.right), bottom: y(r.bottom), w: r.width / body.width * 100, h: r.height / body.height * 100, loaded: p.complete && p.naturalWidth > 0 }; });
     return out; }, BOX);
-  const W = await page.evaluate(() => GW.CONFIG.shipping.pack.warn);
+  const W = await page.evaluate(() => Object.assign({}, GW.CONFIG.shipping.pack.warn, GW.CONFIG.shipping.pack.boxes[0].warn));   // the plain box's slots and size (3c)
   const near = (a, b) => Math.abs(a - b) < 0.35;
   const send = async () => {
     await tap('.ship-chain');
@@ -2671,7 +2673,7 @@ async function multiCheck(page, errors, name) {
     await arrive(); await approve();
     const before = await page.evaluate(() => Object.assign({}, GW.game.s.items));
     await drop(dropIds);
-    await supply(['supply:peanuts', 'supply:bubble']);
+    await supply(['box:temp', 'supply:peanuts', 'supply:bubble']);    // Gnafrica's orders go in the cooler (3c)
     await tapBoxEdge();
     await supply(marks.concat(['stamp:gnafrica']));
     const box = (await bench()).items;
@@ -2745,8 +2747,276 @@ async function multiCheck(page, errors, name) {
   console.log(`multi (${name}): 1 and 2 regions replace and close; 3 regions deal, drops, badge, contents, ✕, scoring 15/−3/−3/14/−3, log lines, card fit, old save; slip gap ${Math.min(...gap).toFixed(2)} px, "and 2 more" gap ${Math.min(...moreGap).toFixed(2)} px, small ITEM block ends ${Math.max(...end1).toFixed(1)}%`);
 }
 
-// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock multi calm phone tabs
-// sideways) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
+// Box types (3c): the cooler, the box row, and "Wrong box".  With 1 and 2 regions: no box row, no box rule, the plain
+// box everywhere, and no "Wrong box" (a Gnafrica-style region need never applies).  With 3: the Packing tab shows
+// Plain box and Cooler above the supplies (on the phone, with no scrolling); a cooler tile dropped on an open box swaps
+// it with its items in order, its supplies, and its stickers and stamps kept; a closed box shakes it off; the same type
+// twice changes nothing; the next bench box comes out plain.  The cooler's face: the stamp, FRAGILE and HEAVY, both
+// warning stamps, and the label inside the face with nothing overlapping, and the longest town name fits its line.
+// Scoring: a Gnafrica order in the cooler 15, in a plain box "Wrong box"; a Gnomerica order in the cooler "Wrong box";
+// a TNP trip as before in either box.  An old save's last shift with no box types opens in the Shipping Log and loads
+// its shipped boxes as plain.  Screenshots 3c-<name>-*.
+async function boxesCheck(page, errors, name) {
+  const fail = m => errors.push(`boxes (${name}): ` + m);
+  const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const tap = async sel => { await toTab(page, sel); await page.locator(sel).first().scrollIntoViewIfNeeded(); const c = await mid(sel); await page.mouse.click(c.x, c.y); await page.waitForTimeout(120); };
+  const dragTo = async (from, to) => {
+    await toTab(page, from); await page.locator(from).first().scrollIntoViewIfNeeded();
+    const a = await mid(from), b = await mid(to);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 8, a.y + (b.y - a.y) * i / 8);
+    await page.mouse.up(); await page.waitForTimeout(120);
+  };
+  const shot = f => page.screenshot({ path: path.join(OUT, `3c-${name}-${f}.png`) });
+  const cdp = await page.context().newCDPSession(page);
+  const closeup = async (sel, scale = 4) => {
+    const b = await page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; });
+    const pad = 6, clip = { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: b.width + 2 * pad, height: b.height + 2 * pad, scale };
+    return (await cdp.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data;
+  };
+  const BOX = '.ship-box:not(.is-stacked)';
+  const bench = () => page.evaluate(() => GW.ship.bench());
+  const kind = () => page.evaluate(() => GW.ship.menuKind());
+  const openItems = async () => { if (await kind() !== 'items') await tap('.ship-conveyor'); };
+  const openSupplies = async () => { if (await kind() !== 'supplies') await tap('.ship-computer'); };
+  const drop = async ids => { await openItems(); for (const id of ids) await dragTo(`.ship-menu-items .ship-tile[data-item="${id}"]`, BOX); await page.keyboard.press('Escape'); };
+  const supply = async sels => { await openSupplies(); for (const s of sels) await dragTo(`.supply-tile[data-supply="${s}"]`, BOX); await page.keyboard.press('Escape'); };
+  const tapBoxEdge = async () => { const b = await page.locator(BOX).boundingBox(); await page.mouse.click(b.x + b.width * 0.82, b.y + b.height * 0.6); await page.waitForTimeout(150); };
+  const arrive = async () => {
+    await tap('.ship-chain');
+    await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 10000 }).catch(() => fail('the driver did not arrive'));
+    await page.waitForTimeout(200);
+  };
+  const approve = async (i = 0) => stampSlip(page, i, 'approved');
+  const send = async () => { await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail('no report card')); };
+  const closeCard = async () => { await page.keyboard.press('Escape'); await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {}); };
+  const moving = () => page.evaluate(sel => document.querySelector(sel).firstChild.getAnimations().length, BOX);
+  const tiles = () => page.$$eval('.ship-menu-supplies .ship-pane-packing .supply-tile', t => t.map(x => x.dataset.supply).join());
+
+  await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
+  await page.goto(URL + '?ship=1&debug=1');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100; s.tnp = 50;
+    const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
+  await page.click('[data-view="shipping"]');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { document.querySelector('.debug-bar').style.display = 'none'; });
+  const real = await page.evaluate(() => GW.DESTINATIONS.places.map(p => ({ name: p.name, buys: p.buys.slice() })));
+  const full = () => page.evaluate(() => { GW.CONFIG.items.forEach(i => { GW.game.s.items[i.id] = i.group === 'monsters' ? 0 : 600; }); });
+  // `n` orders a trip, from region `rid`'s places only, buying `buys`; Gnafrica orders with `lines` lines.
+  const setup = (rid, buys, n = 1, lines = 1) => page.evaluate(([rid, buys, n, lines]) => { GW.CONFIG.shipping.orders.count = n; GW.CONFIG.shipping.orders.lines.gnafrica = [lines, lines];
+    GW.DESTINATIONS.places.forEach(p => { p.buys = p.region === rid ? buys.slice() : []; }); }, [rid, buys, n, lines]);
+  await full();
+
+  // ---- 1 and 2 regions: as at draft.113 ----
+  for (const regs of [1, 2]) {
+    await page.evaluate(r => { GW.game.s.regions = r; GW.CONFIG.shipping.pack.warn.from = 99; }, regs);
+    if (await page.evaluate(() => GW.ship.boxChoice() || GW.ship.boxTypes().join() !== 'plain')) fail(`with ${regs} region(s) the box types are ` + await page.evaluate(() => GW.ship.boxTypes().join()));
+    await full(); await setup(regs === 1 ? 'gnomerica' : 'gnohio', ['socks']);
+    await arrive(); await approve();
+    if ((await bench()).box !== 'plain') fail(`with ${regs} region(s) the bench box is ` + (await bench()).box);
+    await openSupplies(); await tap('.ship-tab[data-tab="packing"]');
+    if (await tiles() !== 'supply:peanuts,supply:bubble' || await page.$('.ship-box-row')) fail(`with ${regs} region(s) the Packing tab holds ` + await tiles());
+    await tap('.ship-tab[data-tab="rules"]');
+    if (await page.$('.ship-rule-box')) fail(`with ${regs} region(s) the Rules tab shows the cooler`);
+    await page.keyboard.press('Escape');
+    await drop(['socks']); await supply(['supply:peanuts']); await tapBoxEdge();
+    await supply([`stamp:${regs === 1 ? 'gnomerica' : 'gnohio'}`]);
+    if (await page.evaluate(sel => document.querySelector(sel).dataset.box, BOX) !== 'plain') fail(`with ${regs} region(s) the box is not dressed plain`);
+    await handToDriver(page); await page.waitForTimeout(700);
+    const s0 = await page.evaluate(() => GW.game.s.stonks); await send();
+    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, row: GW.game.s.lastShift.rows[0], right: GW.CONFIG.shipping.score.regions[GW.game.s.lastShift.rows[0].region].right }));
+    if (!r.row.ok || r.stonks - s0 !== r.right || r.row.box !== 'plain') fail(`with ${regs} region(s) a right box scored ${r.stonks - s0} ${JSON.stringify(r.row.why)} in a ${r.row.box} box`);
+    await closeCard();
+  }
+  // A plain box at 2 regions never scores "Wrong box", whatever the order's region (only Gnafrica's need the cooler).
+  { const w = await page.evaluate(() => { const R = GW.CONFIG.shipping.score.reasons, d = GW.econ.itemDef, o = { place: { name: 'Flybar', region: 'gnafrica' }, lines: [{ item: d('socks'), qty: 50 }] };
+      const seen = {}; for (let k = 0; k < 30; k++) GW.ship.testLog(o, { items: [{ item: 'socks', count: 50 }], inside: ['peanuts'], outside: [], stamp: 'gnafrica', box: 'plain' }, true, []).forEach(l => { seen[l[1]] = true; });
+      return { log: Object.keys(seen).some(l => /cooler|Gnafrican sun/.test(l)), need: GW.ship.needBox('gnafrica') }; });
+    if (w.log || w.need !== 'plain') fail('at 2 regions a Gnafrica order still needs ' + w.need + (w.log ? ', and its log names the box' : '')); }
+
+  // ---- 3 regions: the box row ----
+  await page.evaluate(() => { GW.game.s.regions = 3; GW.CONFIG.shipping.pack.warn.from = 2; });
+  if (await page.evaluate(() => GW.ship.boxTypes().join()) !== 'plain,temp' || await page.evaluate(() => GW.ship.needBox('gnafrica')) !== 'temp') fail('at 3 regions the types are ' + await page.evaluate(() => GW.ship.boxTypes().join()));
+  // The longest town on a shipping label (measured in the label's own font).
+  const longTown = await page.evaluate(() => { const cx = document.createElement('canvas').getContext('2d'); cx.font = 'bold 20px ' + getComputedStyle(document.body).getPropertyValue('--font');
+    return GW.DESTINATIONS.places.map(p => p.name).sort((a, b) => cx.measureText(b).width - cx.measureText(a).width)[0]; });
+  await full(); await setup('gnafrica', ['socks', 'salt', 'scissors', 'bucket', 'cheese', 'printer'], 2, 3);   // two 3-item orders
+  await page.evaluate(t => { GW.DESTINATIONS.places.forEach(p => { if (p.region === 'gnafrica') p.name = t; }); }, longTown);
+  await arrive(); await approve(0); await approve(1);
+  if ((await bench()).box !== 'plain') fail('at 3 regions the bench box came out ' + (await bench()).box);
+  await openSupplies(); await tap('.ship-tab[data-tab="packing"]');
+  { const t = await tiles(), names = await page.$$eval('.ship-pane-packing .box-tile .tile-name', e => e.map(x => x.textContent).join());
+    if (t !== 'box:plain,box:temp,supply:peanuts,supply:bubble' || names !== 'Plain box,Cooler') fail(`the Packing tab holds ${t} (${names})`);
+    const g = await page.evaluate(() => { const L = document.querySelector('.ship-menu-supplies .ship-menu-list'), lr = L.getBoundingClientRect(), rows = [...document.querySelectorAll('.ship-pane-packing .ship-menu-grid')];
+      const tl = [...document.querySelectorAll('.ship-pane-packing .supply-tile')].map(x => x.getBoundingClientRect());
+      return { above: rows.length === 2 && rows[0].classList.contains('ship-box-row') && rows[0].getBoundingClientRect().bottom <= rows[1].getBoundingClientRect().top + 0.5,
+        scroll: L.scrollHeight - L.clientHeight, low: tl.filter(r => r.bottom > lr.bottom + 0.5).length }; });
+    if (!g.above) fail('the box row does not sit above the supplies');
+    if (name === 'phone' && (g.scroll > 1 || g.low)) fail(`on the phone the Packing tab scrolls (${g.scroll} px, ${g.low} tiles below)`);
+    console.log(`boxes (${name}): Packing tab ${g.scroll > 1 ? 'scrolls ' + g.scroll + ' px' : 'fits with no scrolling'}`); }
+  await shot('packing-tab');
+  await page.keyboard.press('Escape');
+
+  const face = (f, art) => [(art[0] + f[0] * (art[2] - art[0])) / 4, (art[1] + f[1] * (art[3] - art[1])) / 4, (art[0] + f[2] * (art[2] - art[0])) / 4, (art[1] + f[3] * (art[3] - art[1])) / 4];
+  const faceCheck = (f, what) => page.evaluate(([sel, f]) => {
+    const body = document.querySelector(sel + ' .box-body').getBoundingClientRect(), k = body.width / 100;
+    const F = { l: body.left + f[0] * k, t: body.top + f[1] * k, r: body.left + f[2] * k, b: body.top + f[3] * k };
+    const parts = [['stamp', '.box-mark'], ['FRAGILE', '.box-sticker[data-sticker="fragile"]'], ['HEAVY', '.box-sticker[data-sticker="heavy"]'],
+      ['SHARP', '.box-warn[data-warn="sharp"]'], ['ELECTRONICS', '.box-warn[data-warn="electronics"]'], ['label', '.box-addr .addr-paper']].map(([n, q]) => {
+      const e = document.querySelector(sel + ' ' + q); return { n, shown: !!e && !e.hidden && getComputedStyle(e).visibility !== 'hidden', r: e.getBoundingClientRect() }; });
+    const out = [], tol = 0.5;
+    parts.forEach(p => { if (!p.shown) out.push(p.n + ' hidden');
+      if (p.r.left < F.l - tol || p.r.right > F.r + tol || p.r.top < F.t - tol || p.r.bottom > F.b + tol) out.push(p.n + ' leaves the face'); });
+    const gaps = [];
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+      const a = parts[i].r, b = parts[j].r, ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (ox > tol && oy > tol) out.push(`${parts[i].n} overlaps ${parts[j].n} (${ox.toFixed(2)} x ${oy.toFixed(2)} px)`);
+      else if (ox > -3 && oy > -3) gaps.push(`${parts[i].n}/${parts[j].n} ${Math.max(-ox, -oy).toFixed(2)}`);
+    }
+    const lines = [...document.querySelectorAll(sel + ' .addr-line')].map(l => { const cs = getComputedStyle(l), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      return { t: l.textContent, need: l.scrollWidth - pad, room: l.clientWidth - pad }; });
+    lines.forEach(l => { if (l.need > l.room + 0.5) out.push(`the label line "${l.t}" does not fit (${l.need} of ${l.room} px)`); });
+    return { out, gaps, town: lines[0].t, scale: body.width };
+  }, [BOX, f]);
+  // ---- 3 regions: the swap keeps everything ----
+  await drop(['scissors', 'salt', 'socks']);
+  await supply(['supply:peanuts', 'supply:bubble']);
+  await tapBoxEdge();
+  await supply(['sticker:fragile', 'sticker:heavy', 'warn:sharp', 'warn:electronics', 'stamp:gnafrica']);
+  const before = await bench();
+  await tapBoxEdge();                                     // reopen: the marks stay with it
+  // The plain box's face with everything on it (its face 3 to 97% across and 21 to 97% down the art at x 55 to 345,
+  // y 53 to 346), for the side by side, then the cooler's.
+  await tapBoxEdge(); await page.waitForTimeout(500);
+  const plainFace = await faceCheck(face([0.03, 0.21, 0.97, 0.97], [55, 53, 345, 346]));
+  if (plainFace.out.length) fail('the plain box\'s face: ' + plainFace.out.join('; '));
+  const plainShot = await closeup(BOX); await tapBoxEdge();
+  await supply(['box:temp']);
+  const after = await bench();
+  const keep = b => JSON.stringify([b.items, b.inside, b.outside, b.stamp]);
+  if (after.box !== 'temp' || keep(after) !== keep(before) || after.state !== 'open') fail('the swap did not keep everything: ' + JSON.stringify({ before, after }));
+  if (await page.evaluate(sel => { const e = document.querySelector(sel); return [e.dataset.box, e.querySelector('.box-open').getAttribute('src'), e.querySelector('.box-closed').getAttribute('src')].join(); }, BOX)
+    !== 'temp,assets/packing/box_temp_open.webp,assets/packing/box_temp_closed.webp') fail('the swapped box does not show the cooler');
+  { await page.waitForTimeout(400); const m0 = await moving(); await supply(['box:temp']); const m1 = await moving();  // the same type: nothing changes
+    if (keep(await bench()) !== keep(after) || (await bench()).box !== 'temp' || m1 > m0) fail('a second Cooler on the cooler changed something'); }
+  // The open cooler: the item picture and both supplies in its cavity, the "+2" badge clear of them, the picture tappable.
+  { const o = await page.evaluate(sel => { const r = q => document.querySelector(sel + ' ' + q).getBoundingClientRect(), b = r('.box-badge'), hit = x => !(x.right <= b.left || x.left >= b.right || x.bottom <= b.top || x.top >= b.bottom);
+      return { badge: document.querySelector(sel + ' .box-badge').textContent, tag: hit(r('.box-tag')), peanuts: hit(r('.box-in[data-supply="peanuts"]')), bubble: hit(r('.box-in[data-supply="bubble"]')) }; }, BOX);
+    if (o.badge !== '+2' || o.tag || o.peanuts || o.bubble) fail('the open cooler: ' + JSON.stringify(o)); }
+  await shot('open-cooler'); fs.writeFileSync(path.join(OUT, `3c-${name}-open-cooler-closeup.png`), Buffer.from(await closeup(BOX), 'base64'));
+  { const c = await mid(BOX + ' .box-label .item-icon'); await page.mouse.click(c.x, c.y); await page.waitForTimeout(200);
+    if (await kind() !== 'contents') fail('a tap on the cooler\'s item picture did not open the contents screen'); await page.keyboard.press('Escape'); }
+  // Closed: the cooler's face (FACE['temp'], 10 to 90% across and 48 to 86% down the art at x 55 to 345, y 38 to 346
+  // of its 400 px canvas) holds the stamp, FRAGILE and HEAVY, both warning stamps, and the label, none overlapping.
+  await tapBoxEdge(); await page.waitForTimeout(500);
+  const tempFace = await faceCheck(face([0.10, 0.48, 0.90, 0.86], [55, 38, 345, 346]));
+  if (tempFace.out.length || tempFace.town !== longTown) fail('the cooler\'s face: ' + tempFace.out.join('; ') + ` (town "${tempFace.town}")`);
+  console.log(`boxes (${name}): cooler ${tempFace.scale.toFixed(0)} px canvas; closest gaps (px) ${tempFace.gaps.join(', ')}; longest town "${longTown}" fits`);
+  await shot('closed-cooler');
+  const tempShot = await closeup(BOX);
+  // Side by side: the plain box and the cooler with the same marks, and the cooler beside box face mock v0.3's.
+  { const p2 = await page.context().newPage(), mock = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'docs/art-style/references/box-face-mock-v0.3.png')).toString('base64');
+    await p2.setViewportSize({ width: 1400, height: 560 });
+    await p2.setContent(`<body style="margin:0;background:#2e2016;display:flex;gap:16px;padding:12px;align-items:flex-end;font:16px sans-serif;color:#f3dfb8">
+      <figure style="margin:0"><img src="data:image/png;base64,${plainShot}" style="height:480px"><figcaption>plain (game)</figcaption></figure>
+      <figure style="margin:0"><img src="data:image/png;base64,${tempShot}" style="height:480px"><figcaption>cooler (game)</figcaption></figure>
+      <figure style="margin:0"><div style="width:478px;height:480px;overflow:hidden;position:relative"><img src="${mock}" style="position:absolute;left:-1076px;top:-81px;width:1582px"></div><figcaption>box face mock v0.3</figcaption></figure></body>`);
+    await p2.waitForTimeout(300);
+    await p2.screenshot({ path: path.join(OUT, `3c-${name}-closed-cooler-vs-plain-and-mock.png`), fullPage: true });
+    await p2.close(); }
+  // A closed box shakes the Cooler tile off.
+  await page.waitForTimeout(400);
+  { await openSupplies(); await dragTo('.supply-tile[data-supply="box:plain"]', BOX); const m = await moving(); await page.keyboard.press('Escape');
+    if ((await bench()).box !== 'temp' || !m) fail('a closed box did not shake off the Plain box tile'); }
+  await handToDriver(page); await page.waitForTimeout(800);
+  { const st = await page.evaluate(() => [...document.querySelectorAll('.ship-box.is-stacked')].map(e => e.dataset.box).join()), pk = await page.evaluate(() => GW.ship.packed()[0]);
+    if (st !== 'temp' || !pk || pk.box !== 'temp') fail('the handed-over cooler: stack ' + st + ', record ' + JSON.stringify(pk));
+    if ((await bench()).box !== 'plain' || (await bench()).state !== 'open') fail('the next bench box came out ' + JSON.stringify(await bench())); }
+  await shot('cooler-on-stack');
+  // The plain box beside it, on the same layout: bottoms level, same width, the cooler about 6% taller.
+  { const g = await page.evaluate(() => { const a = q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { w: r.width, b: r.bottom }; };
+      return { stack: a('.ship-box.is-stacked .box-body'), bench: a('.ship-box:not(.is-stacked) .box-body') }; });
+    console.log(`boxes (${name}): stacked cooler canvas ${g.stack.w.toFixed(1)} px, bench canvas ${g.bench.w.toFixed(1)} px`); }
+  await send(); await closeCard();
+
+  // ---- 3 regions: scoring ----
+  const trip = async (rid, buys, swap, want, wantWhy, opts = {}) => {
+    await full(); await setup(rid, buys, 1, buys.length);
+    if (opts.elf) await page.evaluate(() => GW.ship.debugElf(true));
+    await arrive(); await approve();
+    await drop(buys);
+    await supply((swap ? ['box:temp'] : []).concat(['supply:peanuts']));
+    await tapBoxEdge();
+    await supply([`stamp:${rid}`]);
+    await handToDriver(page); await page.waitForTimeout(800);
+    const s0 = await page.evaluate(() => [GW.game.s.stonks, GW.game.s.tnp]); await send();
+    const r = await page.evaluate(() => ({ stonks: GW.game.s.stonks, tnp: GW.game.s.tnp, row: GW.game.s.lastShift.rows[0] }));
+    const card = await page.$$eval('.ship-card .card-why', e => e.map(x => x.textContent).join('|'));
+    const got = r.stonks - s0[0];
+    if (got !== want || r.row.why.join('+') !== wantWhy || r.row.box !== (swap ? 'temp' : 'plain')) fail(`a ${rid} order in a ${swap ? 'cooler' : 'plain box'}${opts.elf ? ' (TNP)' : ''}: scored ${got} "${r.row.why.join('+')}" (card "${card}", box ${r.row.box}), expected ${want} "${wantWhy}"`);
+    if (opts.after) await opts.after(r);
+    await closeCard();
+  };
+  await trip('gnafrica', ['socks'], true, 15, '');
+  await trip('gnafrica', ['socks'], false, -3, 'Wrong box', { after: async () => {
+    const why = await page.$$eval('.ship-card .card-why', e => e.map(x => x.textContent).join());
+    if (why !== 'Wrong box') fail('the card reads ' + why);
+    await shot('card-wrong-box'); } });
+  await trip('gnomerica', ['socks'], true, -3, 'Wrong box');
+  await trip('gnomerica', ['socks'], false, 10, '');
+  for (const swap of [false, true]) {
+    const E = await page.evaluate(() => GW.CONFIG.shipping.score.elf.shipped);
+    await trip('gnafrica', ['socks'], swap, E.ours, 'Shipped to TNP', { elf: true });
+  }
+  // "Wrong box" comes right after Missing item, before No peanuts, and the main reason follows it.
+  { const o = await page.evaluate(() => GW.CONFIG.shipping.score.order); const i = o.indexOf('wrongBox');
+    if (i < 0 || o[i - 1] !== 'missing' || o[i + 1] !== 'noPeanuts') fail('the reason order: ' + o.join()); }
+  // The log's two lines, each only when true (40 logs each through the hand-off's own builder).
+  { const g = await page.evaluate(() => { const d = GW.econ.itemDef, R = GW.CONFIG.shipping.score.reasons, pk = GW.CONFIG.shipping.log.packing, t = w => pk.find(p => p.when === w).text;
+      const run = (rid, box) => { const o = { place: { name: 'Flybar', region: rid }, lines: [{ item: d('socks'), qty: 50 }] }, seen = {};
+        for (let k = 0; k < 40; k++) GW.ship.testLog(o, { items: [{ item: 'socks', count: 50 }], inside: ['peanuts'], outside: [], stamp: rid, box }, box === GW.ship.needBox(rid), box === GW.ship.needBox(rid) ? [] : [R.wrongBox]).forEach(l => { seen[l[1]] = true; });
+        return Object.keys(seen); };
+      const plainG = run('gnafrica', 'plain'), coolG = run('gnafrica', 'temp'), coolM = run('gnomerica', 'temp'), plainM = run('gnomerica', 'plain');
+      const sun = t('boxMissing'), picnic = t('boxExtra').split('{town}').join('Flybar');
+      return { sun: plainG.includes(sun), picnic: coolM.includes(picnic), none: [coolG, plainM].some(x => x.includes(sun) || x.includes(picnic)), cross: plainG.includes(picnic) || coolM.includes(sun) }; });
+    if (!g.sun || !g.picnic || g.none || g.cross) fail('the Wrong box log lines: ' + JSON.stringify(g)); }
+
+  // ---- 3 regions: the Rules tab ----
+  await full(); await setup('gnafrica', ['socks']);
+  await arrive();
+  await openSupplies(); await tap('.ship-tab[data-tab="rules"]');
+  { const r = await page.$$eval('.ship-pane-rules .ship-rule', e => e.map(x => ({ t: x.textContent, box: x.classList.contains('ship-rule-box'), src: (x.querySelector('img') || {}).getAttribute && x.querySelector('img').getAttribute('src') })));
+    const last = r[r.length - 1], prev = r[r.length - 2];
+    if (!last || !last.box || last.t !== 'Shipping to Gnafrica?  Use the cooler.' || last.src !== 'assets/packing/box_temp_closed.webp' || !/SHARP/.test(prev.t)) fail('the Rules tab: ' + JSON.stringify(r)); }
+  { const sc = await page.$eval('.ship-menu-supplies .ship-menu-list', l => { l.scrollTop = l.scrollHeight; return l.scrollTop; });   // the cooler's line in view (a phone scrolls the Rules tab, 2i)
+    console.log(`boxes (${name}): Rules tab ${sc > 0 ? 'scrolled ' + sc + ' px to its last line' : 'fits with no scrolling'}`); }
+  await shot('rules-tab');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { GW.ship.debugElf(false); });
+  await tap('.ship-chain'); await page.waitForFunction(() => GW.ship.tripState() === 'closed' || GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => {});
+  if (await page.evaluate(() => GW.ship.cardOpen())) await closeCard();
+
+  // ---- an old save's last shift with no box types ----
+  await page.evaluate(() => { GW.game.s.lastShift = { tnp: false, fleet: null, sentAway: false, good: false, goodLine: null, change: 10, tnpChange: 0, unread: { card: false, log: false },
+    rows: [{ town: 'Cogbottom', region: 'gnomerica', item: 'socks', qty: 50, lines: [{ item: 'socks', qty: 50 }], ok: true, why: [], note: null, extras: false, fake: false, log: [['08:00', 'Loaded onto the truck at the Gnomeworks dock.']] }] }; GW.ship.redraw(true); });
+  { const log = await openLogRow(page, 0); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+    if (!log.includes('Loaded onto the truck')) fail('the old save\'s log: ' + log); }
+  { const raw = await page.evaluate(() => { const s = JSON.parse(JSON.stringify(GW.game.s)); s.lastShift.rows.push({ town: null, region: null, item: null, qty: 0, ok: true, why: [], note: 'TNP driver sent packing!', fake: false, log: null }); return JSON.stringify(s); });
+    const p2 = await page.context().newPage();
+    await p2.goto(URL + '?ship=1');
+    await p2.evaluate(([k, v]) => { GW.state.save = () => false; localStorage.setItem(k, v); }, [await page.evaluate(() => GW.CONFIG.saveKey), raw]);   // no save on the way out
+    await p2.reload(); await p2.waitForTimeout(400);
+    const rows = await p2.evaluate(() => GW.game.s.lastShift.rows.map(r => r.box));
+    await p2.evaluate(() => { localStorage.clear(); }); await p2.close();
+    if (rows.join() !== 'plain,') fail('an old save\'s rows load with box types ' + JSON.stringify(rows)); }
+
+  await page.evaluate(names => { GW.DESTINATIONS.places.forEach((p, i) => { p.name = names[i].name; p.buys = names[i].buys.slice(); }); const P = GW.CONFIG.shipping; P.orders.count = 3; P.orders.lines.gnafrica = [2, 3]; P.pack.warn.from = 2; GW.game.s.regions = 1; }, real);
+  console.log(`boxes (${name}): 1 and 2 regions plain only; 3 regions box row, swap keeps everything, closed shakes, same type nothing, next box plain, face fits, scoring 15/−3/−3/10/TNP x2, log lines, Rules line, old save`);
+}
+
+// ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio unlock multi boxes calm phone
+// tabs sideways) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
 // commit needs.  calm, phone (the 2g phone polish), and sideways run as passes of their own beside the basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
 // Phone polish (2g).  The sideways sign: at 915 x 412 on a touch screen it shows over the banner, clear of the cog
@@ -3119,6 +3389,7 @@ async function mainPass(browser, errors, name, viewport, touch) {
   if (want('gnohio')) await gnohioCheck(page, errors, name, touch);
   if (want('unlock')) await unlockCheck(page, errors, name, touch);
   if (want('multi')) await multiCheck(page, errors, name);
+  if (want('boxes')) await boxesCheck(page, errors, name);
 
   const version = await page.textContent('.footer');
   console.log(`${name}: ok  taps=${taps}  items=${after}  ${version.trim()}`);

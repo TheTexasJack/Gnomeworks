@@ -1,6 +1,6 @@
-# Shipping log lines (v0.3, Claudia's draft, 2026-11-23; v0.3 2026-12-09)
+# Shipping log lines (v0.4, Claudia's draft, 2026-11-23; v0.3 and v0.4 2026-12-09)
 
-**Status:** v0.1 approved by Nathan, 2026-11-23.  **v0.2 adds "An approved fake" (below), approved by Nathan 2026-11-23.**  **v0.3 adds the extras line (Packing, below), Claudia's draft approved by Nathan with work order 3a, 2026-12-09.**  Written in plain, short sentences so Elana can read them (Jarrett's ask for the lore).  Gnomerica only for layer 1; each new region adds its own road lines.
+**Status:** v0.1 approved by Nathan, 2026-11-23.  **v0.2 adds "An approved fake" (below), approved by Nathan 2026-11-23.**  **v0.3 adds the extras line (Packing, below), Claudia's draft approved by Nathan with work order 3a, 2026-12-09.**  **v0.4 adds the two Wrong box lines (Packing, below), Claudia's drafts approved by Nathan with work order 3c, 2026-12-09.**  Written in plain, short sentences so Elana can read them (Jarrett's ask for the lore).  Gnomerica only for layer 1; each new region adds its own road lines.
 
 Every shipped box gets its own log: about 8 entries with a clock time, picked at random from these lines.  Flavor only, it changes nothing in the game (DESIGNS, "Shipping log," 2026-11-04).  Gnomerica facts come from the gazetteer (v0.27): the Brass Road, the Central Rail, the old public clock, the Great Lunch Whistle, Cogbottom, Gnomish Farms, lamia engineers, goblin bookkeepers, brassleaf oaks, Smog Ants, Barking Mimics, and the Hootgear, Cogsnake, and Pebblem.
 
@@ -62,8 +62,12 @@ Gnohio's 16 road lines are in [shipping-log-gnohio-v0.2.md](shipping-log-gnohio-
 | Soft item | The box was very squishy.  The driver used it as a pillow at a red light. |
 | Count of 100 or more | {count} of them?  {town} must really need {item}. |
 | Extras in the box (v0.3) | {town} found a surprise {extra} in the box.  They kept it. |
+| A Gnafrica order in a plain box (v0.4) | The plain box baked in the Gnafrican sun.  Everything inside came out warm. |
+| A cooler sent anywhere else (v0.4) | {town} got a cooler they never needed.  They use it for picnics now. |
 
 From Gnafrica on (v0.3), a box can hold more than one item.  Each packing line follows everything in the box: "Heavy item, no HEAVY sticker" when any Heavy item lacks it, "Soft item" when any item is Soft.  "Count of 100 or more" names the order's line with the largest count.  {extra} names one of the extras, the shelf junk that was not on the order.  "Missing item" (part of the order missing) ends like "Wrong item."
+
+From 3 regions on (v0.4), a box can be the wrong type for its order ("Wrong box").  The plain box line is only for a Gnafrica order, so Gnonmoon (which needs the cooler too) will want its own line when it is built.  "Wrong box" ends with "Other misses."
 
 ## End (one, by the box's result)
 

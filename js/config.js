@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.113';
+GW.VERSION = '0.2.0-draft.114';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -517,18 +517,76 @@ GW.CONFIG = {
       },
       // The inside supplies (1i), the Packing section: free and unlimited, dragged into an open box like junk (a closed
       // box shakes them off).  Adding one twice changes nothing, and a new item dropped in keeps them.  In the open
-      // box they show as small pictures in its opening: spot = [x center, y of the picture's bottom, width] in % of
-      // the box's square canvas (its opening runs x 23 to 77%, y 14 to 30%).
+      // box they show as small pictures in its opening, each at its box type's `inside` spot (`boxes` below).
       inside: [
-        { id: 'peanuts', name: 'Packing Peanuts', img: 'assets/packing/supply_peanuts.webp', spot: [37, 33, 26] },
-        { id: 'bubble', name: 'Bubble Wrap', img: 'assets/packing/supply_bubble_wrap.webp', spot: [63, 33, 32] }
+        { id: 'peanuts', name: 'Packing Peanuts', img: 'assets/packing/supply_peanuts.webp' },
+        { id: 'bubble', name: 'Bubble Wrap', img: 'assets/packing/supply_bubble_wrap.webp' }
+      ],
+      // The box types (3c, work order approved by Nathan 2026-12-09; DESIGNS.md "Gnafrica," calls 4 and 5).  The bench
+      // box always comes out as the first, the plain box.  From the save's `regions` reaching more than one type's
+      // `from`, the Packing tab shows a row of box tiles above the inside supplies (every type whose `from` is reached,
+      // in this order, each with its closed picture and `name`), and a box tile dragged onto the open bench box swaps it
+      // to that type, with everything in and on it kept (a closed box shakes it off; the same type changes nothing).
+      // `regions` = the order regions that need the type; the first type is right for every region no other reached
+      // type claims.  A box of the wrong type for its order's region scores "Wrong box" (score.reasons.wrongBox).
+      // `rule` = its line on the Rules tab (after the warning stamps line, with its closed picture), once reached.
+      // Every number below is in % of the box's square canvas (400 x 400 game copies; the box stands on the canvas's
+      // bottom center, so every type draws at the same spot, on the bench, in the hand, and on the stack):
+      //   open, closed = its two pictures (same canvas, so they swap with no jump);
+      //   label = the open box's item picture [x center, y center, max width] (shown only while open and filled);
+      //   mark = the region stamp [x center, y center, width, tilt in degrees], in the face's postage corner;
+      //   addr = the shipping label [x center, y center, width] (1o);
+      //   inside = each inside supply's picture in the open box [x center, y of its bottom, width];
+      //   stickers = FRAGILE and HEAVY's slots [x center, y top] and their width (1j);
+      //   warn = the warning stamps' slots [x center, y bottom], width, and height (2f; each fits inside that size);
+      //   badge = the "+N" badge's size (cqw of the canvas), its spot `at` [left, top] in % of the item picture, and
+      //   its `shift` in % of its own size (3a; its words and colors are in `multi.badge`).
+      // The plain box (draft.81 to 3a; every number as it was): the art fills x 55 to 345 and y 53 to 346 of the
+      // canvas, its face 3 to 97% across and 21 to 97% down the art (box face v0.3, docs/DESIGNS.md).  The stamp is
+      // 10% of the box's width, 4.5% of its width in from the face's top and right.  FRAGILE and HEAVY: 8.5% of the
+      // width (24.6 px) with a 2% gap, tops level with the stamp's.  SHARP and ELECTRONICS: the lower right at
+      // FRAGILE's size (24.6 by 34 px) and gap, the corner slot's right edge and both bottoms the stamp's gap in.  The
+      // label: 50% of the box's width, centered, 56% down it.  The inside supplies sit in its opening (x 23 to 77%, y 14
+      // to 30%).
+      // The cooler (3c): the approved temperature-controlled box (checklist 11), drawn at the plain box's width with its
+      // own shape, about 6% taller, bottoms level, centered on the same spot.  The game copies are the masters on a
+      // 1358 px square around the cooler (art.py, docs/ASSETS.md), so its art fills x 55 to 345 and y 38 to 346 (290
+      // by 308 px; open, its lid off, y 87 to 346).  Its face is box face v0.3's `FACE['temp']` (tools/mocks/
+      // box_face_mock.py): 10 to 90% across and 48 to 86% down the art, x 84 to 316 and y 185.8 to 302.9.  Its layout
+      // is `L['temp']`, read against the art's own width (290) and height (308): the one gap `m` 3.5% of the width
+      // (10.15 px) in from the face's top, right, and bottom; the stamp 8.5% of the width (24.65 px wide, 30.5 tall),
+      // its right edge at 305.85 px and its top at 196 px; FRAGILE and HEAVY 7.5% of the width (21.75 px) with a 1.5%
+      // gap (4.35 px), the first's left edge at 94.15 px, tops level with the stamp's; SHARP and ELECTRONICS at
+      // FRAGILE's size (21.75 by 30.3 px) and gap, the corner slot's right edge at 305.85 px and both bottoms at
+      // 292.7 px; the label 40% of the width (116 px) centered, its center 62.5% down the art (230.5 px).  FRAGILE and
+      // HEAVY end where the label starts (142 px) and SHARP and ELECTRONICS start where it ends (258 px), as v0.3
+      // draws them; the warning stamps sit 0.8 px under the label.  Open, its blue cavity runs about x 100 to 297 and
+      // y 105 to 145 (the white lip): the supplies stand on the lip at the plain box's spots scaled to the cavity, and
+      // the item picture sits low on the cream front (y 53 to 75%, the front runs about 42 to 76%), so the box's middle
+      // stays bare cardboard to tap, as on the plain box (a tap on the picture opens the box contents screen, 3a).
+      boxes: [
+        { id: 'plain', name: 'Plain box', from: 1, regions: [],
+          open: 'assets/packing/box_plain_open.webp', closed: 'assets/packing/box_plain_closed.webp',
+          label: [48, 69, 62], mark: [77.2, 36.4, 7.25, 0], addr: [50, 54.3, 36.25],
+          inside: { peanuts: [37, 33, 26], bubble: [63, 33, 32] },
+          stickers: { slots: [[22.3, 31.9], [29.9, 31.9]], width: 6.16 },
+          warn: { slots: [[77.74, 81.04], [70.14, 81.04]], width: 6.16, height: 8.5 },
+          badge: { size: 9.5, at: [0, 0], shift: [-30, -20] } },
+        { id: 'temp', name: 'Cooler', from: 3, regions: ['gnafrica', 'gnonmoon'],     // Gnonmoon's orders come once it unlocks
+          open: 'assets/packing/box_temp_open.webp', closed: 'assets/packing/box_temp_closed.webp',
+          label: [48, 64, 56], mark: [73.38, 52.81, 6.16, 0], addr: [50, 57.63, 29],
+          inside: { peanuts: [38, 37, 24], bubble: [62, 37, 29] },
+          stickers: { slots: [[26.26, 49.0], [32.78, 49.0]], width: 5.44 },
+          warn: { slots: [[73.74, 73.18], [67.22, 73.18]], width: 5.44, height: 7.56 },
+          badge: { size: 9.5, at: [0, 0], shift: [-30, -20] },
+          rule: 'Shipping to Gnafrica?  Use the cooler.' }                              // draft words (Claudia)
       ],
       // The outside stickers (1j), the Stickers section: free and unlimited, dragged onto a closed box before or after its stamp (1n)
       // (an open box shakes them off).  Adding one twice changes nothing.  `need` = the packing tag whose item needs
       // it (scored as `reason`); on any other item it does nothing.  They sit in the box face's upper left (box face
       // v0.3, docs/DESIGNS.md), side by side in menu order, FRAGILE first; a box with one sticker uses the first slot.
-      // slots = [x center, y top] in % of the box's square canvas, width = each sticker's width there, tilt in
-      // degrees.  The rule: the face (3 to 97% across, 21 to 97% down the box art at x 55 to 345, y 53 to 346 of the
+      // Their slots and width are each box type's `stickers` (`boxes` above, 3c); tilt in degrees.  The plain box's
+      // rule: the face (3 to 97% across, 21 to 97% down the box art at x 55 to 345, y 53 to 346 of the
       // 400 x 400 canvas) gets the stamp's gap (4.5% of the box's width, 13 px) from its top and left; each sticker
       // is 8.5% of the box's width (24.6 px) with a 2% gap (5.8 px) between them, so the first's left edge is at
       // 76.8 px and its center 89.1 px (22.3%), the second's center 119.5 px (29.9%), and both tops at 127.6 px
@@ -541,8 +599,6 @@ GW.CONFIG = {
           { id: 'fragile', name: 'FRAGILE', img: 'assets/packing/sticker_fragile.webp', need: 'breakable', reason: 'noFragile' },
           { id: 'heavy', name: 'HEAVY', img: 'assets/packing/sticker_heavy.webp', need: 'heavy', reason: 'noHeavy' }
         ],
-        slots: [[22.3, 31.9], [29.9, 31.9]],
-        width: 6.16,
         tilt: 0,
         pressMs: 180,
         jolt: 1,
@@ -556,9 +612,9 @@ GW.CONFIG = {
       // any other item it does nothing.  No icon shows an item's marks anywhere: players judge sharp or electronic from
       // the item itself.  img = the game copy (Claudia's one-color outline stamps, 16b), name = the tile's words.
       // On the box face (v0.3's one-gap rule): the lower right, side by side at FRAGILE and HEAVY's size and gap, drawn
-      // on top like them, only while the box is closed.  slots = [x center, y bottom] in % of the box's square canvas,
-      // the first nearest the corner; one stamp alone takes the first, two go in menu order (SHARP in the corner).  The
-      // face runs 63.7 to 336.3 px across and 114.5 to 337.2 px down the 400 px canvas; the stamp's gap (13.05 px) from
+      // on top like them, only while the box is closed.  Their slots ([x center, y bottom] in % of the box's square
+      // canvas, the first nearest the corner), width, and height are each box type's `warn` (`boxes` above, 3c); one
+      // stamp alone takes the first, two go in menu order (SHARP in the corner).  On the plain box the face runs 63.7 to 336.3 px across and 114.5 to 337.2 px down the 400 px canvas; the stamp's gap (13.05 px) from
       // its right and bottom puts the corner slot's right edge at 323.25 px and both bottoms at 324.15 px (81.04%).
       // FRAGILE's size: 24.6 px wide (`width` 6.16) and 34 px tall (`height` 8.5); each stamp fits inside that box
       // (SHARP is wider than tall, so it draws 24.6 by 22.3 px; ELECTRONICS draws 20.2 by 34 px), centered across it
@@ -573,9 +629,6 @@ GW.CONFIG = {
           { id: 'sharp', name: 'SHARP stamp', img: 'assets/packing/warn_sharp.webp', mark: 'sharp', reason: 'noSharp' },
           { id: 'electronics', name: 'ELECTRONICS stamp', img: 'assets/packing/warn_electronics.webp', mark: 'electronics', reason: 'noElectronics' }
         ],
-        slots: [[77.74, 81.04], [70.14, 81.04]],
-        width: 6.16,
-        height: 8.5,
         thump: { f: 150, to: 80, dur: 0.1, vol: 0.18, noiseHz: 500, noiseDur: 0.06, noiseVol: 0.12 }
       },
       // A save from before 2f may hold 2c's safety sticker words in its last shift (the report card's reasons and the
@@ -607,22 +660,15 @@ GW.CONFIG = {
       // `ms`.  Reduced motion: one small swing (calmPct, calmTimes).
       shake: { pct: 4, times: 3, ms: 420, calmPct: 1.5, calmTimes: 1 },
       groups: ['laundry', 'bathroom', 'office', 'workshop', 'kitchen', 'toys', 'inventions', 'random'],
-      boxOpen: 'assets/packing/box_plain_open.webp',
-      boxClosed: 'assets/packing/box_plain_closed.webp',
-      // On the box's front face, in % of its square canvas: label = [x center, y center, width] (the item's picture,
-      // shown only while the box is open and filled), mark = the stamp once stamped [x center, y center, width,
-      // tilt in degrees], drawn solid and on top of the box, the stack, and the driver.
-      // The mark sits in the postage corner (box face v0.3, docs/DESIGNS.md): the box art fills x 55 to 345 and
-      // y 53 to 346 of the 400 x 400 canvas, its front face runs 3 to 97% across and 21 to 97% down that art, and
-      // the stamp (10% of the box's width, straight) sits 4.5% of the box's width in from the face's top and right.
-      label: [48, 69, 62],
-      mark: [77.2, 36.4, 7.25, 0],
+      // The box's pictures, its item picture (label), and the region stamp's spot (mark) are each box type's (`boxes`
+      // above, 3c).  The stamp is drawn solid and on top of the box, the stack, and the driver.
       // The shipping label (1o): the approved address label (07) goes on every box as it closes (the printer prints
       // it; no drag) and shows whenever the box is closed (on the bench, in the hand, on the stack), drawn above the
-      // box and below the stickers and the stamp.  place = [x center, y center, width] in % of the box's square
-      // canvas, from the box face mock v0.3 (tools/mocks/box_face_mock.py: the label is 50% of the box's width,
-      // centered across the box and 56% down it): the box art runs x 55 to 345 and y 53 to 346 of 400 x 400, so its
-      // center is 200 px (50%), 53 + 0.56 x 293 = 217.1 px (54.3%), and its width 145 px (36.25%).  The game copy
+      // box and below the stickers and the stamp.  Its place = [x center, y center, width] in % of the box's square
+      // canvas, each box type's `addr` (`boxes` above, 3c), from the box face mock v0.3 (tools/mocks/box_face_mock.py:
+      // on the plain box the label is 50% of the box's width, centered across the box and 56% down it): the box art runs
+      // x 55 to 345 and y 53 to 346 of 400 x 400, so its center is 200 px (50%), 53 + 0.56 x 293 = 217.1 px (54.3%),
+      // and its width 145 px (36.25%).  The game copy
       // is cropped tight like the mock's, so the mock's fractions hold.  Its three ruled lines carry live text in
       // --font: the town, the region, and `via`.  lines = each line's y in % of the label's height (measured on the
       // game copy: 40.0, 54.9, 70.7), the text's bottom sitting on it; left and right = where the text may run, in %
@@ -631,7 +677,6 @@ GW.CONFIG = {
       // line shrinks to fit, never below `min` (same unit).
       addr: {
         img: 'assets/packing/address_label.webp',
-        place: [50, 54.3, 36.25],
         lines: [40.0, 54.9, 70.7],
         left: 31,
         right: 91.5,
@@ -670,14 +715,14 @@ GW.CONFIG = {
       // tag's smallest count (the first number of its orders.counts list), either way never more than the shelf can
       // spare; an item already in the box only shakes it.  The box remembers the order things went in.  The open box
       // shows the last item in; with more under it, a badge drawn in code reads `badge.text` ({n} = how many are
-      // under it): `size` = its height in cqw of the box's canvas, `at` = [left, top] in % of the item's label (the
-      // picture's top left corner), `shift` = how far it moves off that point, in % of its own size, `bg`, `ink`, and
-      // `ring` its colors.  `said` = the open box's spoken label with more than one item ({list} = every item, top
+      // under it): its size and spot are each box type's `badge` (3c: `size` = its height in cqw of the box's canvas,
+      // `at` = [left, top] in % of the item's label (the picture's top left corner), `shift` = how far it moves off
+      // that point, in % of its own size); `bg`, `ink`, and `ring` its colors.  `said` = the open box's spoken label with more than one item ({list} = every item, top
       // first).  A tap on the item's picture (or the badge) opens the box contents screen (`contents`); a tap anywhere
       // else on the box closes it, as before.
       multi: {
         from: 3,
-        badge: { text: '+{n}', size: 9.5, at: [0, 0], shift: [-30, -20], bg: '#7a1f14', ink: '#fff6dc', ring: '#fff6dc' },
+        badge: { text: '+{n}', bg: '#7a1f14', ink: '#fff6dc', ring: '#fff6dc' },   // its size and spot: each box type's `badge` (3c)
         said: 'In the box, top first: {list}'
       },
       // The box contents screen (3a): on the supply drawer frame (05a) in the menus' place and size, and it works like
@@ -727,6 +772,7 @@ GW.CONFIG = {
       reasons: { item: 'Wrong item', missing: 'Missing item', noStamp: 'No stamp', wrongStamp: 'Wrong stamp', notPacked: 'Not packed',
         noPeanuts: 'No peanuts', noBubble: 'No bubble wrap', noFragile: 'No FRAGILE', noHeavy: 'No HEAVY',
         noSharp: 'No SHARP stamp', noElectronics: 'No ELECTRONICS stamp',     // 2f
+        wrongBox: 'Wrong box',                                                // 3c
         deniedReal: 'Denied a real order', approvedFake: 'Approved a fake', missedFake: 'Missed a fake',
         notApproved: 'Not approved', shippedTnp: 'Shipped to TNP' },
       caught: 'Caught a fake!',          // a right row's line for a fake DENIED, in green
@@ -734,8 +780,12 @@ GW.CONFIG = {
       kept: 'Kept from TNP',             // a right row's line for an elf's order not handed over (1m), in green
       // The report card shows a row's main reason, the first of these that applies, then `more` for the rest
       // ("No peanuts +1", draft, Claudia).  {n} = how many more.  The screen-reader label lists them all.
-      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'missing', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noSharp', 'noElectronics', 'noStamp', 'wrongStamp'],
+      order: ['approvedFake', 'missedFake', 'deniedReal', 'notApproved', 'notPacked', 'item', 'missing', 'wrongBox', 'noPeanuts', 'noBubble', 'noFragile', 'noHeavy', 'noSharp', 'noElectronics', 'noStamp', 'wrongStamp'],
       more: ' +{n}',
+      // Wrong box (3c, from more than one reached box type, pack.boxes): a GRIP order whose box is not the type its
+      // region needs (a Gnafrica order in a plain box, or a cooler on an order from any region the cooler does not
+      // list), scored as `wrong`.  It comes right after Missing item (draft order, Claudia: the box is the first
+      // thing packed).  TNP trips and glitter fakes score as before, whatever the box.
       // Multi-item boxes (3a, from pack.multi.from regions): "Wrong item" when nothing ordered is in the box, "Missing
       // item" (scored as `wrong`) when some of it is.  Extras (shelf junk not on the order) on a box that is otherwise
       // right still score a check, with the gray note `extrasNote` (draft words) and `extras` less than the region's
@@ -885,7 +935,12 @@ GW.CONFIG = {
         { when: 'warnMissing', text: 'A warning stamp was missing, so the driver had to guess what was inside.' },
         // A box with extras, shelf junk not on the order (3a, lore v0.3, Claudia's draft approved by Nathan with work
         // order 3a, 2026-12-09).  {extra} = one of the extras, by name.
-        { when: 'extras', text: '{town} found a surprise {extra} in the box.  They kept it.' }
+        { when: 'extras', text: '{town} found a surprise {extra} in the box.  They kept it.' },
+        // Wrong box (3c, lore v0.4, Claudia's drafts approved by Nathan with work order 3c, 2026-12-09): `boxMissing`
+        // when the order's region needed box type `box` and the box was another (only for an order from `region`, when
+        // set), `boxExtra` when the box was type `box` and the order's region did not need it.
+        { when: 'boxMissing', box: 'temp', region: 'gnafrica', text: 'The plain box baked in the Gnafrican sun.  Everything inside came out warm.' },
+        { when: 'boxExtra', box: 'temp', text: '{town} got a cooler they never needed.  They use it for picnics now.' }
       ],
       // End lines by the box's result: right (one of the two, at random), item (Wrong item), noStamp (No stamp), and
       // other (any other miss).

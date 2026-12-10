@@ -56,6 +56,7 @@ GW.state = (function () {
     // Regions (1r): saves from before it start at 1 (below, from fresh); a broken count goes back to 1.
     if (saved.regions !== undefined && !(saved.regions >= 1 && saved.regions <= C.shipping.regions.max)) saved.regions = 1;
     dropSafety(saved);
+    boxTypes(saved);
     Object.keys(base).forEach(function (k) {
       if (saved[k] === undefined) saved[k] = base[k];
       else if (base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
@@ -83,6 +84,16 @@ GW.state = (function () {
         if (n && !row.why.length) row.ok = true;
       }
       if (Array.isArray(row.log)) row.log = row.log.filter(function (l) { return !Array.isArray(l) || O.log.indexOf(l[1]) < 0; });
+    });
+  }
+
+  // Box types (3c): each shipped box in the last shift keeps its type (`box`).  A save from before has none, so its
+  // shipped boxes load as the first type, the plain box (CONFIG.shipping.pack.boxes); a row with no box keeps none.
+  function boxTypes(saved) {
+    var L = saved.lastShift, plain = C.shipping.pack.boxes[0].id;
+    if (!L || !Array.isArray(L.rows)) return;
+    L.rows.forEach(function (row) {
+      if (row && typeof row === 'object' && row.box === undefined) row.box = row.town && Array.isArray(row.log) ? plain : null;
     });
   }
 

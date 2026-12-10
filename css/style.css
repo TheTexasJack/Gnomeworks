@@ -584,6 +584,8 @@ body {
 #ship .ship-tab:focus-visible { outline: 2px solid #ffd34d; outline-offset: -3px; }
 #ship .ship-menu-supplies .ship-menu-list { padding-top: 6px; }
 #ship .ship-pane[hidden] { display: none; }
+/* the box row (3c): the box type tiles above the inside supplies, set off by a thin rule */
+#ship .ship-box-row { border-bottom: 1px solid rgba(110, 60, 20, .35); margin-bottom: 6px; }
 /* the Stamps tab (2i): --cols stamps across (more when they fit at the usual 76 px), names allowed two lines; a tile
    never narrower than --min-w, so a narrow menu gets fewer columns and scrolls */
 #ship .ship-pane-stamps .ship-menu-grid { grid-template-columns: repeat(auto-fill,
