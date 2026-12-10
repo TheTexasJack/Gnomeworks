@@ -19,7 +19,7 @@ The last Gnafrica order.  Five good shifts after Gnohio opens bring Gnafrica in 
     1. **The new count** is `goodSinceUnlock` in the save: good shifts since the last region opened.  Every region's progress (the card line, the map tag, the unlock itself) reads it.  The all-time `goodShifts` keeps counting as today, for stats.
     2. **Old saves, when 3e first loads** (the field is missing): a save at 1 region starts `goodSinceUnlock` at its all-time `goodShifts`, so Gnohio's path does not change (a save at 7 still opens Gnohio on its next good shift).  A save at 2 or more regions starts at 0.
     3. **Any unlock restarts the count at 0:** the real one in play and the debug bar's "Unlock next region."
-    4. **"Reset regions"** keeps the all-time `goodShifts` (as in 2e) and sets `goodSinceUnlock` to 0, so a reset save works toward Gnohio from a clean count.
+    4. ~~"Reset regions" keeps the all-time `goodShifts` (as in 2e) and sets `goodSinceUnlock` to 0.~~  **Replaced by Nathan (2026-12-10): "It needs to be a full reset.  Otherwise, how am I to test from a new user?"**  "Reset regions" puts the Packing Line back to a new player's start: 1 region, `goodShifts` 0, `goodSinceUnlock` 0, no pending unlock card, and the region rule pages (`gnohio-warn`, `gnafrica-cooler`) marked unseen so they show again on their cards.  Claudia's draft for the edges: the factory (cogs, gnomes, items), Stonks, TNP, and the shift count stay, and so do the first five tutorial pages and the settings (theme, calm motion, hints), since the Info tab's Reset button already wipes everything for a true first visit.  This replaces 2e's "Reset regions leaves the good shift count alone."
 
 ## Read first
 
@@ -31,7 +31,7 @@ The last Gnafrica order.  Five good shifts after Gnohio opens bring Gnafrica in 
 ## Do
 
 1. `git pull` in `/srv/GW/Gnomeworks`.
-2. **The count since the last unlock.**  Add `goodSinceUnlock` to the save (draft 1), with the old-save rule in `migrate` (draft 2).  Each good shift adds 1 to it beside `goodShifts`.  `next()` and everything built on it (the card line, the map tag, `afterGoodShift`) use it in place of `goodShifts`.  A real unlock and the debug bar's unlock set it to 0 (draft 3); "Reset regions" sets it to 0 and leaves `goodShifts` alone (draft 4).
+2. **The count since the last unlock.**  Add `goodSinceUnlock` to the save (draft 1), with the old-save rule in `migrate` (draft 2).  Each good shift adds 1 to it beside `goodShifts`.  `next()` and everything built on it (the card line, the map tag, `afterGoodShift`) use it in place of `goodShifts`.  A real unlock and the debug bar's unlock set it to 0 (draft 3); "Reset regions" is a full Packing Line reset (draft 4, Nathan's call).
 3. **Gnafrica's count.**  `regions.goodShiftsFor` gets `gnafrica: 5`.  The good shift that brings the count to 5 at 2 regions opens Gnafrica: the save goes to 3 regions, and Gnafrica's unlock card shows with its rule page (`gnafrica-cooler`) after the report card closes, the same path as 2e.  From that point the bench waits for the player's box (3d.1), the cooler and multi-item orders are live, and the next trips can bring Gnafrica's truck, driver, fake truck, and elf.  Slanic and later regions get no count.
 4. **The card line.**  While Gnafrica is locked at 2 regions it reads "Good shift! ⭐ 3 of 5 for Gnafrica" (the existing `card.good.progress` words, with the new count).  "Gnafrica" is 2 letters longer than "Gnohio": check that "5 of 5 for Gnafrica" fits the card on both layouts, as 2e measured.  At 3 regions it is plain "Good shift! ⭐."
 5. **Gnafrica's map tag.**  Add `regions.tag.at.gnafrica`: a spot on Gnafrica's gray area in the map viewer, clear of the place names, picked by you the way 2e placed Gnohio's.  Check it stays on screen on the phone with the map fitted.  Report the spot and why in the Result.  The tag is gone at 3 regions.
@@ -45,7 +45,7 @@ The last Gnafrica order.  Five good shifts after Gnohio opens bring Gnafrica in 
     - The map viewer at 2 regions shows "Gnafrica: N of 5 good shifts" at its spot, on screen; at 3 regions there is no tag.
     - Old saves: a save without the field at 1 region with 7 good shifts gets `goodSinceUnlock` 7 and opens Gnohio on its next good shift (2e's check still passes); one at 2 regions with 12 good shifts gets 0 and reads "1 of 5 for Gnafrica" on its next good shift.
     - The Gnohio unlock restarts the count: after Gnohio opens, the next good shift reads "1 of 5 for Gnafrica."
-    - "Unlock next region" and "Reset regions" set the count to 0; "Reset regions" keeps `goodShifts`.
+    - "Unlock next region" sets the count to 0.  "Reset regions" sets `regions` to 1, both counts to 0, clears a pending card, and marks the region rule pages unseen; after it, 5 good shifts open Gnohio with its rule page on the card, as for a new player.  Update 2e's "Reset regions keeps the count" check to match.
     - A bad shift and a TNP trip neither count nor unlock, at 2 regions too.
     - Run the full test.
 10. **Screenshots** into `tools/out/`, both layouts, Day: a report card with "3 of 5 for Gnafrica," the shift that opens Gnafrica (its report card, then the unlock card and its rule page), and the map viewer with Gnafrica's tag.  List them in the Result.
