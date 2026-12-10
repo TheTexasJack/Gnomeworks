@@ -112,6 +112,7 @@ Rules for Claude Code on Beast:
 - **Never install, upgrade, or remove packages.**  If a tool is missing, stop and report it in the work order's Result; Nathan installs it system-wide.  gwcode has no sudo, so it could not anyway.
 - **Use the local tools directly.**  `node tools/smoke-test.js` finds Playwright through `NODE_PATH`, which gwcode's login already sets.
 - **Never use files in a `not-for-game/` folder.**  Those are unapproved or retired art kept for reference.
+- **Waiting on a process with `pgrep -f` matches its own shell** (2026-12-09, after 3a.1): the loop's command line holds the pattern, so `until ! pgrep -f "scratchpad/probe.js"` never ends.  Bracket one letter (`pgrep -f "[s]cratchpad/probe.js"`) or search node processes only (`pgrep -a -x node | grep probe`), and stop any background shell before the Result.
 - **The push warning** about the repository having moved is only the capital G in `Gnomeworks`.  Pushes succeed.
 - **numpy differs from the cloud** (1.26 on Beast, 2.x in the cloud session).  Checked 2026-11-22: the map builder on Beast differs from the cloud by one rounded lake point (906.0 vs 906.1), invisible on the map.  Rebuild and commit the map from Beast only.  The map has three copies: `docs/lore/map/gnomadica-map-v0.29.svg`, its `.html`, and `map/index.html`.
 
