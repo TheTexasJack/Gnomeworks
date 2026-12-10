@@ -2,10 +2,12 @@
    region unlocks.  Every number and word is in CONFIG.shipping.regions.
    The save's `regions` = how many regions are unlocked, in the unlock order of GW.DESTINATIONS.regions (Gnomerica
    first); every save starts at 1.  The real unlock (2e, regions.liveUnlock): a good shift that brings the save's
-   goodShifts to the next region's regions.goodShiftsFor count opens it (only Gnohio has a count), and its card shows
-   when the report card closes.  The debug bar's test button (?debug=1) unlocks one too.  Orders, stamps, the
-   slips, the label, and scoring follow `regions` (2a, js/shipping.js), and so do the drivers (2b).  The tutorial
-   follows it only for a region's own page (2d, below).
+   goodSinceUnlock (the good shifts since the last region opened, 3e) to the next region's regions.goodShiftsFor
+   count opens it (Gnohio and Gnafrica have counts), and its card shows when the report card closes.  Every unlock,
+   in play or from the debug bar's test button (?debug=1), restarts goodSinceUnlock at 0; the all-time goodShifts
+   only counts.  The debug bar's "Reset regions" puts the Packing Line's regions back to a new player's start (3e).
+   Orders, stamps, the slips, the label, and scoring follow `regions` (2a, js/shipping.js), and so do the drivers
+   (2b).  The tutorial follows it only for a region's own page (2d, below).
    The wall map: Nathan's clean map in the room's upper parchment frame, built and tapped through js/shipping.js
    (wallEl, placeWall).  Night dims it like the slips (css).
    The map viewer: a pop-up on document.body with the map picture for the unlocked count (map-state-NN.webp, loaded
@@ -424,7 +426,8 @@ GW.regions = (function () {
   }
 
   // ---------- unlocking (2e) ----------
-  function goodCount() { return Math.max(0, Math.floor(+save().goodShifts || 0)); }
+  // The good shifts since the last region opened (3e); every region's progress reads it.
+  function goodCount() { return Math.max(0, Math.floor(+save().goodSinceUnlock || 0)); }
   // The next locked region while it has a count: { n, id, name, have (never past need), need }; null when the real
   // unlock is off, every region is open, or the next region has no count yet.
   function next() {
@@ -445,6 +448,7 @@ GW.regions = (function () {
     if (!p || goodCount() < p.need) return false;
     save().regions = p.n;
     save().regionCard = p.n;
+    save().goodSinceUnlock = 0;                  // the count restarts at each unlock (3e)
     return true;
   }
   // The card a good shift opened, if it has not shown yet; then (optional) runs once it closes.  false = none.
@@ -462,13 +466,22 @@ GW.regions = (function () {
     if (n >= R.max) return false;
     save().regions = n + 1;
     save().regionCard = 0;
+    save().goodSinceUnlock = 0;                  // like a real unlock (3e)
     GW.state.save(save());
     showCard(n + 1);
     return true;
   }
+  // "Reset regions" (3e, Nathan 2026-12-10: "It needs to be a full reset."): the regions back to a new player's
+  // start, so the unlocks can be tested from the beginning.  1 region, both good shift counts at 0, no card waiting,
+  // and every region's rule page unseen (it shows again on its card).  The factory, Stonks, TNP, the shift count,
+  // the first five tutorial pages, and the settings stay; the Info tab's Reset wipes everything.
   function testReset() {
-    save().regions = 1;                          // the good shift count stays (2e)
+    var seen = (save().tutorial || {}).seen;
+    save().regions = 1;
     save().regionCard = 0;
+    save().goodShifts = 0;
+    save().goodSinceUnlock = 0;
+    if (seen) P.tutorial.pages.forEach(function (pg) { if (pg.region) delete seen[pg.id]; });
     GW.state.save(save());
     if (cOpen) { cOpen = false; cEl.hidden = true; cFit.stop(); cThen = null; }
     return true;

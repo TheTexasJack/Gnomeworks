@@ -59,3 +59,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.114](v0.2.0-draft.114.md) (2026-12-09): the cooler, the box row, and "Wrong box"; nothing changes in play yet (3c).
 - [v0.2.0-draft.115](v0.2.0-draft.115.md) (2026-12-09): the menus' scroll cue; Gnafrica's page and road lines wait for Gnafrica (3d).
 - [v0.2.0-draft.116](v0.2.0-draft.116.md) (2026-12-10): players get their own box once Gnafrica opens; nothing changes in play yet (3d.1).
+- [v0.2.0-draft.117](v0.2.0-draft.117.md) (2026-12-10): Gnafrica opens for testers after 5 good shifts with Gnohio open; the count restarts at each unlock (3e).

@@ -1,6 +1,6 @@
 # Work order: Packing Line 3e, the real Gnafrica unlock (v0.1)
 
-**Status:** Approved
+**Status:** Done (built by Claude Code 2026-12-10, v0.2.0-draft.117)
 **Written by:** Claudia, 2026-12-10.  **Approved by:** Nathan, 2026-12-10 ("approved."), after his full-reset call on draft 4
 **Model:** Opus 5.5
 
@@ -67,3 +67,69 @@ The last Gnafrica order.  Five good shifts after Gnohio opens bring Gnafrica in 
 - The smoke test passes, the screenshots exist, and the release note is in the Result.
 
 ## Result (filled in by Claude Code)
+
+Built 2026-12-10 as **v0.2.0-draft.117**.  Every step of Do is done.  The smoke test passes on both layouts.
+
+**The count since the last unlock.**  New save field `goodSinceUnlock` (`js/state.js`, `fresh`).  In `applyShift` (`js/shipping.js`) each good shift adds 1 to it and to `goodShifts`, which still counts all time.  `goodCount()` in `js/regions.js` now reads `goodSinceUnlock`, so `next()` (`GW.regions.progress()`), the card line, the map tag, and `afterGoodShift()` all use it.  `afterGoodShift()` sets it to 0 when a region opens, and so does `testUnlock()` ("Unlock next region").
+
+**Old saves** (`migrate`, when the field is missing): at 1 region it starts at the all-time `goodShifts`, so a save at 7 still opens Gnohio on its next good shift.  At 2 or more regions it starts at 0.
+
+**Gnafrica.**  `regions.goodShiftsFor` is now `{ gnohio: 5, gnafrica: 5 }`.  The good shift that brings the count to 5 at 2 regions opens Gnafrica through the same 2e path: the save goes to 3 regions, the card waits in `regionCard`, and it shows with `gnafrica-cooler` once the report card closes.  Slanic and later regions have no count.
+
+**The card line.**  It uses the existing `card.good.progress` words; no font change was needed.  "Good shift! ⭐ 5 of 5 for Gnafrica" measures 244 of 331 px on desktop and 257 of 348 px on the phone (Gnohio's: 235 and 247).  At 3 regions the line is plain "Good shift! ⭐."
+
+**Gnafrica's map tag: `regions.tag.at.gnafrica` [28, 89]** (about x 573, y 1263 on the 2048 × 1419 map).  Why: I compared `map-state-02` with `-03` to find Gnafrica's gray land (x 323 to 766, y 977 to 1377).  At 2 regions its only visible name is "the Dry Ridge," along its north edge, with the two volcanoes under it.  The open desert below the volcanoes is the widest clear part of the region, and the tag there covers only a dashed road.  I put it slightly right of the region's middle, so its left edge stays on a phone screen.  On the phone with the map fitted, the tag sits 14 px from the left edge and 175 px from the right.  Like Gnohio's tag (2e), it is wider than the whole region at that size.  On desktop it sits inside Gnafrica's desert.  It stays on its spot after a zoom, and it is gone at 3 regions.
+
+**"Reset regions" (Nathan's full reset).**  `testReset()` now sets `regions` to 1, `goodShifts` and `goodSinceUnlock` to 0, and `regionCard` to 0 (closing a card that is open).  It also marks every tutorial page with a `region` key unseen, which today means `gnohio-warn` and `gnafrica-cooler`, and any later region's page will be covered too.  The factory, Stonks, TNP, `shifts`, the first five tutorial pages (`bookOpened` included), and the settings stay, as drafted.
+
+**Comments** updated in `js/config.js` (`regions` and `card.good`), `js/regions.js` (the header and the unlock functions), `js/state.js`, and `js/shipping.js`.  `docs/ARCHITECTURE.md` (the new save field, the count, both debug buttons) and `docs/DESIGNS.md` ("Gnafrica": 3e built) are current.  So are HANDOFF, TASKS, and the release notes index.
+
+**The smoke test.**  `unlockCheck` (both layouts) is extended:
+- Gnohio's unlock leaves the count at 0 with the all-time 5 kept, and the next good shift reads "1 of 5 for Gnafrica."
+- "Unlock next region" sets the count to 0.
+- "Reset regions" leaves 1 region, both counts at 0, no card (one was set to wait), both region pages unseen, and the first five pages kept.  Five good shifts after it read 1 to 5 of 5 for Gnohio and open Gnohio with its rule page on the card.  This replaces 2e's "keeps the count" check.
+- Old saves: one at 1 region with 7 gets 7 and opens Gnohio on its next good shift (2e's check).  One at 2 regions with 12 gets 0 and reads "1 of 5 for Gnafrica."
+- From 2 regions at 0, five good shifts read 1 to 5 of 5 for Gnafrica, with a bad shift and a TNP trip after the third (neither counts nor opens).  "4 of 5" opens nothing.  The fifth fits the card.  The save is at 3 regions with the count at 0 and no card until the report card closes, then Gnafrica's card shows with `gnafrica-cooler` ("Next ›" on the phone).
+- The map viewer at 2 regions shows "Gnafrica: 4 of 5 good shifts" on its spot, on screen, and still on it after a zoom.  At 3 regions there is no tag and the line is plain.  Gnafrica's driver comes in the rolls, and the next trip starts with an empty bench that wants a box (3d.1).
+
+`regionCheck`'s "4 good shifts open nothing" sets the new count too.  **One fix outside the order's list:** my first full run stopped in `warnCheck` on both layouts ("the driver did not arrive").  That check plays many right trips at 2 regions, so its fifth good shift now really opens Gnafrica, and the unlock card blocked the next trip.  The game was doing what this order asks, so I changed the check: it puts `goodSinceUnlock` back to 0 before each of its trips.  The second full run is all clear.
+
+**Screenshots** (`tools/out/`, Day):
+- `3e-wide-card-3-of-5.png`, `3e-tall-card-3-of-5.png`: "Good shift! ⭐ 3 of 5 for Gnafrica."
+- `3e-wide-open-report-card.png`, `3e-tall-open-report-card.png`: the shift that opens Gnafrica ("5 of 5 for Gnafrica").
+- `3e-wide-open-unlock-card.png`: Gnafrica's card with its rule page inline.  `3e-tall-open-unlock-card.png`, then `3e-tall-open-unlock-page.png`: the card, then the rule page after "Next ›."
+- `3e-wide-map-tag.png`, `3e-tall-map-tag.png`: the map viewer with "Gnafrica: 4 of 5 good shifts."
+
+The 2e screenshots (`2e-*.png`) were remade by the same check.
+
+**Time.**  About 40 minutes, 10:05 to 10:45, from the pull to the second full run finishing.  About 36 minutes of that was the smoke test:
+- the targeted `ONLY=unlock,region` run: 4 min 47 s, all clear on the first try;
+- the first full run: 10 min 23 s, stopped in `warnCheck`;
+- the second full run: 21 min 6 s, all clear.
+
+**The full run is now about twice as long** (1266 s, against about 11 minutes at 2h).  `unlockCheck` now plays about 19 more shifts per layout: the new checks the order lists, run on both layouts.  Most of the new time is the five shifts after "Reset regions" and the seven Gnafrica shifts.  If that is too slow, the five shifts after the reset could become two (2 of 5 already shows the count restarted).
+
+**Notes for review:**
+1. **The phone tag sits near the left edge** (14 px).  It is the same trade as Gnohio's tag in 2e: the fitted map is small and the tag is wider than the region.  `tag.at.gnafrica` moves it, and the housekeeping list already has the tag size on a phone.
+2. **Testers already at 2 regions start at 0 toward Gnafrica** (draft 2).  The release note says so under Changed, so nobody thinks their good shifts were lost.
+
+**Release note** (`docs/releases/v0.2.0-draft.117.md`, 1562 characters).  Known issues and How to update are left out because neither changed:
+
+```
+**Gnomeworks v0.2.0-draft.117** (2026-12-10)
+Gnafrica, the Packing Line's third region, opens after 5 good shifts with Gnohio open.
+
+**New**
+- Gnafrica: once Gnohio is open, 5 good shifts open Gnafrica on the wall map, with its unlock card, its postcards, and its How to Ship page.
+- Progress count: the report card says "Good shift! ⭐ 3 of 5 for Gnafrica," and the full wall map shows your count on Gnafrica.
+- The cooler: Gnafrica is hot, so its boxes go in the cooler.  A Gnafrica box in the plain box scores ❌ "Wrong box," and so does a cooler on any other region's order.
+- Pick your own box: once Gnafrica opens, no box waits on the bench.  Tap the computer and drag the Plain box or the Cooler from Packing onto the bench.  Picked the wrong one?  Drag the other box onto it to swap, and everything inside moves over.
+- Bigger orders: Gnafrica orders ask for two or three different things.  Drag each one into the box.  Leaving one out scores "Missing item," and extras cost a little.
+- What's in the box: tap the picture on the open box to see everything inside, top to bottom, and tap ✕ to take something out.
+- Gnafrica's truck and driver, plus a new fake truck and elf to watch for.
+- New shipping log stories for boxes headed to Gnafrica.
+
+**Changed**
+- The count toward the next region starts fresh each time a region opens.  If Gnohio is already open for you, your count toward Gnafrica starts at 0, whatever you played before.  If Gnohio is still locked, your good shifts still count toward it.
+- Gnafrica boxes pay the most: a right box scores 15.
+```

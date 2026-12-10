@@ -32,7 +32,8 @@ GW.state = (function () {
       tnpHistory: [],       // TNP at the end of each recent shift, oldest first, like stonksHistory
       shifts: 0,            // completed hand-offs (scored shifts); glitter fakes start from CONFIG.shipping.fakes.startShift
       tnpRow: 0,            // TNP trips in a row (1m), never more than CONFIG.shipping.fakes.maxTnpInRow
-      goodShifts: 0,        // GRIP shifts where every real order scored a check (1q); TNP trips count neither way
+      goodShifts: 0,        // GRIP shifts where every real order scored a check (1q), all time; TNP trips count neither way
+      goodSinceUnlock: 0,   // good shifts since the last region opened (3e); the next region's progress and unlock read it
       tutorial: { seen: {}, bookOpened: false },   // the Packing Line tutorial's pages seen (1q): page id -> true (CONFIG.shipping.tutorial); bookOpened = the How to Ship book opened once (1q.1, its shelf stops glowing)
       regions: 1,           // regions unlocked (1r), in the unlock order of GW.DESTINATIONS.regions; 1 = Gnomerica only (CONFIG.shipping.regions)
       regionCard: 0,        // a region a good shift just opened (2e) whose unlock card has not shown yet; 0 = none
@@ -55,6 +56,9 @@ GW.state = (function () {
     if (saved.tutorial === undefined || !saved.tutorial || typeof saved.tutorial !== 'object') saved.tutorial = { seen: GW.tutorial.oldSeen(saved.shifts || 0) };
     // Regions (1r): saves from before it start at 1 (below, from fresh); a broken count goes back to 1.
     if (saved.regions !== undefined && !(saved.regions >= 1 && saved.regions <= C.shipping.regions.max)) saved.regions = 1;
+    // Saves from before 3e have no count since the last unlock: at 1 region it starts at the all-time good shifts, so
+    // Gnohio's path does not change; at 2 or more it starts at 0.
+    if (saved.goodSinceUnlock === undefined) saved.goodSinceUnlock = (saved.regions || 1) <= 1 ? Math.max(0, Math.floor(+saved.goodShifts || 0)) : 0;
     dropSafety(saved);
     boxTypes(saved);
     Object.keys(base).forEach(function (k) {

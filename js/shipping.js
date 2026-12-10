@@ -1373,8 +1373,9 @@ GW.ship = (function () {
     s.tnpHistory = (s.tnpHistory || []).concat([s.tnp]).slice(-P.ticker.history);
     s.shifts = (s.shifts || 0) + 1;
     if (r.good) {                                // TNP trips are never good (1q)
-      s.goodShifts = (s.goodShifts || 0) + 1;
-      r.goodLine = GW.regions.goodLine();        // "Good shift! ⭐ 3 of 5 for Gnohio" while Gnohio is locked (2e)
+      s.goodShifts = (s.goodShifts || 0) + 1;    // all time
+      s.goodSinceUnlock = (s.goodSinceUnlock || 0) + 1;   // since the last unlock (3e)
+      r.goodLine = GW.regions.goodLine();        // "Good shift! ⭐ 3 of 5 for Gnafrica" while the next region is locked (2e, 3e)
       GW.regions.afterGoodShift();               // the count reached: the next region opens, its card after this one
     }
     s.lastShift = keepShift(r);
