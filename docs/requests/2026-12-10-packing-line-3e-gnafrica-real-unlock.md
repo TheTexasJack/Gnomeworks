@@ -1,7 +1,7 @@
 # Work order: Packing Line 3e, the real Gnafrica unlock (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-10.  **Approved by:** (waiting on Nathan)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-10.  **Approved by:** Nathan, 2026-12-10 ("approved."), after his full-reset call on draft 4
 **Model:** Opus 5.5
 
 ## Goal
@@ -15,7 +15,7 @@ The last Gnafrica order.  Five good shifts after Gnohio opens bring Gnafrica in 
 - The good shift (1q, 1q.1): a GRIP shift where every row on the report card is a check.  TNP trips never count.
 - Everyone playing the live site knows it is a test build (2026-11).
 - The driver's 1.12 height stays a draft; this order does not touch it.
-- **Claudia's drafts (2026-12-10, approved with this order):**
+- **Claudia's drafts (2026-12-10, approved with this order, Nathan: "approved."):**
     1. **The new count** is `goodSinceUnlock` in the save: good shifts since the last region opened.  Every region's progress (the card line, the map tag, the unlock itself) reads it.  The all-time `goodShifts` keeps counting as today, for stats.
     2. **Old saves, when 3e first loads** (the field is missing): a save at 1 region starts `goodSinceUnlock` at its all-time `goodShifts`, so Gnohio's path does not change (a save at 7 still opens Gnohio on its next good shift).  A save at 2 or more regions starts at 0.
     3. **Any unlock restarts the count at 0:** the real one in play and the debug bar's "Unlock next region."
