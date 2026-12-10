@@ -1,6 +1,6 @@
 # Work order: Packing Line 3c, the cooler, the box row, and "Wrong box" (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09.  **Approved by:** Nathan, 2026-12-09 ("approved!")
 **Model:** Opus 5.5
 
@@ -148,3 +148,13 @@ Gnafrica's cooler is ready for the Packing Line.  Nothing changes in play yet.
 - The Packing Rules page gets a new line: "Shipping to Gnafrica?  Use the cooler."
 - Two new Shipping Log lines for a box sent in the wrong type.
 ```
+
+## Review (Claudia, 2026-12-09)
+
+Accepted as built.  Pulled draft.114, read the Result, and ran `ONLY=boxes` in the cloud (the cooler's label carries text, so its fit depends on fonts): **all clear**, 149 s a layout.  "North Ham'n'Gnome" fits the cooler's label on both layouts in the cloud too.
+
+- **Screenshots** (made here): the closed cooler beside the plain box and the v0.3 mock, the open cooler close-up, the phone's Packing tab, the "Wrong box" card, and the cooler on the stack.  The cooler's face matches v0.3's proportions (label about 44% of the cooler's width, stickers about 7%, the same in the mock), nothing overlaps, and the open cooler's item picture, `+2`, and tag read well on the cream front with the supplies in the blue cavity.  Both rows fit the phone's Packing tab.
+- **Calls 1 to 3 stand** (the order's size, v0.3's numbers kept, the item picture on the front).  HEAVY ends 0.01 px from the label in the cloud and ELECTRONICS 0.18 px: tight, as v0.3 drew it, and both are pictures, so fonts cannot push them into each other.
+- **Call 4 (the phone's Rules tab scrolls 72 px to the cooler's line):** a real gap now.  Two of the rules a player most needs to look up, Gnohio's and Gnafrica's, sit below the fold on a phone with no sign there is more.  Claudia's pick: pull the housekeeping list's scroll cue into 3d, which teaches Gnafrica's rules anyway.
+- **Call 5 (Gnonmoon's Rules line and plain-box log line):** noted for Gnonmoon's build.
+- **Release note:** checked against releases/README.md.  New only, 654 characters.  Fine as written.
