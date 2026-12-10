@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-09, at v0.2.0-draft.112 (3a.1, reviewed).  Next: work order 3b (approved, with Claude Code).  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-09, at v0.2.0-draft.113 (3b, built; waiting on Claudia's review).  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -15,7 +15,7 @@ Last updated 2026-12-09, at v0.2.0-draft.112 (3a.1, reviewed).  Next: work order
     - [x] The Gnafrica design talk: the calls are approved (Nathan, 2026-12-09: "all look good.").  DESIGNS.md, "Gnafrica."
     - [x] 3a (draft.111): multi-item orders and the box contents screen, from 3 regions (debug only).  Built by Claude Code 2026-12-09; reviewed by Claudia.
     - [x] 3a.1 (draft.112): contents screen and slip polish from the review (the ✕ on a tap, a whole 3-item box on the phone, whole slip lines, the "and 2 more" gap).  Built by Claude Code 2026-12-09; reviewed by Claudia.
-    - [ ] 3b: Gnafrica's truck, driver, fake truck, and elf, and their placement pass (like 2b).  Approved 2026-12-09, with Claude Code.
+    - [x] 3b (draft.113): Gnafrica's truck, driver, fake truck, and elf, placed on desktop and phone (like 2b); with 3 regions each trip's truck comes from any of the three.  Built by Claude Code 2026-12-09; waiting on Claudia's review and Nathan's phone test (the driver's 1.12 height is a draft).
     - [ ] **Next: Gnafrica.**  The packing order display is approved (2026-12-09).  3a is built (draft.111), then the rest of the build in small orders: 3a multi-item orders and the box contents screen, 3b the placement pass, 3c the box row and the cooler, 3d the rule page and road lines, 3e the real unlock.
     - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i review, not approved): a scroll cue on the Rules page (its last line, Gnohio's rule, is cut on a phone), the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass and the faster smoke test are done (2i, 2h).
     - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).

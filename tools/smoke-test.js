@@ -1577,7 +1577,10 @@ async function regionOrderCheck(page, errors, name) {
 // point where Gnomerica's do; the driver stands on Gnomerica's feet line at his scale; the hand tag keeps Gnomerica's
 // gap above the hat; a box handed to him lands on the stack and a perfect shift turns him happy.  The fake Gnohio truck
 // draws on the real one's spot, the elf stands on the same feet at his scale, takes a box onto the stack, and goes
-// happy.  regions 10: trips come only from the regions with a fleet entry.  Screenshots (2b-<layout>-<day|night>-*.png):
+// happy.  regions 3 (3b): all three regions' trucks come, each with orders from all three; "Next truck" steps through
+// Gnafrica too; the Gnafrica pair, fake truck, and elf pass as Gnohio's do, his truck's painted rear on Gnomerica's
+// (3b-<layout>-<day|night>-*.png, with Gnohio's pair again for comparison).  regions 10: trips come only from the
+// regions with a fleet entry.  Screenshots (2b-<layout>-<day|night>-*.png):
 // each parked pair, grumpy and happy, at the same frame size.
 async function fleetCheck(page, errors, name) {
   const fail = m => errors.push(`fleet (${name}): ` + m);
@@ -1607,10 +1610,10 @@ async function fleetCheck(page, errors, name) {
   const geo = () => page.evaluate(() => {
     const R = document.getElementById('ship').getBoundingClientRect(), f = el => { const r = el.getBoundingClientRect(); return { l: r.left - R.left, t: r.top - R.top, r: r.right - R.left, b: r.bottom - R.top, w: r.width, h: r.height }; };
     const t = document.querySelector('.ship-truck'), d = document.querySelector('.ship-driver img'), tag = document.querySelector('.ship-hand-tag');
-    const was = tag.hidden; tag.hidden = false; const g = { truck: f(t), driver: f(d), tag: f(tag), roomH: R.height, truckSrc: t.getAttribute('src'), driverSrc: d.getAttribute('src') }; tag.hidden = was;
+    const was = tag.hidden; tag.hidden = false; const g = { truck: f(t), driver: f(d), tag: f(tag), roomW: R.width, roomH: R.height, truckSrc: t.getAttribute('src'), driverSrc: d.getAttribute('src') }; tag.hidden = was;
     return g; });
-  const shots = async (f) => { for (const th of ['day', 'night']) { await page.evaluate(t => GW.theme.set(t), th); await page.waitForTimeout(250);
-    await page.locator('#ship').screenshot({ path: path.join(OUT, `2b-${lay}-${th}-${f}.png`) }); }
+  const shots = async (f, pre) => { for (const th of ['day', 'night']) { await page.evaluate(t => GW.theme.set(t), th); await page.waitForTimeout(250);
+    await page.locator('#ship').screenshot({ path: path.join(OUT, `${pre || '2b'}-${lay}-${th}-${f}.png`) }); }
     await page.evaluate(() => GW.theme.set('day')); };
   const debugBtn = cls => page.evaluate(c => { const b = document.querySelector('.debug-bar ' + c); b.click(); return b.textContent; }, cls);
   const near = (a, b, tol) => Math.abs(a - b) <= tol;
@@ -1655,52 +1658,64 @@ async function fleetCheck(page, errors, name) {
   await debugBtn('.debug-fleet'); await debugBtn('.debug-fleet');
   const forced = await page.evaluate(() => { const out = []; for (let i = 0; i < 20; i++) out.push(GW.ship.testRollFleet()); return out; });
   if (forced.some(f => f !== 'gnohio')) fail('"Next truck: Gnohio" let ' + [...new Set(forced)].join() + ' come');
-  // The Gnohio truck and driver, one Soft order packed right and handed over, then a perfect shift.
-  await page.evaluate(() => { GW.CONFIG.shipping.orders.count = 1; });
-  await shelf('socks');
-  await arrive();
-  const gB = await geo(), tol = 1.2;
-  if (await page.evaluate(() => GW.ship.tripFleet()) !== 'gnohio' || gB.truckSrc !== H.truck.img || gB.driverSrc !== H.driver.img) fail(`the Gnohio trip shows ${gB.truckSrc} and ${gB.driverSrc}`);
-  if (!near(gB.truck.l, gA.truck.l, tol)) fail(`the Gnohio truck's rear is at ${gB.truck.l.toFixed(1)} px, Gnomerica's at ${gA.truck.l.toFixed(1)}`);
-  if (!near(gB.truck.b, gA.truck.b, tol)) fail(`the Gnohio truck's bottom is at ${gB.truck.b.toFixed(1)} px, Gnomerica's at ${gA.truck.b.toFixed(1)}`);
-  if (!near(gB.truck.h / gB.roomH * 100, H.truck.place[lay].h, 0.2)) fail(`the Gnohio truck is ${(gB.truck.h / gB.roomH * 100).toFixed(2)}% tall`);
-  if (!near(gB.driver.b, gA.driver.b, tol)) fail(`the Gnohio driver's feet are at ${gB.driver.b.toFixed(1)} px, Gnomerica's at ${gA.driver.b.toFixed(1)}`);
-  if (!near(gB.driver.h / gA.driver.h, H.driver.scale, 0.01)) fail(`the Gnohio driver is ${(gB.driver.h / gA.driver.h).toFixed(3)} times Gnomerica's height`);
-  if (!near(gB.driver.t - gB.tag.b, gA.driver.t - gA.tag.b, tol)) fail(`the hand tag sits ${(gB.driver.t - gB.tag.b).toFixed(1)} px above the Gnohio driver, ${(gA.driver.t - gA.tag.b).toFixed(1)} above Gnomerica's`);
-  await shots('gnohio-grumpy');
-  await stampSlip(page, 0, 'approved');
-  await packSoft();
-  if (await stacked() !== 1 || !(await page.evaluate(() => GW.ship.packed()[0]))) fail('a box handed to the Gnohio driver did not land on the stack');
-  await tap('.ship-chain');
-  await page.waitForTimeout(300);
-  if (await page.evaluate(() => document.querySelector('.ship-driver img').getAttribute('src')) !== H.driver.happy.img) fail('the Gnohio driver did not go happy after a perfect shift');
-  else await shots('gnohio-happy');
-  await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail('no card after the Gnohio shift'));
-  if (!await page.evaluate(() => GW.game.s.lastShift.good)) fail('the Gnohio shift was not a good shift');
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
-  // The fake Gnohio truck and his elf, one box handed over.
-  await shelf();
-  if (await debugBtn('.debug-elf') !== FL.names.elfOn) fail('"Next: elf" did not show it is on');
-  await arrive();
-  const gC = await geo();
-  if (!await page.evaluate(() => GW.ship.tnpTrip() && GW.ship.tripFleet() === 'gnohio') || gC.truckSrc !== H.tnp.truck.img || gC.driverSrc !== H.tnp.driver.img) fail(`the Gnohio TNP trip shows ${gC.truckSrc} and ${gC.driverSrc}`);
-  if (!near(gC.truck.l, gB.truck.l, tol) || !near(gC.truck.b, gB.truck.b, tol) || !near(gC.truck.h, gB.truck.h * H.tnp.truck.fit.scale, tol)) fail('the fake Gnohio truck is off the real one\'s spot: ' + JSON.stringify([gC.truck, gB.truck]));
-  if (!near(gC.driver.b, gB.driver.b, tol) || !near(gC.driver.h, gB.driver.h * H.tnp.driver.scale, tol)) fail('the Gnohio elf does not stand on the driver\'s spot at his scale: ' + JSON.stringify([gC.driver, gB.driver]));
-  if (!near(gC.driver.t - gC.tag.b, gB.driver.t - gB.tag.b, tol)) fail('the hand tag does not follow the Gnohio elf');
-  await shots('gnohio-elf-grumpy');
-  await stampSlip(page, 0, 'approved');
-  { const it = await page.evaluate(() => GW.ship.orders()[0].item.id);
-    await tap('.ship-conveyor'); await drag(`.ship-menu-items .ship-tile[data-item="${it}"]`); await page.keyboard.press('Escape');
-    await tap('.ship-box:not(.is-stacked)'); await handToDriver(page); await page.waitForTimeout(600); }
-  if (await stacked() !== 1) fail('a box handed to the Gnohio elf did not land on the stack');
-  await tap('.ship-chain');
-  await page.waitForTimeout(300);
-  if (await page.evaluate(() => document.querySelector('.ship-driver img').getAttribute('src')) !== H.tnp.driver.happy.img) fail('the Gnohio elf did not go happy');
-  else await shots('gnohio-elf-happy');
-  await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail('no card after the Gnohio elf'));
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+  // One region's pass (2b, 3b): its truck and driver, one Soft order packed right and handed over, then a perfect
+  // shift; then its fake truck and elf, one box handed over.  The truck's painted rear (its art starts `rear` of its
+  // picture's width in: Gnafrica's 3 px of 919) and its bottom sit on Gnomerica's, the driver on Gnomerica's feet at
+  // his scale, the hand tag the same gap over his hat.  Screenshots under each prefix in `pre`.
+  const tol = 1.2;
+  const regionPass = async (id, nm, rear, pre) => {
+    const H = FL.fleet[id], shots2 = async f => { for (const p of pre) await shots(f, p); };
+    await page.evaluate(() => { GW.CONFIG.shipping.orders.count = 1; });
+    await shelf('socks');
+    await arrive();
+    const gB = await geo();
+    if (await page.evaluate(() => GW.ship.tripFleet()) !== id || gB.truckSrc !== H.truck.img || gB.driverSrc !== H.driver.img) fail(`the ${nm} trip shows ${gB.truckSrc} and ${gB.driverSrc}`);
+    const rB = gB.truck.l + gB.truck.w * rear;
+    if (!near(rB, gA.truck.l, tol)) fail(`the ${nm} truck's rear is at ${rB.toFixed(1)} px, Gnomerica's at ${gA.truck.l.toFixed(1)}`);
+    if (!near(gB.truck.b, gA.truck.b, tol)) fail(`the ${nm} truck's bottom is at ${gB.truck.b.toFixed(1)} px, Gnomerica's at ${gA.truck.b.toFixed(1)}`);
+    if (!near(gB.truck.h / gB.roomH * 100, H.truck.place[lay].h, 0.2)) fail(`the ${nm} truck is ${(gB.truck.h / gB.roomH * 100).toFixed(2)}% tall`);
+    if (!near(gB.driver.b, gA.driver.b, tol)) fail(`the ${nm} driver's feet are at ${gB.driver.b.toFixed(1)} px, Gnomerica's at ${gA.driver.b.toFixed(1)}`);
+    if (!near(gB.driver.h / gA.driver.h, H.driver.scale, 0.01)) fail(`the ${nm} driver is ${(gB.driver.h / gA.driver.h).toFixed(3)} times Gnomerica's height`);
+    if (!near(gB.driver.t - gB.tag.b, gA.driver.t - gA.tag.b, tol)) fail(`the hand tag sits ${(gB.driver.t - gB.tag.b).toFixed(1)} px above the ${nm} driver, ${(gA.driver.t - gA.tag.b).toFixed(1)} above Gnomerica's`);
+    if (gB.tag.t < 0) fail(`the hand tag over the ${nm} driver leaves the room (top ${gB.tag.t.toFixed(1)} px)`);
+    place[id] = { truck: gB.truck, driver: gB.driver, tag: gB.tag, roomW: gB.roomW, roomH: gB.roomH };
+    await shots2(id + '-grumpy');
+    await stampSlip(page, 0, 'approved');
+    await packSoft();
+    if (await stacked() !== 1 || !(await page.evaluate(() => GW.ship.packed()[0]))) fail(`a box handed to the ${nm} driver did not land on the stack`);
+    await tap('.ship-chain');
+    await page.waitForTimeout(300);
+    if (await page.evaluate(() => document.querySelector('.ship-driver img').getAttribute('src')) !== H.driver.happy.img) fail(`the ${nm} driver did not go happy after a perfect shift`);
+    else await shots2(id + '-happy');
+    await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail(`no card after the ${nm} shift`));
+    if (!await page.evaluate(() => GW.game.s.lastShift.good)) fail(`the ${nm} shift was not a good shift`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+    // The fake truck and his elf, one box handed over.
+    await shelf();
+    if (await debugBtn('.debug-elf') !== FL.names.elfOn) fail('"Next: elf" did not show it is on');
+    await arrive();
+    const gC = await geo();
+    if (!await page.evaluate(i => GW.ship.tnpTrip() && GW.ship.tripFleet() === i, id) || gC.truckSrc !== H.tnp.truck.img || gC.driverSrc !== H.tnp.driver.img) fail(`the ${nm} TNP trip shows ${gC.truckSrc} and ${gC.driverSrc}`);
+    if (!near(gC.truck.l, gB.truck.l, tol) || !near(gC.truck.b, gB.truck.b, tol) || !near(gC.truck.h, gB.truck.h * H.tnp.truck.fit.scale, tol)) fail(`the fake ${nm} truck is off the real one's spot: ` + JSON.stringify([gC.truck, gB.truck]));
+    if (!near(gC.driver.b, gB.driver.b, tol) || !near(gC.driver.h, gB.driver.h * H.tnp.driver.scale, tol)) fail(`the ${nm} elf does not stand on the driver's spot at his scale: ` + JSON.stringify([gC.driver, gB.driver]));
+    if (!near(gC.driver.t - gC.tag.b, gB.driver.t - gB.tag.b, tol)) fail(`the hand tag does not follow the ${nm} elf`);
+    await shots2(id + '-elf-grumpy');
+    await stampSlip(page, 0, 'approved');
+    { const it = await page.evaluate(() => GW.ship.orders()[0].item.id);
+      await tap('.ship-conveyor'); await drag(`.ship-menu-items .ship-tile[data-item="${it}"]`); await page.keyboard.press('Escape');
+      await tap('.ship-box:not(.is-stacked)'); await handToDriver(page); await page.waitForTimeout(600); }
+    if (await stacked() !== 1) fail(`a box handed to the ${nm} elf did not land on the stack`);
+    await tap('.ship-chain');
+    await page.waitForTimeout(300);
+    if (await page.evaluate(() => document.querySelector('.ship-driver img').getAttribute('src')) !== H.tnp.driver.happy.img) fail(`the ${nm} elf did not go happy`);
+    else await shots2(id + '-elf-happy');
+    await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => fail(`no card after the ${nm} elf`));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+  };
+  const place = {};
+  await regionPass('gnohio', 'Gnohio', 0, ['2b']);
   // Gnomerica's happy pair, for comparison.
   await debugBtn('.debug-fleet'); await debugBtn('.debug-fleet');                       // Random, then Gnomerica
   await shelf('socks');
@@ -1717,12 +1732,43 @@ async function fleetCheck(page, errors, name) {
     await tap('.ship-conveyor'); await drag(`.ship-menu-items .ship-tile[data-item="${it}"]`); await page.keyboard.press('Escape'); }
   await sendOff();
   await debugBtn('.debug-fleet');                                                       // Random
+  // regions 3 (3b): over 40 rolled trips all three regions come, and the orders dealt on each region's trips come from
+  // all three.  "Next truck" steps Gnomerica, Gnohio, Gnafrica, Random; held on Gnafrica, every trip is Gnafrica's.
+  await page.evaluate(() => { GW.game.s.regions = 3; GW.CONFIG.shipping.orders.count = 3; });
+  await shelf();
+  const r3 = await page.evaluate(() => { const out = []; for (let i = 0; i < 40; i++) out.push({ f: GW.ship.testRollFleet(), o: GW.ship.testDeal().map(o => o.place.region) }); return out; });
+  const fleets3 = new Set(r3.map(x => x.f)), three = ['gnomerica', 'gnohio', 'gnafrica'];
+  if (three.some(f => !fleets3.has(f))) fail('over 40 trips with 3 regions only ' + [...fleets3].join() + ' came');
+  three.forEach(f => { const o = new Set([].concat(...r3.filter(x => x.f === f).map(x => x.o)));
+    if (three.some(r => !o.has(r))) fail(`with 3 regions, on ${f}'s trips the orders came only from ${[...o].join()}`); });
+  const labels3 = []; for (let i = 0; i < 4; i++) labels3.push(await debugBtn('.debug-fleet'));
+  const want3 = ['Gnomerica', 'Gnohio', 'Gnafrica', FL.names.random].map(n => FL.names.next.replace('{region}', n));
+  if (labels3.join('|') !== want3.join('|')) fail('with 3 regions "Next truck" reads ' + labels3.join(' | '));
+  for (let i = 0; i < 3; i++) await debugBtn('.debug-fleet');                          // Gnafrica
+  const forced3 = await page.evaluate(() => { const out = []; for (let i = 0; i < 20; i++) out.push(GW.ship.testRollFleet()); return out; });
+  if (forced3.some(f => f !== 'gnafrica')) fail('"Next truck: Gnafrica" let ' + [...new Set(forced3)].join() + ' come');
+  await regionPass('gnafrica', 'Gnafrica', 3 / 919, ['3b']);
+  // Gnohio's parked pair again in the same frame for comparison (3b-...-gnohio-*), then back to Random.
+  await debugBtn('.debug-fleet');                                                       // Random
+  await debugBtn('.debug-fleet'); await debugBtn('.debug-fleet');                       // Gnomerica, then Gnohio
+  await shelf('socks'); await page.evaluate(() => { GW.CONFIG.shipping.orders.count = 1; });
+  await arrive();
+  if (await page.evaluate(() => GW.ship.tripFleet()) !== 'gnohio') fail('"Next truck: Gnohio" did not bring Gnohio\'s truck with 3 regions');
+  await shots('gnohio-grumpy', '3b');
+  await stampSlip(page, 0, 'approved'); await packSoft(); await tap('.ship-chain'); await page.waitForTimeout(300);
+  await shots('gnohio-happy', '3b');
+  await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 15000 }).catch(() => {});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => GW.ship.tripState() === 'closed', null, { timeout: 10000 }).catch(() => {});
+  await debugBtn('.debug-fleet'); await debugBtn('.debug-fleet');                       // Gnafrica, then Random
+  if (await page.evaluate(() => GW.ship.debugFleet()) !== null) fail('"Next truck" did not step back to Random after Gnafrica');
+  { const g = place.gnafrica, o = place.gnohio; if (g && o) console.log(`fleet (${name}): Gnafrica driver ${g.driver.h.toFixed(1)} px tall (Gnohio's ${o.driver.h.toFixed(1)}), top ${g.driver.t.toFixed(1)}, hand tag top ${g.tag.t.toFixed(1)} of ${g.roomH.toFixed(0)}; truck ${g.truck.h.toFixed(1)} px tall (Gnohio's ${o.truck.h.toFixed(1)})`); }
   // regions 10: only the regions with a fleet entry.
   const r10 = await page.evaluate(() => { GW.game.s.regions = 10; const out = []; for (let i = 0; i < 100; i++) out.push(GW.ship.testRollFleet()); return out; });
   const f10 = [...new Set(r10)].sort().join();
-  if (f10 !== 'gnohio,gnomerica') fail('with 10 regions trips came from ' + f10);
+  if (f10 !== 'gnafrica,gnohio,gnomerica') fail('with 10 regions trips came from ' + f10);
   await page.evaluate(() => { GW.game.s.regions = 1; GW.CONFIG.shipping.orders.count = 3; GW.CONFIG.shipping.trip.happyMs = 1300; });
-  console.log(`fleet (${name}): 1 region all Gnomerica; 2 regions ${[...fleets2].join('+')}, orders from both on each; 10 regions ${f10}; Gnohio truck, driver, fake truck, and elf placed, handed boxes stacked, happy poses; debug buttons ok`);
+  console.log(`fleet (${name}): 1 region all Gnomerica; 2 regions ${[...fleets2].join('+')}, orders from both on each; 3 regions ${[...fleets3].join('+')}, orders from all three on each; 10 regions ${f10}; Gnohio and Gnafrica trucks, drivers, fake trucks, and elves placed, handed boxes stacked, happy poses; debug buttons ok`);
 }
 
 // Warning stamps (2f), with 2c's phone slip and label fits kept.  regions 1: the Stickers section has no SHARP or

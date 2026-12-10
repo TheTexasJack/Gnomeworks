@@ -55,3 +55,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.110](v0.2.0-draft.110.md) (2026-12-09): the supplies menu gets tabs (2i).
 - [v0.2.0-draft.111](v0.2.0-draft.111.md) (2026-12-09): groundwork for Gnafrica's multi-item orders; nothing changes in play yet (3a).
 - [v0.2.0-draft.112](v0.2.0-draft.112.md) (2026-12-09): the box contents screen and multi-item slips polished; nothing changes in play yet (3a.1).
+- [v0.2.0-draft.113](v0.2.0-draft.113.md) (2026-12-09): Gnafrica's truck, driver, fake truck, and elf placed; nothing changes in play yet (3b).

@@ -1,6 +1,6 @@
 # Handoff
 
-For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, new-thread notes 2026-12-09; game version **v0.2.0-draft.112** (3a.1, 2026-12-09).  **New thread? Start at "Start here, new thread" below.**  Read this, then [TASKS.md](TASKS.md), then whatever doc the work needs.
+For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, new-thread notes 2026-12-09; game version **v0.2.0-draft.113** (3b, 2026-12-09).  **New thread? Start at "Start here, new thread" below.**  Read this, then [TASKS.md](TASKS.md), then whatever doc the work needs.
 
 ## Opening a new chat thread (Nathan, 2026-11-23)
 
@@ -30,7 +30,7 @@ Nathan's shipping mini-game.  The design is in [DESIGNS.md](DESIGNS.md#packing-l
 - **Work orders and drivers are separate calls (Nathan, 2026-11-22):** each work order is stamped APPROVED or DENIED; any driver is sent away by closing the door with the chain.  Details and the two open points are in DESIGNS.md under "Work orders and drivers."  Fakes start after the first few shifts, so none of this blocks layer 1.
 - **The wall map** is the approved small icon.  **The in-game full map is the stylized Brasswood v18** (`docs/art-style/proofs/gnomadica-v029-approved-sign-v18.svg`), chosen by Nathan 2026-11-23 over the plain generated v0.29 ("it looks better too").  `tools/map/region_states.py` renders its region states to WebP; the approved mocks are in `docs/art-style/references/region-map/` (v0.3).  The plain v0.29 stays the lore master ([art-style/ACTIVE-CARTOGRAPHY-HANDOFF.md](art-style/ACTIVE-CARTOGRAPHY-HANDOFF.md)).
 
-## What's built, in order (1b to 3a)
+## What's built, in order (1b to 3b)
 
 The first target was a playable loop for Jarrett at the Dagorhir Thanksgiving (2026-11-25).  It was met two days early, and the build kept going.  Each step's work order and Result are in [requests/](requests/README.md).
 
@@ -65,6 +65,7 @@ The first target was a playable loop for Jarrett at the Dagorhir Thanksgiving (2
 29. **2i (done, draft.110):** the supplies menu shows one section at a time under four tabs, Rules, Packing, Stickers, Stamps, and opens on the likely one (Rules the very first time, then Packing with the box open, Stickers once closed).  Stamps go five across on phones 384 px and wider, so all ten fit with no scrolling; narrower menus get fewer columns and scroll (Nathan's call).  The Rules page lost its chevron.
 30. **3a (done, draft.111):** Gnafrica's first order, behind 3 unlocked regions (only the debug bar reaches it until 3e).  Gnafrica orders ask for 2 or 3 different items; every drop adds to the box (the same item twice shakes it, an unordered item goes in at its tag's smallest count); the open box shows the last item in with a "+N" badge; a tap on that picture opens the box contents screen (TOP to BOTTOM, a ✕ per item); "Missing item" and "Extras in the box" (1 less) score; the box rules follow every item.  With 1 or 2 regions nothing changed.
 31. **3a.1 (done, draft.112):** polish from Claudia's review of 3a: the ✕ on the contents screen acts on a tap (a scroll that starts on it never takes an item out), the phone's contents screen shows a whole 3-item box, each line on a multi-item slip keeps its count with its name, and "and 2 more" is measured to sit 2.5 px under its line on any font.
+32. **3b (done, draft.113):** Gnafrica's truck, driver, fake truck, and elf (`CONFIG.shipping.fleet.gnafrica`), placed on both layouts like 2b: the truck as long as Gnomerica's and about 6% taller, its painted rear and bottom on the same spots; the driver at 1.12 (a draft for Nathan's phone test).  With 3 regions each trip's truck comes from any of the three; "Next truck" steps through all three.
 
 **Truck and driver placement is approved on desktop and phone (Nathan, 2026-11-22, tested again 2026-11-23).**  Each new region's truck and driver gets its own placement pass when it is built: later drivers are slightly taller and each truck has small differences.  **The box has the stage:** packing pieces may cover the driver.
 
@@ -90,7 +91,7 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
 
 **Paste the opener from the top of this file** (it carries the GitHub permission).  The 2026-12-07 to 09 thread reached its first compaction, so Nathan opens a fresh one.  He keeps Gnomeworks in the classic project chat on purpose (Nathan, 2026-12-09): "switching to a threaded project turns you into a coordinator, and you skip a few things."
 
-- **Where it stands:** **v0.2.0-draft.112** (3a.1, built by Claude Code 2026-12-09 and reviewed by Claudia; 3a built and reviewed; work order 3b approved, with Claude Code), everything pushed.  Gnohio is built (2a to 2e, 2026-12-07 and 08).  2f to 2i (2026-12-09) are done and reviewed: warning stamps, phone polish, sideways pages and a faster smoke test, and the supplies menu's tabs.  Each order holds Nathan's approval, Claude Code's Result, and Claudia's review: [requests/](requests/README.md).
+- **Where it stands:** **v0.2.0-draft.113** (3b, built by Claude Code 2026-12-09, waiting on Claudia's review; 3a and 3a.1 built and reviewed), everything pushed.  Gnohio is built (2a to 2e, 2026-12-07 and 08).  2f to 2i (2026-12-09) are done and reviewed: warning stamps, phone polish, sideways pages and a faster smoke test, and the supplies menu's tabs.  Each order holds Nathan's approval, Claude Code's Result, and Claudia's review: [requests/](requests/README.md).
 - **Next, in order:**
     1. **Gnafrica, region 3 of 10.**  The design talk's calls are approved (Nathan, 2026-12-09: "all look good."): [DESIGNS.md](DESIGNS.md), "Gnafrica."  How the packing order shows is approved too ("That works.  approved.").  Work order 3a is approved (Nathan, 2026-12-09: "approved.") and built (draft.111) and reviewed.  Work order 3a.1 (approved by Nathan 2026-12-09: "approved.", with Claude Code) fixes four things from the review: the ✕ fires on a scroll, the phone's contents screen hides a 3-item box's third row, the full-size slip leaves a count on a line alone, and "and 2 more" sits under 1 px from its line in the cloud.  Built (draft.112) and reviewed: all clear in the cloud.  Work order 3b (Gnafrica's fleet, like 2b) is approved (Nathan, 2026-12-09: "Approved.") and with Claude Code.  Claudia drafts the rule page and road lines, and the build runs in small orders, 3a to 3e, the same pattern as Gnohio.
     2. **A housekeeping order, whenever Nathan wants it** (Claudia's draft list from the 2i review, not approved): a scroll cue on the Rules page, the "ELECTRONICS stamp" name at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  Details in the 2i Review.

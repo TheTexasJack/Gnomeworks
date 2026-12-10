@@ -147,7 +147,7 @@
 ### Trucks, drivers, and GRIP
 
 - [x] **23. GRIP logo.  Approved by Nathan 2026-11-19.**  Nathan's design, drawn by Claudia as a one-color vector: a stylized hand (four finger lines) gripping a bracket box, with GRIP inside the box (draft G of v0.3, open top).  Master: `art-masters/packing-line/23-grip-logo/grip-mark-v1.0.svg` (lettering converted to outlines; recolor by changing the group's `color`), plus a 1040 px PNG.  Region truck colors come from code, so no repainting per region.  Mara's shiny gold GRIP emblem (box, lettering, arrow) is a separate candidate for a large "fancy" mark only and is not approved; it reads poorly at truck and ticker size.
-- [x] **24. Ten real GRIP trucks.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").**  **In the game: Gnomerica's (1b), Gnohio's (draft.103, 2b).**  Three-quarter view, rear doors facing the room; slides in from the right and backs up to the angled dock door, which frames it (Nathan, 2026-11-19).  First truck painted 2026-11-19, not yet approved.  Region color; no GRIP logo on trucks (only the back shows).  The GRIP mark goes on the work order (#6) instead (Nathan, 2026-11-20).  Confirm each from the same scene camera.
+- [x] **24. Ten real GRIP trucks.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").**  **In the game: Gnomerica's (1b), Gnohio's (draft.103, 2b), Gnafrica's (draft.113, 3b).**  Three-quarter view, rear doors facing the room; slides in from the right and backs up to the angled dock door, which frames it (Nathan, 2026-11-19).  First truck painted 2026-11-19, not yet approved.  Region color; no GRIP logo on trucks (only the back shows).  The GRIP mark goes on the work order (#6) instead (Nathan, 2026-11-20).  Confirm each from the same scene camera.
   - [x] Gnomerica.
   - [x] Gnohio.
   - [x] Gnafrica.
@@ -158,7 +158,7 @@
   - [x] Shen Shin.
   - [x] Gnufoundland.
   - [x] Gnonmoon.
-- [x] **25. Ten real regional drivers.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").**  **In the game: Gnomerica's (1b, 1e), Gnohio's grumpy and happy (draft.103, 2b).**  A local person from each region.  Positioned beside the backed-in truck; waiting pose plus happy/grumpy report-card reaction as determined in each brief.  Maintain identity and registration within pose sets.
+- [x] **25. Ten real regional drivers.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").**  **In the game: Gnomerica's (1b, 1e), Gnohio's grumpy and happy (draft.103, 2b), Gnafrica's grumpy and happy (draft.113, 3b).**  A local person from each region.  Positioned beside the backed-in truck; waiting pose plus happy/grumpy report-card reaction as determined in each brief.  Maintain identity and registration within pose sets.
   - [x] Gnomerica driver.
   - [x] Gnohio driver.
   - [x] Gnafrica driver.
@@ -174,13 +174,13 @@
 ## Tier 2: TNP Corp
 
 - [x] **27. TNP Corp logo.  Approved by Nathan 2026-11-22.**  Corporate North Pole identity; its unnamed big boss remains unseen.  Nathan's design, drawn by Claudia as vector: a gold bell tight against a leaning red TNP, then a two-line arrow (green over red) into a split green and red head, read as 🔔TNP⇒ (draft D2 of v0.6).  Master: `art-masters/packing-line/27-tnp-logo/tnp-logo-v1.0.svg` (transparent, lettering converted to outlines) plus a 1040 px PNG.  Fits the STONKS ticker as one line; the bell alone is the tiny version.
-- [x] **28. Fake truck tells.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").  **In the game (draft.93, 1m): Gnomerica's fake truck.  Draft.103 (2b): Gnohio's.****  Modular overlays fitting the real trucks' rear camera, one to three visible per fake.
+- [x] **28. Fake truck tells.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").  **In the game (draft.93, 1m): Gnomerica's fake truck.  Draft.103 (2b): Gnohio's.  Draft.113 (3b): Gnafrica's.****  Modular overlays fitting the real trucks' rear camera, one to three visible per fake.
   - [x] Candy-cane mudflaps.
   - [x] Hoofprints.
   - [x] Jingle bells.
   - [x] N0RTH plate.
   - [x] Holly trim.
-- [x] **29. Ten fully painted elf imposters.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").  **In the game (draft.93, 1m): Gnomerica's elf, grumpy and happy.  Draft.103 (2b): Gnohio's.****  One for each region's driver.  Consistent tells: pointed ears, curled shoes and excessive height.
+- [x] **29. Ten fully painted elf imposters.**  **Approved by Nathan 2026-11-22 ("all the art so far is approved").  **In the game (draft.93, 1m): Gnomerica's elf, grumpy and happy.  Draft.103 (2b): Gnohio's.  Draft.113 (3b): Gnafrica's.****  One for each region's driver.  Consistent tells: pointed ears, curled shoes and excessive height.
   - [x] Gnomerica imposter.
   - [x] Gnohio imposter.
   - [x] Gnafrica imposter.

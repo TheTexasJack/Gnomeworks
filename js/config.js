@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.112';
+GW.VERSION = '0.2.0-draft.113';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -303,6 +303,35 @@ GW.CONFIG = {
             img: 'assets/packing/elf_gnohio_grumpy.webp',
             scale: 1,
             happy: { img: 'assets/packing/elf_gnohio_happy.webp', shiftX: 2.41 }
+          }
+        }
+      },
+      // Gnafrica (3b): the same shape and view again, a little taller for its length (1.61 to 1).  It draws as long
+      // as Gnomerica's, with its lowest point on the same floor line (wide 76.18, tall 66.47), so it stands about 6%
+      // taller.  Its art starts 3 px into its 919 px canvas, so xTo moves left by that much (wide 74.24 to 74.07, tall
+      // 63.7 to 63.42) to put its painted rear on Gnomerica's stopping spot.  The driver: 1.12 times Gnomerica's height
+      // (Claudia's draft, approved by Nathan with work order 3b; he judges it in his phone test).  His happy pose holds
+      // the thumb out on the other side, so its feet sit 13.5 px left of his grumpy pose's at 400 px tall.  The fake
+      // truck shares the real one's canvas: 97.8% of the outlines match with no fit (the best small fit found, 1 px
+      // left and 2 px down, reaches only 98.0%).  The elf's hat tip sits 2 px of 400 above the driver's hat top at the
+      // same height (under 1.2 px in the room), so scale 1, as for the other elves; his happy feet sit 5 px left of his
+      // grumpy pose's.
+      gnafrica: {
+        truck: {
+          img: 'assets/packing/truck_gnafrica.webp',
+          place: { wide: { h: 57.25, top: 18.93, xTo: 74.07 }, tall: { h: 30.17, top: 36.3, xTo: 63.42 } }
+        },
+        driver: {
+          img: 'assets/packing/driver_gnafrica_grumpy.webp',
+          scale: 1.12,
+          happy: { img: 'assets/packing/driver_gnafrica_happy.webp', shiftX: 6.52 }
+        },
+        tnp: {
+          truck: { img: 'assets/packing/truck_fake_gnafrica.webp', fit: { scale: 1, dx: 0, dy: 0 } },
+          driver: {
+            img: 'assets/packing/elf_gnafrica_grumpy.webp',
+            scale: 1,
+            happy: { img: 'assets/packing/elf_gnafrica_happy.webp', shiftX: 2.6 }
           }
         }
       }
