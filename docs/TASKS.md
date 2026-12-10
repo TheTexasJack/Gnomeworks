@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-10, at v0.2.0-draft.117 (3e, reviewed).  Gnafrica is live for testers behind `?ship=1`.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-10, at v0.2.0-draft.118 (3f, built).  Gnafrica is live for testers behind `?ship=1`.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -23,7 +23,8 @@ Last updated 2026-12-10, at v0.2.0-draft.117 (3e, reviewed).  Gnafrica is live f
     - [x] 3e (draft.117): Gnafrica's real unlock.  5 good shifts with Gnohio open bring Gnafrica in; the count (`goodSinceUnlock`) restarts at each unlock; the card's "3 of 5 for Gnafrica" and Gnafrica's map tag; "Reset regions" is a full region reset (Nathan, 2026-12-10).  Built by Claude Code 2026-12-10; reviewed by Claudia.  Gnafrica is live for testers.
     - [x] Gnafrica (3a to 3e, draft.111 to draft.117, 2026-12-09 and 10).
     - [x] The Gnafrica driver's 1.12 height (Nathan, 2026-12-10: "driver heights are not a concern for me, so your draft is fine.").
-    - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i and 3e reviews, not approved): the smoke test's time (21 minutes since 3e; fewer shifts after "Reset regions"), the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass, the faster smoke test, and the Rules tab's scroll cue are done (2i, 2h, 3d).
+    - [x] 3f (draft.118): housekeeping (Nathan, 2026-12-10: "ok.  hit me with it").  "ELECTRONICS stamp" fits its tile at 412, 390, and 360; the map tag is 13 px on a phone and 16 px or more from the edges at 390; every Info tab setting on its own line; a full smoke test on Beast 1319 s down to 463 s.  Built by Claude Code 2026-12-10, waiting on Claudia's review.
+    - [ ] Smaller stamp names for 360 and 375 px phones, only if testers mind the half-row scroll (left off 3f on purpose).
     - [ ] Slanic (the water-resistant box, and the packing order rule switches on), Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first, a wider Rules line, and its own plain-box log line).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
 - [ ] The additional producers set up in the six empty stations.

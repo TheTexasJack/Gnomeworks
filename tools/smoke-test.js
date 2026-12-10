@@ -814,7 +814,8 @@ async function polishCheck(page, errors) {
 // The supplies menu's tabs (2i), at 412 x 915 and 390 x 844 (touch) and 1280 x 800, with all ten regions: the tabs
 // in order, one page at a time, an empty section's tab hidden; the opening tab (Rules the first time, then Packing
 // with no box or an open one, Stickers with a closed one; a tapped tab stays until the menu closes); the Stamps tab
-// (all ten with no scrolling on the phones, every name inside its tile); the Rules tab scrolling (a finger on the
+// (all ten with no scrolling on the phones, every name inside its tile); the Stickers tab (every name, each line,
+// inside its tile's border, 3f); the Rules tab scrolling (a finger on the
 // phones, the wheel on desktop) and showing with instructions off; the tab bar never starting a drag; and a drag
 // from each tab (peanuts, FRAGILE, SHARP, a region stamp) landing on the box.  Screenshots of each tab.
 async function tabsCheck(browser, errors) {
@@ -872,6 +873,16 @@ async function tabsCheck(browser, errors) {
       await tap(`.ship-tab[data-tab="${t}"]`);
       if (await tab() !== t || await panes() !== t) fail(`a tap on ${t} shows ${await panes()}`);
       await shot(t);
+      if (t === 'stickers') {                                // every name inside its tile's border, each line (3f: ELECTRONICS)
+        const sk = await page.evaluate(() => [...document.querySelectorAll('.ship-pane-stickers .supply-tile')].map(t => {
+          const n = t.querySelector('.tile-name'), r = document.createRange(), b = t.getBoundingClientRect(), e = t.clientLeft; r.selectNodeContents(n);
+          const out = [...r.getClientRects()].some(a => a.left < b.left + e - 0.5 || a.right > b.right - e + 0.5);
+          return { name: n.textContent, out, room: Math.round(Math.min(...[...r.getClientRects()].map(a => Math.min(a.left - b.left - e, b.right - e - a.right)))) }; }));
+        if (sk.length !== 4) fail(`the Stickers tab has ${sk.length} tiles`);
+        const so = sk.filter(x => x.out).map(x => x.name);
+        if (so.length) fail('Stickers names outside their tiles: ' + so.join(', '));
+        console.log(`supplies tabs (${name}): Stickers names inside their tiles, least room ${Math.min(...sk.map(x => x.room))} px`);
+      }
     }
     // All ten stamps, every name inside its tile; no scrolling on the phones.
     const st = await page.evaluate(sel => { const l = document.querySelector(sel), tiles = [...l.querySelectorAll('.ship-pane-stamps .supply-tile')];
@@ -2043,11 +2054,12 @@ async function warnCheck(page, errors, name) {
   console.log(`warning stamps (${name}): 1 region none; 2 regions tiles, rule, open box shakes, corner slot at FRAGILE's size, reopen kept; Scissors, Battery, Printer, Plunger scored; log lines; slip gap ${Math.min(...g1, ...g2).toFixed(2)} px, label room ${Math.min(lt1.room, lt2.room).toFixed(2)} px (at least ${SHIP_MARGIN} and ${MARGIN})`);
 }
 
-// The real Gnohio unlock (2e), on both layouts.  At 1 region with 3 good shifts a good shift reads "4 of 5 for Gnohio"
-// and opens nothing; at 4 it reads "5 of 5", the report card closes into Gnohio's unlock card with its rule page, and
+// The real Gnohio unlock (2e), on both layouts.  From 0 at 1 region, good shifts read "1 of 5" to "4 of 5 for Gnohio"
+// and open nothing; at 4 it reads "5 of 5", the report card closes into Gnohio's unlock card with its rule page, and
 // the next trip can bring Gnohio's driver.  A save loaded at 7 stays at 1 region on load and opens on its next good
 // shift.  A bad shift and a TNP trip neither count nor open.  At 2 regions the line is plain and the map has no tag.
-// The map viewer's tag shows the count at 1 region; the room's wall map has none.  The line fits the card at its
+// The map viewer's tag shows the count at 1 region; the room's wall map has none.  The tag is `tag.font` px on desktop
+// and `tag.phoneFont` on the phone, where it keeps at least TAG_EDGE px from either screen edge (3f; both tags).  The line fits the card at its
 // longest.  Screenshots (2e-<layout>-*.png): a card with "3 of 5", the shift that opens Gnohio (its card, then the
 // unlock card), and the map viewer with its tag.
 // The count since the last unlock and Gnafrica (3e): the count is the save's goodSinceUnlock.  Gnohio's unlock
@@ -2057,11 +2069,18 @@ async function warnCheck(page, errors, name) {
 // player's box (3d.1) and the line is plain.  The map viewer tags Gnafrica at its spot, on screen, and has no tag at 3.
 // Old saves (no goodSinceUnlock): at 1 region with 7 it starts at 7 (opens Gnohio next), at 2 with 12 it starts at 0.
 // "Unlock next region" sets the count to 0; "Reset regions" is a full region reset (1 region, both counts 0, no card
-// waiting, the region pages unseen), and five good shifts after it open Gnohio with its page, as for a new player.
+// waiting, the region pages unseen); then a save set to 4 after it opens Gnohio with its page on one good shift, as for a
+// new player.  Gnohio's and Gnafrica's five good shifts are each played once in full; the other cases start from a
+// save (3f, to keep the run short).
 // Screenshots (3e-<layout>-*.png): "3 of 5 for Gnafrica", the shift that opens it (its card, the unlock card, and on a
 // phone the rule page), and the map viewer with Gnafrica's tag.
+const TAG_EDGE = 16;   // the map tag's least gap from a screen edge on the 390 px phone, in px (3f)
 async function unlockCheck(page, errors, name, touch) {
   const fail = m => errors.push(`unlock (${name}): ` + m);
+  // The map tag's size for the layout, and on the phone its gap from both screen edges (3f).
+  const tagSize = (t, who) => { const want = name === 'phone' ? RG.tag.phoneFont : RG.tag.font;
+    if (t.fs !== want + 'px') fail(`${who}'s map tag is ${t.fs}, wants ${want}px`);
+    if (name === 'phone' && (t.l < TAG_EDGE || t.r < TAG_EDGE)) fail(`${who}'s map tag sits ${t.l} px from the left edge and ${t.r} from the right (at least ${TAG_EDGE})`); };
   const lay = name === 'desktop' ? 'wide' : 'tall';
   const RG = await page.evaluate(() => GW.CONFIG.shipping.regions), CG = await page.evaluate(() => GW.CONFIG.shipping.card.good);
   const prog = (h, reg) => CG.progress.replace('{have}', h).replace('{need}', 5).replace('{region}', reg || 'Gnohio');
@@ -2114,6 +2133,10 @@ async function unlockCheck(page, errors, name, touch) {
       s.regions = n; s.goodShifts = g; s.shifts = 3; s.stonks = 100; s.view = 'machine';
       if (u === 'old') delete s.goodSinceUnlock; else s.goodSinceUnlock = u === undefined || u === null ? g : u; }, [good, regions || 1, since]);
     await keep();
+    await enter();
+  };
+  // Loads the save fresh and goes into the room, with this check's test settings (one order, no fakes, Day).
+  const enter = async () => {
     await page.reload();
     await page.waitForTimeout(400);
     await page.evaluate(() => { GW.state.save = () => false; GW.CONFIG.shipping.orders.count = 1; GW.CONFIG.shipping.pack.warn.from = 99;
@@ -2122,13 +2145,16 @@ async function unlockCheck(page, errors, name, touch) {
     await page.waitForTimeout(500);
   };
 
-  // 3 -> 4: "4 of 5", nothing opens.  (3 of 5 first for the screenshot: 2 -> 3.)
-  await start(2);
-  await shift(true);
-  const c3 = await cardLine();
-  if (!c3 || c3.text !== prog(3)) fail('at 2 good shifts a good shift read ' + JSON.stringify(c3));
-  await shot('card-3-of-5');
-  await closeCard();
+  // Gnohio's five good shifts, the only time they are all played (3f): from 0, "1 of 5" to "3 of 5", then 3 -> 4
+  // ("4 of 5", nothing opens).
+  await start(0);
+  for (let k = 1; k <= 3; k++) {
+    await shift(true);
+    const ck = await cardLine(), sk = await st();
+    if (!ck || ck.text !== prog(k) || sk.n !== 1 || sk.u !== k || sk.card) fail(`good shift ${k} toward Gnohio: ${JSON.stringify(ck)} ${JSON.stringify(sk)}`);
+    if (k === 3) await shot('card-3-of-5');
+    await closeCard();
+  }
   await shift(true);
   const c4 = await cardLine(), s4 = await st();
   if (!c4 || c4.text !== prog(4) || s4.n !== 1 || s4.g !== 4) fail(`at 3 good shifts: ${JSON.stringify(c4)} ${JSON.stringify(s4)}`);
@@ -2139,9 +2165,11 @@ async function unlockCheck(page, errors, name, touch) {
   await tap('.ship-wallmap');
   await page.waitForFunction(() => { const i = document.querySelector('.map-pic'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});
   const tg = await page.evaluate(() => { const t = document.querySelector('.map-tag'), r = t.getBoundingClientRect(), p = document.querySelector('.map-pic').getBoundingClientRect(), at = GW.CONFIG.shipping.regions.tag.at.gnohio;
-    return { text: GW.regions.mapTag(), cx: r.left + r.width / 2, cy: r.top + r.height / 2, wx: p.left + at[0] / 100 * p.width, wy: p.top + at[1] / 100 * p.height, on: r.left >= 0 && r.right <= innerWidth }; });
+    return { text: GW.regions.mapTag(), cx: r.left + r.width / 2, cy: r.top + r.height / 2, wx: p.left + at[0] / 100 * p.width, wy: p.top + at[1] / 100 * p.height, on: r.left >= 0 && r.right <= innerWidth,
+      l: Math.round(r.left), r: Math.round(innerWidth - r.right), fs: getComputedStyle(t).fontSize }; });
   const tagWant = RG.tag.text.replace('{region}', 'Gnohio').replace('{have}', 4).replace('{need}', 5);
   if (tg.text !== tagWant || Math.abs(tg.cx - tg.wx) > 2 || Math.abs(tg.cy - tg.wy) > 2 || !tg.on) fail('the map tag: ' + JSON.stringify(tg) + ' wants ' + tagWant);
+  tagSize(tg, 'Gnohio');
   await shot('map-tag');
   await page.evaluate(() => GW.regions.mapZoom(innerWidth / 2, innerHeight / 2, 1));
   const tz = await page.evaluate(() => { const t = document.querySelector('.map-tag').getBoundingClientRect(), p = document.querySelector('.map-pic').getBoundingClientRect(), at = GW.CONFIG.shipping.regions.tag.at.gnohio;
@@ -2191,13 +2219,16 @@ async function unlockCheck(page, errors, name, touch) {
   await page.evaluate(() => { GW.regions.testReset(); GW.game.s.regionCard = 3; GW.regions.testReset(); });
   const rs = await st(), rsSeen = await page.evaluate(() => [GW.tutorial.hasSeen('gnohio-warn'), GW.tutorial.hasSeen('gnafrica-cooler'), GW.tutorial.hasSeen('fakes')]);
   if (rs.n !== 1 || rs.g !== 0 || rs.u !== 0 || rs.card || rs.due || rsSeen.join() !== 'false,false,true') fail('"Reset regions" (1 region, both counts 0, no card, region pages unseen, the first five kept): ' + JSON.stringify(rs) + ' ' + rsSeen.join());
-  // After it, five good shifts open Gnohio with its rule page, as for a new player.
-  for (let k = 1; k <= 5; k++) {
-    await shift(true);
-    const ck = await cardLine();
-    if (!ck || ck.text !== prog(k)) fail(`after "Reset regions", good shift ${k} read ` + JSON.stringify(ck));
-    await closeCard();
-  }
+  // After it, the count goes to 4 through the save (3f: the five shifts are played once, above), and one good shift
+  // opens Gnohio with its rule page, as for a new player.
+  await page.evaluate(() => { const o = JSON.parse(JSON.stringify(GW.game.s)); o.view = 'machine'; o.goodShifts = 4; o.goodSinceUnlock = 4; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(o)); });
+  await enter();
+  const r4 = await st();
+  if (r4.n !== 1 || r4.u !== 4 || r4.card || await page.evaluate(() => GW.tutorial.hasSeen('gnohio-warn'))) fail('after "Reset regions", the save at 4: ' + JSON.stringify(r4));
+  await shift(true);
+  const r5 = await cardLine();
+  if (!r5 || r5.text !== prog(5)) fail('after "Reset regions", the good shift at 4 read ' + JSON.stringify(r5));
+  await closeCard();
   await page.waitForTimeout(300);
   const rn = await st();
   if (rn.n !== 2 || !rn.card || rn.id !== 'gnohio' || !rn.page || rn.page.id !== 'gnohio-warn') fail('after "Reset regions", five good shifts: ' + JSON.stringify(rn));
@@ -2263,9 +2294,10 @@ async function unlockCheck(page, errors, name, touch) {
   await page.waitForFunction(() => { const i = document.querySelector('.map-pic'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});
   const ga = await page.evaluate(() => { const t = document.querySelector('.map-tag'), r = t.getBoundingClientRect(), p = document.querySelector('.map-pic').getBoundingClientRect(), at = GW.CONFIG.shipping.regions.tag.at.gnafrica;
     return { text: GW.regions.mapTag(), cx: r.left + r.width / 2, cy: r.top + r.height / 2, wx: p.left + at[0] / 100 * p.width, wy: p.top + at[1] / 100 * p.height,
-      on: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, l: Math.round(r.left), r: Math.round(innerWidth - r.right) }; });
+      on: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, l: Math.round(r.left), r: Math.round(innerWidth - r.right), fs: getComputedStyle(t).fontSize }; });
   const gWant = RG.tag.text.replace('{region}', 'Gnafrica').replace('{have}', 4).replace('{need}', 5);
   if (ga.text !== gWant || Math.abs(ga.cx - ga.wx) > 2 || Math.abs(ga.cy - ga.wy) > 2 || !ga.on) fail('Gnafrica\'s map tag: ' + JSON.stringify(ga) + ' wants ' + gWant);
+  tagSize(ga, 'Gnafrica');
   await shot('map-tag', '3e');
   await page.evaluate(() => GW.regions.mapZoom(innerWidth / 2, innerHeight / 2, 1));
   const gz = await page.evaluate(() => { const t = document.querySelector('.map-tag').getBoundingClientRect(), p = document.querySelector('.map-pic').getBoundingClientRect(), at = GW.CONFIG.shipping.regions.tag.at.gnafrica;
@@ -2303,7 +2335,7 @@ async function unlockCheck(page, errors, name, touch) {
   const eb = await page.evaluate(() => ({ wants: GW.ship.wantsBox(), box: GW.ship.bench().box }));
   if (!eb.wants || eb.box !== null) fail('the trip after Gnafrica opened did not start with an empty bench: ' + JSON.stringify(eb));
   await page.evaluate(() => { localStorage.clear(); });
-  console.log(`unlock (${name}): Gnohio 3 to 5 of 5 (line ${c5 ? c5.w : '?'} of ${c5 ? c5.cw : '?'} px), its map tag, bad and TNP shifts, its driver; the count restarts; Unlock and Reset regions; old saves at 7 and 12; a reload; Gnafrica 1 to 5 of 5 (line ${g5 ? g5.w : '?'} of ${g5 ? g5.cw : '?'} px), its tag (${ga.l} px left, ${ga.r} px right), its card and page, plain at 3, an empty bench`);
+  console.log(`unlock (${name}): Gnohio 1 to 5 of 5 (line ${c5 ? c5.w : '?'} of ${c5 ? c5.cw : '?'} px), its map tag (${tg.fs}, ${tg.l} px left, ${tg.r} px right), bad and TNP shifts, its driver; the count restarts; Unlock and Reset regions (then a save at 4 opens it); old saves at 7 and 12; a reload; Gnafrica 1 to 5 of 5 (line ${g5 ? g5.w : '?'} of ${g5 ? g5.cw : '?'} px), its tag (${ga.fs}, ${ga.l} px left, ${ga.r} px right), its card and page, plain at 3, an empty bench`);
 }
 
 
@@ -3787,8 +3819,16 @@ async function sidewaysCheck(browser, errors) {
   console.log(`sideways pages: 915 x 412 welcome ${Math.round(welcomeRoom || 0)} px to scroll, card ${cardSteps || '?'}; book pages ${(bookRooms || []).map(Math.round).join('/')} px, all reach "Got it!"; wheel ok; 412 x 915 and 1280 x 800 unchanged`);
 }
 
-// One pass: the basic run at one size (desktop 1400 x 900, or a 390 x 844 touch phone), then that size's checks.
-async function mainPass(browser, errors, name, viewport, touch) {
+// One pass: the basic run at one size (desktop 1400 x 900, or a 390 x 844 touch phone), then that size's checks in
+// `group` (3f: each size's checks run as GROUPS, side by side, each on its own page after its own basic run; the
+// basic run's screenshots come from the first).
+const GROUPS = [
+  ['rest', 'pack', 'polish', 'leave', 'fake', 'elf', 'tutorial', 'region', 'regionOrder', 'fleet'],
+  ['warn', 'gnohio', 'gnafrica', 'unlock'],
+  ['multi', 'boxes']
+];
+async function mainPass(browser, errors, name, viewport, touch, group) {
+  const first = group === GROUPS[0];
   const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`${name} page error: ${e.message}`));
@@ -3818,11 +3858,11 @@ async function mainPass(browser, errors, name, viewport, touch) {
     GW.econ.buy(s, 'oneTime', 'two_hands'); GW.econ.buy(s, 'oneTime', 'w_sword');
   });
   await page.waitForTimeout(600);
-  await page.screenshot({ path: path.join(OUT, `${name}-machine.png`) });
+  if (first) await page.screenshot({ path: path.join(OUT, `${name}-machine.png`) });
 
   await page.click('[data-view="floor"]');
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: path.join(OUT, `${name}-floor.png`) });
+  if (first) await page.screenshot({ path: path.join(OUT, `${name}-floor.png`) });
 
   await page.evaluate(() => { GW.game.s.stats.legPity = 0; });
   await page.click('.debug-bar button:nth-child(4)');   // spawn a shiny
@@ -3838,22 +3878,28 @@ async function mainPass(browser, errors, name, viewport, touch) {
   const after = await page.evaluate(() => GW.game.s.itemsMade);
   if (after < before) errors.push(`${name}: save did not survive reload (${before} -> ${after})`);
 
-  if (name === 'desktop' && want('rest')) await restCheck(page, errors);
-  if (name === 'desktop' && want('pack')) await packCheck(page, errors);
-  if (name === 'desktop' && want('polish')) await polishCheck(page, errors);
-  if (name === 'desktop' && want('leave')) await leaveCheck(page, errors);
-  if (name === 'desktop' && want('fake')) await fakeCheck(page, errors);
-  if (want('elf')) await elfCheck(page, errors, name);
-  if (want('tutorial')) await tutorialCheck(page, errors, name);
-  if (want('region')) await regionCheck(page, errors, name, touch);
-  if (want('regionOrder')) await regionOrderCheck(page, errors, name);
-  if (want('fleet')) await fleetCheck(page, errors, name);
-  if (want('warn')) await warnCheck(page, errors, name);
-  if (want('gnohio')) await gnohioCheck(page, errors, name, touch);
-  if (want('gnafrica')) await gnafricaCheck(page, errors, name, touch);
-  if (want('unlock')) await unlockCheck(page, errors, name, touch);
-  if (want('multi')) await multiCheck(page, errors, name);
-  if (want('boxes')) await boxesCheck(page, errors, name);
+  // Each check's time (3f), printed under the pass, so a slow check shows.
+  const took = [];
+  const timed = async (k, fn) => { if (!want(k) || !group.includes(k)) return; const t = Date.now(); await fn(); took.push(`${k} ${Math.round((Date.now() - t) / 1000)}`); };
+  if (name === 'desktop') {
+    await timed('rest', () => restCheck(page, errors));
+    await timed('pack', () => packCheck(page, errors));
+    await timed('polish', () => polishCheck(page, errors));
+    await timed('leave', () => leaveCheck(page, errors));
+    await timed('fake', () => fakeCheck(page, errors));
+  }
+  await timed('elf', () => elfCheck(page, errors, name));
+  await timed('tutorial', () => tutorialCheck(page, errors, name));
+  await timed('region', () => regionCheck(page, errors, name, touch));
+  await timed('regionOrder', () => regionOrderCheck(page, errors, name));
+  await timed('fleet', () => fleetCheck(page, errors, name));
+  await timed('warn', () => warnCheck(page, errors, name));
+  await timed('gnohio', () => gnohioCheck(page, errors, name, touch));
+  await timed('gnafrica', () => gnafricaCheck(page, errors, name, touch));
+  await timed('unlock', () => unlockCheck(page, errors, name, touch));
+  await timed('multi', () => multiCheck(page, errors, name));
+  await timed('boxes', () => boxesCheck(page, errors, name));
+  if (took.length) console.log(`${name}: seconds per check: ${took.join(', ')}`);
 
   const version = await page.textContent('.footer');
   console.log(`${name}: ok  taps=${taps}  items=${after}  ${version.trim()}`);
@@ -3861,7 +3907,8 @@ async function mainPass(browser, errors, name, viewport, touch) {
 }
 
 // The passes run at the same time (2h), each in its own browser, so a full run takes about as long as the longest
-// pass.  Each pass keeps its own lines and problems: its lines print together under its name when it finishes, and
+// pass.  Desktop and phone each run as three passes (3f, GROUPS above): one after another their checks took about
+// 20 minutes on Beast.  Each pass keeps its own lines and problems: its lines print together under its name when it finishes, and
 // the problems at the end are listed pass by pass.  SERIAL=1 runs them one after the other instead (to time them or
 // to chase a flaky check).
 const { AsyncLocalStorage } = require('async_hooks');
@@ -3876,10 +3923,12 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   const ver = (fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8').match(/GW\.VERSION\s*=\s*'([^']+)'/) || [])[1];
   const links = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/(?:src|href)="(?:css|js)\/[^"]+"/g) || [];
   links.filter(l => !l.includes('?v=' + ver + '"')).forEach(l => top.push('index.html: stale or missing version stamp on ' + l + ' (run node tools/stamp.js)'));
-  const passes = [
-    ['desktop', (b, e) => mainPass(b, e, 'desktop', { width: 1400, height: 900 }, false)],
-    ['phone', (b, e) => mainPass(b, e, 'phone', { width: 390, height: 844 }, true)]
-  ];
+  const passes = [];
+  GROUPS.forEach((g, i) => {
+    if (process.env.ONLY && i > 0 && !g.some(want)) return;   // an ONLY run skips groups with none of its checks
+    passes.push([`desktop ${i + 1}`, (b, e) => mainPass(b, e, 'desktop', { width: 1400, height: 900 }, false, g)]);
+    passes.push([`phone ${i + 1}`, (b, e) => mainPass(b, e, 'phone', { width: 390, height: 844 }, true, g)]);
+  });
   if (want('calm')) passes.push(['calm motion', calmCheck]);
   if (want('phone')) passes.push(['phone polish', phoneCheck]);
   if (want('sideways')) passes.push(['sideways pages', sidewaysCheck]);

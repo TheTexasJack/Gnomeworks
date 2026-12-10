@@ -936,8 +936,9 @@ details[open] > .shelf-sum::before { transform: rotate(90deg); }
 .tile-new { display: none; position: absolute; top: -7px; right: -5px; font-size: .55rem; font-weight: bold; padding: 1px 4px; border-radius: 6px; background: #e63946; color: #fff; }
 .shelf-tile.is-new .tile-new { display: block; }
 .shelf-tile { container-type: inline-size; }
-/* Names shrink to fit narrow tiles (phones), never past .5rem, never above .7rem. */
-.tile-name { font-size: clamp(.5rem, 15.5cqw, .7rem); line-height: 1.1; margin-top: 2px; color: #fffaf0; font-weight: bold; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0,0,0,.9); }
+/* Names shrink to fit narrow tiles (phones), never past .5rem, never above .7rem.  --name-size: a smaller share of
+   the tile for one long word (3f, the warning stamps' nameSize). */
+.tile-name { font-size: clamp(.5rem, var(--name-size, 15.5cqw), .7rem); line-height: 1.1; margin-top: 2px; color: #fffaf0; font-weight: bold; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0,0,0,.9); }
 .tile-count { font-size: .72rem; color: #ffeaa8; font-weight: bold; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0,0,0,.9); }
 .shelf-tile.flash { animation: flash .6s ease-out; }
 @keyframes flash { 0% { transform: scale(1.18); background: rgba(255,224,138,.5); } 100% { transform: scale(1); } }
@@ -953,6 +954,8 @@ details[open] > .shelf-sum::before { transform: rotate(90deg); }
 .info p { margin: 4px 0; font-size: .9rem; line-height: 1.4; }
 .info a { color: var(--brass-light); }
 .info .fine { opacity: .7; font-size: .8rem; margin-top: 10px; }
+/* each setting on its own line, like Calm motion's (3f) */
+.info .setting { display: block; }
 
 .footer { text-align: center; font-size: .8rem; opacity: .7; padding: 12px 0 4px; }
 

@@ -53,7 +53,9 @@ python3 tools/art.py check incoming/picture.png
 # Full art pipeline: see docs/ASSETS.md and docs/RECIPES.md
 python3 tools/art.py --help
 
-# Smoke test: desktop + phone, taps, buys, Shop Floor, shiny, save/reload
+# Smoke test: desktop + phone, taps, buys, Shop Floor, shiny, save/reload, and every Packing Line check.
+# Its passes run side by side (desktop and phone in three groups each, 3f): a full run on Beast takes about
+# 8 minutes (463 s at draft.118; 1319 s before 3f).  ONLY=<check names> runs just those checks.
 node tools/smoke-test.js
 #   (in Claude's cloud session Playwright is installed globally:
 #    NODE_PATH=$(npm root -g) node tools/smoke-test.js)

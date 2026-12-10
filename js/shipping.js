@@ -2011,7 +2011,7 @@ GW.ship = (function () {
     if (sid === 'stickers') return K.stickers.list.map(function (st) {
       return { kind: 'sticker', side: 'outside', id: st.id, name: st.name, img: st.img };
     }).concat(warnOn() ? K.warn.list.map(function (w) {   // the warning stamps (2f)
-      return { kind: 'warn', side: 'outside', id: w.id, name: w.name, img: w.img };
+      return { kind: 'warn', side: 'outside', id: w.id, name: w.name, img: w.img, nameSize: w.nameSize };
     }) : []);
     if (sid === 'stamps') return unlockedRegions().map(function (r) {
       return { kind: 'stamp', side: 'outside', id: r.id, name: r.name, img: P.slip.stampImg.replace('{region}', r.id) };
@@ -2077,7 +2077,9 @@ GW.ship = (function () {
           var t = div('shelf-tile ship-tile supply-tile' + (s.kind === 'box' ? ' box-tile' : ''));
           t.dataset.supply = s.kind + ':' + s.id;
           t.appendChild(supplyIcon(s));
-          t.appendChild(div('tile-name', s.name));
+          var nm = div('tile-name', s.name);
+          if (s.nameSize) nm.style.setProperty('--name-size', s.nameSize + 'cqw');   // a long word shrinks to fit (3f)
+          t.appendChild(nm);
           t.appendChild(div('tile-count', ''));
           t.setAttribute('aria-label', s.name + ' ' + sec.name);
           grid.appendChild(t);

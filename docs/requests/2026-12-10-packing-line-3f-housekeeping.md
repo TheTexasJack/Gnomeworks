@@ -1,6 +1,6 @@
 # Work order: Packing Line 3f, housekeeping (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-10, from the 2i and 3e reviews and the Calm motion review.  **Approved by:** Nathan, 2026-12-10 ("approved.")
 **Model:** Opus 5.5
 
@@ -58,3 +58,61 @@ Four small fixes before the producers start: the smoke test gets fast again, one
 - The Info tab's settings each have their own line.
 
 ## Result (filled in by Claude Code)
+
+Built 2026-12-10 as **v0.2.0-draft.118**.  Every step of Do is done, and the final full smoke test is all clear.
+
+**The smoke test's time (draft 1): 1319 s before (22 min), 547 s after (9 min 7 s), on Beast.**  Both are full runs.  One run in between took 463 s.  The target was 13 minutes, and the order's shift cuts alone did not reach it, so I also split the passes.  The steps:
+
+1. **Before:** 1319 s, all clear (draft.117 with my first CSS and JS edits half-loaded; nothing that changes timing).
+2. **The order's shift cuts, in `unlockCheck`:** 1203 s.  The first run with a seconds-per-check line showed why the cuts did little.  `unlockCheck` was 243 s of the 1203 s desktop pass, and the checks added in 3a to 3d (`fleet` 125, `warn` 160, `multi` 154, `boxes` 162) took most of the rest.  3e alone did not double the run.
+3. **Desktop and phone each run as three groups side by side** (`GROUPS` in `tools/smoke-test.js`: rest to fleet; warn, gnohio, gnafrica, unlock; multi and boxes).  2h used the same method.  Each group gets its own browser and page and does its own basic run (taps, buys, Shop Floor, shiny, reload), then its checks, just as an `ONLY=` run starts them.  Beast has 32 cores, and each check took the same time side by side as alone (run 3, 463 s).  No check was dropped or changed.  The basic run's screenshots come from the first group only.
+4. **The final run, 547 s.**  `gnafricaCheck` took 112 s on desktop and 62 on the phone, against 19 in both earlier runs.  It passed.  Its road-line trips wait for the driver and the report card with `.catch(() => {})`, so a slow trip waits out its 10 or 15 s and carries on.  A few of those running out would explain the difference.  The longest pass is the second group (warn to unlock), about 450 to 550 s.
+
+**Changes in `unlockCheck`, each still checking the same thing:**
+- **Gnohio's five good shifts are played once in full, from 0.**  The run starts at 0 good shifts, not 2, and reads "1 of 5" to "3 of 5" (each at 1 region, with the count matching and no card), then "4 of 5" and the rest as before.  This adds two shifts here, and it is now the only place Gnohio's 1 and 2 of 5 are checked.
+- **After "Reset regions":** the reset itself is checked as before (1 region, both counts 0, no card waiting, region pages unseen, the first five pages kept).  Then the save is set to `goodShifts` 4 and `goodSinceUnlock` 4, the page reloads into the room, and one check confirms it loaded at 1 region with the count at 4, no card, and `gnohio-warn` still unseen.  One good shift then reads "5 of 5" and opens Gnohio with `gnohio-warn` on its card, as before.  That takes one shift where it took five; the five-shift path is played in full above.  Net: two fewer shifts per layout.
+- **The others play one shift each already:** the old saves at 7 and 12 and the reload with the report card up start from a save.  Gnafrica's seven shifts (1 to 3, a bad shift, a TNP trip, 4, 5) are its one full run, so they stay.
+- `start()`'s reload-and-enter half became `enter()`, so the reset case reuses it.
+- **Other passes:** I read `warnCheck`, `fleetCheck`, `multiCheck`, and `boxesCheck`, the four with the most trips.  Each trip there scores a different case or places a different truck, driver, or box, so none plays shifts only to set something up.  I left them as they are.
+
+**New smoke checks:** the map tag's font size on each layout (`tag.font` on desktop, `tag.phoneFont` on the phone) and, on the phone, at least 16 px (`TAG_EDGE`) from both screen edges, for both tags (`unlockCheck`).  In `tabsCheck`, every Stickers name, line by line, sits inside its tile's border at 412, 390, and 1280.  Each main pass now prints its seconds per check.
+
+**"ELECTRONICS stamp" (draft 2): shrink to fit.**  It already took two lines ("ELECTRONICS" / "stamp"), but "ELECTRONICS" is one word, so at 412 (four tiles across, 77 px each) it ran past the tile.  A second line could not help, so it shrinks.  `warn.list` entries can carry `nameSize`, the name's size in % of the tile's width (the usual is 15.5, still clamped to .5 to .7 rem).  ELECTRONICS has 13: 8.9 px at 412, 11.2 at 390 (unchanged), and 10.3 at 360.  It leaves 6 px from the tile's outer edge at 412 and 360 and 8 at 390.  The smoke check measures inside the border and finds at least 3 px of room at 412.  FRAGILE, HEAVY, and SHARP stamp keep 10.6 px at 412 and 11.2 at 390 and 360.  The Stamps tab is unchanged.
+
+**The map tag (draft 3):** `regions.tag.phoneFont: 13` (below `shipping.tallQuery`; desktop stays 15), set each time the viewer opens.  At 390 x 844 with the map fitted:
+
+| Tag | Before (15 px), left / right | After (13 px), left / right |
+| --- | --- | --- |
+| Gnohio | 6 / 192 px | 18 / 205 px |
+| Gnafrica | 14 / 175 px | 27 / 188 px |
+
+Both clear 16 px, so **no `tag.at` moved.**  Gnohio's sat at 6 px before, closer than the 14 in the order.  At 360 x 800, which the order does not ask about, Gnohio's sits 11 px from the left edge (it was -2, partly off screen).  The tags are about 167 and 175 px wide on the phone, so they still cover most of their region; the order kept the spots, so I did not move them.
+
+**The Info tab (draft 4):** one CSS rule, `.info .setting { display: block; }`.  Before, Effects volume and Gnome chatter shared one line (Theme and the event instructions only looked separate because of where their text wrapped).  Each setting is now its own line, the same as Calm motion's (its `<div>` stays).  No setting changes what it does.
+
+**Screenshots** (`tools/out/`, Day):
+- `3f-412x915-stickers.png`, `3f-360x800-stickers.png`: the Stickers tab.
+- `3f-390x844-map-tag-gnohio.png`, `3f-390x844-map-tag-gnafrica.png`: the map viewer with each tag.
+- `3f-desktop-info.png`, `3f-phone-info.png`: the Info tab's Look and Sound settings.
+- The smoke test also remade `2i-*-stickers.png`, `2e-tall-map-tag.png`, and `3e-tall-map-tag.png`.
+
+**Docs:** CHANGELOG, `docs/ENVIRONMENT.md` (the test's time and groups), HANDOFF (the next-steps item, the work list, how Claudia reviews), TASKS, and the release notes index.  The config comments for `regions.tag` and `warn` describe the new fields.
+
+**Time.**  About 60 minutes, 15:38 to 16:38, from the pull to the final run finishing.  Four full smoke runs took most of it: before (1319 s), after the shift cuts (1203 s), with the groups (463 s), and the final (547 s).
+
+**Notes for review:**
+1. **The split is beyond the order's list.**  The order asked for fewer played shifts.  Those cuts saved about 2 minutes, because most of the 22 minutes was other checks played one after another.  Running the groups side by side drops nothing.  If you would rather keep one pass per layout, the run is about 20 minutes.
+2. **Gnohio's first run now starts at 0**, so it plays two more shifts than before.  The order asked for each region's five shifts to be played once in full, and before this only the run after "Reset regions" did that for Gnohio.
+3. **`gnafricaCheck`'s silent waits** (above) can add a minute or more to a run.  They could fail out loud in place of waiting it out, in a later order.
+
+**Release note** (`docs/releases/v0.2.0-draft.118.md`, 593 characters; Known issues and How to update are left out because neither changed):
+
+```
+**Gnomeworks v0.2.0-draft.118** (2026-12-10)
+A small tidy-up: easier reading on phones and a neater Info tab.
+
+**Fixed**
+- Stickers tab: the "ELECTRONICS stamp" name no longer runs past the edges of its tile on wider phones.  It now sits inside its tile, a little smaller.
+- The full map (tap the wall map): on a phone, the tag that shows your progress toward the next region ("Gnohio: 4 of 5 good shifts") is smaller, so it covers less of the map and stays clear of the screen's edges.
+- Info tab: every setting now sits on its own line.  Effects volume and Gnome chatter no longer share one.
+```

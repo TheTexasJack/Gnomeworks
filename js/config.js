@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.117';
+GW.VERSION = '0.2.0-draft.118';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -614,6 +614,8 @@ GW.CONFIG = {
       // item's `marks` in CONFIG.items, separate from its one packing tag), scored as `reason` from `from` regions; on
       // any other item it does nothing.  No icon shows an item's marks anywhere: players judge sharp or electronic from
       // the item itself.  img = the game copy (Claudia's one-color outline stamps, 16b), name = the tile's words.
+      // nameSize (3f) = the name's size in % of its tile's width, in place of the usual 15.5 (still between .5 and
+      // .7 rem): "ELECTRONICS" is one long word, and at the usual size it ran past its 77 px tile on a 412 px phone.
       // On the box face (v0.3's one-gap rule): the lower right, side by side at FRAGILE and HEAVY's size and gap, drawn
       // on top like them, only while the box is closed.  Their slots ([x center, y bottom] in % of the box's square
       // canvas, the first nearest the corner), width, and height are each box type's `warn` (`boxes` above, 3c); one
@@ -630,7 +632,7 @@ GW.CONFIG = {
         from: 2,
         list: [
           { id: 'sharp', name: 'SHARP stamp', img: 'assets/packing/warn_sharp.webp', mark: 'sharp', reason: 'noSharp' },
-          { id: 'electronics', name: 'ELECTRONICS stamp', img: 'assets/packing/warn_electronics.webp', mark: 'electronics', reason: 'noElectronics' }
+          { id: 'electronics', name: 'ELECTRONICS stamp', nameSize: 13, img: 'assets/packing/warn_electronics.webp', mark: 'electronics', reason: 'noElectronics' }
         ],
         thump: { f: 150, to: 80, dur: 0.1, vol: 0.18, noiseHz: 500, noiseDur: 0.06, noiseVol: 0.12 }
       },
@@ -1119,7 +1121,8 @@ GW.CONFIG = {
     // unlock, and the all-time goodShifts only counts.  A region with no entry never opens in play; later regions get
     // theirs with their own builds.  The unlock happens on the good shift that reaches the count (never on load), and
     // its card follows the report card.  tag = the map viewer's progress tag on the next locked region while it has a
-    // count: `text` ({have}, {need}, {region}; Claudia's draft words, approved with 2e), `font` in px, and `at` = where
+    // count: `text` ({have}, {need}, {region}; Claudia's draft words, approved with 2e), `font` in px (`phoneFont` below
+    // shipping.tallQuery, 3f: at 15 px the tag covered most of its region on a phone), and `at` = where
     // its center sits on each region, in % of the map picture (Gnohio's gray plain, west of Cogington; Gnafrica's open
     // desert below its two volcanoes, clear of the Dry Ridge, 3e).  The wall map in the room has no tag.
     // wall = the wall map in the room's upper parchment frame: Nathan's clean map (05-wall-map/map_clean.png,
@@ -1140,7 +1143,7 @@ GW.CONFIG = {
     regions: {
       liveUnlock: true,
       goodShiftsFor: { gnohio: 5, gnafrica: 5 },
-      tag: { text: '{region}: {have} of {need} good shifts', font: 15, at: { gnohio: [24.5, 51], gnafrica: [28, 89] } },
+      tag: { text: '{region}: {have} of {need} good shifts', font: 15, phoneFont: 13, at: { gnohio: [24.5, 51], gnafrica: [28, 89] } },
       max: 10,
       wall: {
         img: 'assets/packing/wall_map.webp', aspect: 400 / 231, inset: 6, label: 'Map of Gnomadica',

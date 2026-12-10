@@ -92,7 +92,6 @@ GW.regions = (function () {
     vStage.appendChild(vPic);
     vTag = U.el('div', 'map-tag');               // the progress tag (2e), placed by apply()
     vTag.hidden = true;
-    vTag.style.fontSize = R.tag.font + 'px';
     vStage.appendChild(vTag);
     vEl.appendChild(vStage);
     vClose = U.el('button', 'map-close', '✕');
@@ -239,6 +238,7 @@ GW.regions = (function () {
     if (loadedSrc !== src) { vEl.classList.add('is-loading'); vPic.onload = function () { vEl.classList.remove('is-loading'); }; vPic.src = src; loadedSrc = src; }
     var p = next(), at = p && R.tag.at[p.id];
     vTagAt = at || null;
+    vTag.style.fontSize = (tallQuery.matches ? R.tag.phoneFont : R.tag.font) + 'px';   // smaller on a phone (3f)
     vTag.hidden = !at;
     vTag.textContent = at ? fill(R.tag.text, p) : '';
     pts = {}; gesture = null; tapAt = null; eatUntil = 0;
