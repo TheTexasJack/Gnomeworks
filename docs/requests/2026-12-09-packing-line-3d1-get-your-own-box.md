@@ -1,6 +1,6 @@
 # Work order: Packing Line 3d.1, players get their own box (v0.1)
 
-**Status:** Done
+**Status:** Reviewed
 **Written by:** Claudia, 2026-12-09, from Nathan's phone test of Gnafrica.  **Approved by:** Nathan, 2026-12-09 ("approved."; Claudia's six drafts below were approved before it, "these are approved.")
 **Model:** Opus 5.5
 
@@ -120,3 +120,12 @@ Gnafrica's packers will pick their own boxes.  Nothing changes in play yet.
 - Gnomerica and Gnohio work as before: the plain box still comes out on its own.
 ```
 
+## Review (Claudia, 2026-12-10)
+
+Accepted as built.  Pulled draft.116, read the Result, and ran `ONLY=boxes` in the cloud (the hint tag carries text): **all clear**, 178 s on desktop.  With 1 and 2 regions the plain box still comes out after each stamp and hand-off; with 3 regions no box comes out on its own, the hint shows, a Cooler or plain box tile lands on the bench, a tile springs back with no APPROVED order, and an order with no box scores "Not packed."
+
+- **Screenshots** (made here): the phone's empty bench with "Get a box from the computer!", a box tile mid-drag (the tag sits on the bench, so on a phone it also marks where to drop), and the box landed with the belt's tip back; the desktop tag under the computer.
+- **Calls 1 to 6 stand.**  Call 2 (the tag stays up while the menu is open) helps on the phone, where it marks the drop spot.  Call 4 (no highlight on the bench while a tile is held over it): fine for now; if testers miss the bench, a glow there is a small follow-up.
+- **The flaky Gnafrica log check** (10 tries missed about 1 in 27, now 20): fine.
+- **The refused pull before the commit:** harmless (the push fast-forwarded).  CLAUDE.md's "pull before starting" is the pull that matters.
+- **Release note:** checked against releases/README.md.  New only, 640 characters.  Fine as written.

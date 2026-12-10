@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-10, at v0.2.0-draft.116 (3d.1, built).  Next: Claudia's review of 3d.1, then 3e.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-10, at v0.2.0-draft.116 (3d.1, reviewed).  Next: work order 3e, Gnafrica's real unlock.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -19,10 +19,11 @@ Last updated 2026-12-10, at v0.2.0-draft.116 (3d.1, built).  Next: Claudia's rev
     - [x] 3c (draft.114): the cooler, the box row in the Packing tab, and "Wrong box," from 3 regions (debug only).  Built by Claude Code 2026-12-09; reviewed by Claudia.
     - [x] 3d (draft.115): Gnafrica's rule page and road lines (the words and road lines approved 2026-12-09), plus the menus' scroll cue.  Built by Claude Code 2026-12-09; reviewed by Claudia.
     - [x] Nathan's phone test of Gnafrica through the debug bar (2026-12-09).  He left the tutorial picture as it is.  The driver's 1.12 height is still a draft.
-    - [x] 3d.1 (draft.116): players get their own box (Nathan, 2026-12-09: "It would be better if they have to get their own box instead of having the wrong one given to them").  Claudia's six drafts approved ("these are approved."); work order approved 2026-12-09 ("approved.").  Built by Claude Code 2026-12-10; waits on Claudia's review.
-    - [ ] **Next: Gnafrica.**  The packing order display is approved (2026-12-09).  3a is built (draft.111), then the rest of the build in small orders: 3a multi-item orders and the box contents screen, 3b the placement pass, 3c the box row and the cooler, 3d the rule page and road lines, 3e the real unlock.
-    - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i review, not approved): a scroll cue on the Rules page (its last line, Gnohio's rule, is cut on a phone), the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass and the faster smoke test are done (2i, 2h).
-    - [ ] Gnafrica, Slanic, Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first).
+    - [x] 3d.1 (draft.116): players get their own box (Nathan, 2026-12-09: "It would be better if they have to get their own box instead of having the wrong one given to them").  Claudia's six drafts approved ("these are approved."); work order approved 2026-12-09 ("approved.").  Built by Claude Code 2026-12-10; reviewed by Claudia.
+    - [ ] **Next: work order 3e, Gnafrica's real unlock:** 5 good shifts, the count restarting at each unlock, the card's "3 of 5 for Gnafrica," and Gnafrica's map tag (HANDOFF, "Start here, new thread," has the draft details).  Then Gnafrica is live for testers.
+    - [ ] Nathan's call on the Gnafrica driver's 1.12 height (a draft since 3b).
+    - [ ] A housekeeping order, whenever Nathan wants it (Claudia's draft list from the 2i review, not approved): the "ELECTRONICS stamp" name running past its tile at 412, 2e's map tag size on a phone, and smaller stamp names for 360 and 375 px phones if testers mind.  The supplies menu pass, the faster smoke test, and the Rules tab's scroll cue are done (2i, 2h, 3d).
+    - [ ] Slanic (the water-resistant box, and the packing order rule switches on), Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first, a wider Rules line, and its own plain-box log line).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
 - [ ] The additional producers set up in the six empty stations.
 - [ ] Present it to Jarrett.
