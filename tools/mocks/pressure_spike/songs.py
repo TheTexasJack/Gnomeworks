@@ -1,5 +1,5 @@
 """Pressure Spike: the game's song files and draft charts (Claudia, 2026-12-11).  Cloud only.  Run from the repo root:
-    python3 tools/mocks/pressure_spike/songs.py [toot.mp3]
+    python3 tools/mocks/pressure_spike/songs.py [toot.mp3]     (the pick: art-masters/sfx/pressure-spike/toot_c.mp3)
 For each master in art-masters/pressure-spike/songs/: beat 1 is moved to exactly 2.0 s (the count-in toots sit on the 4
 beats before it, at 0.0, 0.5, 1.0, and 1.5 s, when a toot file is given), the song is trimmed to 8 bars plus 2 beats of
 ring-out with a fade, evened out to the same loudness, and written as a small mp3 with a draft chart (JSON) beside it, to
@@ -13,6 +13,7 @@ SR, BPM, LEAD = 48000, 120.0, 2.0          # beat 1 lands at LEAD seconds in the
 BEAT = 60 / BPM
 BARS, RING = 8, 2                          # 8 bars of arrows, then 2 beats of ring-out with a fade
 TARGET_LUFS = -16.0
+TOOT_PEAK = 0.45                           # the count-in toots' peak level against the -16 LUFS song
 # Measured first beats (tools in the 2026-12-11 intake: 120.0 BPM, about 3 ms off on average)
 FIRST = {'song_1_flute': 0.4391, 'song_2_folk': 0.4395, 'song_3_disco': 0.4434, 'song_4_breakdance': 0.4368, 'song_5_conspiracy': 0.4386}
 SEEDS = {'song_1_flute': 11, 'song_2_folk': 22, 'song_3_disco': 33, 'song_4_breakdance': 44, 'song_5_conspiracy': 55}
@@ -47,6 +48,7 @@ def chart(name):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     toot = decode(sys.argv[1]) if len(sys.argv) > 1 else None
+    if toot is not None: toot *= TOOT_PEAK / np.abs(toot).max()
     for f in sorted(os.listdir(SRC)):
         name = f[:-4]; a = decode(os.path.join(SRC, f)); first = FIRST[name]
         pad = int(round((LEAD - first) * SR)); a = np.vstack([np.zeros((pad, 2), np.float32), a])

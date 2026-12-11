@@ -673,6 +673,15 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 **The count-in and the vent sting (approved 2026-12-11):** made in ElevenLabs' sound effects model (`eleven_text_to_sound_v3`, which takes "steam locomotive whistle" literally): one short toot, placed by Claudia on the 4 count-in beats, and a long whistle blast with a steam release for a vent.  Three takes of each, about 15 credits; waiting on Nathan to download his picks.
 
+**Preview v0.1 (2026-12-11):** song 1 autoplayed on the approved desktop layout with its draft chart.  Nathan: "the video shows a good timing and the beats were spot on.  good job!"
+
+**The game's sound, as baked (Claudia, 2026-12-11; tools in `tools/mocks/pressure_spike/`):**
+
+- **Songs (`songs.py`):** each 19.0 s: the count-in toots on 0.0, 0.5, 1.0, and 1.5 s (toot_c), beat 1 at exactly 2.0 s, 8 bars (32 beats at 120 BPM), then 2 beats of ring-out with a fade.  All at -16 LUFS, 112 kbps mp3, 260 KB each.  Every song lands within 4 ms of its beat grid.
+- **Draft charts (`songs.py`, JSON beside each song):** one arrow per beat, a rest at the end of each 2-bar phrase, a two-arrow jump on the first beat of bars 3 and 7, never the same lane three times in a row: 30 arrows per song.  Arrows rise from the bottom to the targets in 2 seconds.
+- **Sound effects (`sfx.py`):** the vent whistle (vent_b, 2.4 s), four 0.43 s miss crashes, and the 3.5 s blowout, each set to the same peak.
+- **Draft gauge numbers (to tune with a tester):** starts at 70%, creeps up 1.5% a second, a hit drops it 2.8%, a miss lifts it about 2%, so hitting about half the arrows still vents it.
+
 **Getting the jingles into the repo:** this cloud session's network settings block ElevenLabs' file host (`elevenlabsusercontent.com`), so Claudia cannot download a take.  Either Nathan downloads the takes he picks and uploads them in the chat, or he allows that host in claude.ai (Settings, Capabilities); a new chat picks the setting up.
 
 **Open (drafts, not decided):**

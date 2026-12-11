@@ -1,7 +1,8 @@
 """Pressure Spike preview clip (Claudia, 2026-12-11).  Cloud only.  Run from the repo root after songs.py:
     python3 tools/mocks/pressure_spike/preview.py [song_name]
 A perfect autoplay of one song on the approved desktop layout (mock v0.2): its chart scrolling up the lanes (2 seconds from
-the bottom to the targets), a steam puff and "Steamy!" on each hit, and the gauge falling as it vents.  Draft numbers:
+the bottom to the targets), a steam puff and "Steamy!" on each hit, the gauge falling as it vents, and the vent whistle
+(tools/out/pressure-spike/sfx/vent.mp3, from sfx.py) on the final beat with "VENTED!".  Draft numbers:
 pressure starts at 70%, creeps up 1.5% a second, drops 2.8% a hit.  Writes tools/out/pressure-spike-preview-<VERSION>-<song>.mp4."""
 import json, os, subprocess, sys
 import numpy as np
@@ -9,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mock
 
-VERSION = 'v0.1'
+VERSION = 'v0.2'
 S = 0.6; W, H = int(1600 * S), int(900 * S); FPS = 30
 TROUPE = {'song_1_flute': 'troupe_1_flute_crew.png', 'song_2_folk': 'troupe_2_jug_band.png', 'song_3_disco': 'troupe_3_disco.png',
           'song_4_breakdance': 'troupe_4_breakdance.png', 'song_5_conspiracy': 'troupe_5_conspiracy.png'}
@@ -40,7 +41,8 @@ def main(song):
     notes = [(c['firstBeat'] + n['beat'] * 60 / c['bpm'], l) for n in c['notes'] for l in n['lanes']]
     hit_times = sorted(set(T for T, _ in notes))
     speed = (H - ty) / 2.0
-    dur = c['firstBeat'] + (c['beats'] + 2) * 60 / c['bpm']
+    t_end = c['firstBeat'] + c['beats'] * 60 / c['bpm']; dur = t_end + 2.6
+    fv = ImageFont.truetype(FB, round(a2 * 1.1))
     os.makedirs('/tmp/ps_frames', exist_ok=True)
     for i in range(int(dur * FPS)):
         tt = i / FPS; fr = base.copy(); d = ImageDraw.Draw(fr)
@@ -61,12 +63,18 @@ def main(song):
         if tt < c['firstBeat']:
             k = 4 - int(tt / (60 / c['bpm'])); s = str(k) if k >= 1 else ''
             d.text((W / 2 - d.textlength(s, font=fn) / 2, H * 0.42), s, font=fn, fill=(255, 226, 120), stroke_width=3, stroke_fill=(40, 24, 10))
+        if tt >= t_end:
+            v = 'VENTED!'; vw = d.textlength(v, font=fv)
+            d.text((W / 2 - vw / 2, H * 0.40), v, font=fv, fill=(255, 226, 120), stroke_width=4, stroke_fill=(40, 24, 10))
         lab = f'Pressure Spike preview {VERSION}, {song}, perfect play'; hf = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 14)
         d.rectangle((6, H - 26, 6 + d.textlength(lab, font=hf) + 12, H - 6), fill=(24, 16, 10)); d.text((12, H - 24), lab, font=hf, fill=(255, 232, 130))
         fr.convert('RGB').save(f'/tmp/ps_frames/f{i:05d}.jpg', quality=90)
     out = f'tools/out/pressure-spike-preview-{VERSION}-{song}.mp4'
+    ms = int(t_end * 1000)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', '/tmp/ps_frames/f%05d.jpg', '-i', f'tools/out/pressure-spike/{song}.mp3',
-                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out], check=True)
+                    '-i', 'tools/out/pressure-spike/sfx/vent.mp3', '-filter_complex', f'[2:a]adelay={ms}|{ms}[v];[1:a][v]amix=inputs=2:duration=longest:normalize=0[a]',
+                    '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k',
+                    '-t', f'{dur:.2f}', '-movflags', '+faststart', out], check=True)
     print(out, os.path.getsize(out) // 1024, 'KB')
 
 if __name__ == '__main__':
