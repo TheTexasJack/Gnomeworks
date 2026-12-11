@@ -38,6 +38,7 @@ Last updated 2026-12-11, at v0.2.0-draft.120 (P2, the Gnome Engineer, built by C
     - [x] Work order P2, the Gnome Engineer (draft.120, `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`): approved by Nathan 2026-12-11 ("Your changes approved."); built by Claude Code 2026-12-11 (his shop entry and x2 line, slot 7 with the loop part, the hiss, Stats, plates that shrink to fit, `engineerCheck`, the pacing table and speed check in its Result).  Reviewed by Claudia 2026-12-11.  Waiting on Nathan: a listen to the hiss and a look on his phone.
     - [ ] The eval of the Engineer pilot after P2 (Nathan, 2026-12-11: "we will do an eval after the push.").
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
+    - [ ] After 1.0: the sound band (Nathan, 2026-12-11: "slate a sound "band" fix for after 1").  Structured floor sounds in place of the random chatter budget; the Engineer's hiss is rarely heard until then (DESIGNS.md, "The sound band").
     - [ ] Optional, only if anyone minds: wider phone plates so long names like "Matryoshka ×55" keep full size (P2 review).
     - [ ] Nathan: a blank gear circle for every new producer's badge; then Claudia rebuilds the Engineer's badge on it.
     - [x] Mara's badge icon for him: not used (Nathan, 2026-12-11, "like a cursed gnomish DALI"); P2 ships Claudia's stand-in.  Her own fix of the animation, if it comes back, is still open.
@@ -65,6 +66,7 @@ Nathan sent him the proposal ("Gnomeworks: Producers and Mini-Games Proposal v0.
 
 - [ ] Repo home: a branded GitHub Organization or account, and possibly a custom domain.  **Do this before launch**, since moving resets every save.
 - [ ] Background music: off, shuffle, by view, by season, or by event, and which Steammetal Studios tracks.
+    - Nathan, 2026-12-11: "Jarrett hasn't committed yet and I don't think he will.  I think he expects me to just DO something.  and most people have it off."  The sound band is slated for after 1.0 (DESIGNS.md, "The sound band").
 - [ ] Accounts and leaderboard: yes or no, and Discord or email sign-in.
 - [ ] Which mini-games and new gnome types to build.
 - [ ] Shop logo, after his rebrand.

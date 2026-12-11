@@ -581,6 +581,22 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - Whether the first seven stations get fuller animation too, so the floor does not show two styles.
 - Mara is also working on a fix of her own (Nathan, 2026-12-10: "I'll also have Mara work on it.").
 
+## The sound band (after 1.0)
+
+**Slated for after 1.0 (Nathan, 2026-12-11):** "Since we don't want a cacaphonie, we might could stage out the sounds so we don't have a lot of stuff firing uselessly, maybe build a smaller, structured play as various producers are added.  We could even turn it into a band almost.  like a gnomish industrial beat."  Then: "FOR NOW, lets leave it as is, and slate a sound "band" fix for after 1.  We have four more producers to manage."
+
+**On music (Nathan, 2026-12-11):** "Jarrett hasn't committed yet and I don't think he will.  I think he expects me to just DO something.  and most people have it off."
+
+**What started it:** the Engineer's hiss (P2) is rarely heard.  Measured in the cloud on a full floor (2026-12-11): the crew asked for about 320 sounds in 30 seconds against the chatter budget's 2 a second, so each gnome type is heard here and there at random, and the hiss (once per 5 seconds) got through 2 of 6 times.  It is also the quietest sound on the floor (about a third of the Matryoshka's level).  Left as is for 1.0.
+
+**Claudia's drafts for then (none approved):**
+
+- **Turn taking:** gnome types play one at a time, in shop order, at the same 2 sounds a second, in place of "whoever asks first."
+- **The hiss always plays** (once per 5 seconds, still spending a turn from the budget), louder and longer.  Two drafts, in `tools/mocks/sound/hiss_test.js` (Nathan heard the test as an mp3): A, bandpass noise from 3000 Hz to 1800 Hz, Q 0.6, 0.5 s, volume 0.16, with a 6000 Hz highpass layer at 0.07; B, from 2600 Hz to 1500 Hz, 0.6 s, volume 0.24, with a 5500 Hz layer at 0.1 (volumes times the chatter's 0.55).
+- **The Gnome Beat:** one slow tempo and a 2-bar pattern, each gnome type an instrument: the Warrior's thump is the kick, the Matryoshka's click the snare, the Tiny Gnome's tick the hi-hat, the Necromancer's rattle the shaker, the Cloner's blips the melody, the Wizard's whoosh the cymbal swell, the Engineer's hiss the open hat.  Each producer bought adds a layer; bigger counts add fills.  At 96 BPM the Engineer's 5 second loop is exactly 2 bars, his first gauge tap lands on beat 3, and his steam puff is 12 ms from an eighth note.
+- **Open question for then:** do the gnomes bounce on the beat (the floor dances), or keep bouncing faster as they earn more?  They cannot do both.
+- **With music:** a beat under a Steammetal track clashes in tempo and key unless the two are designed together.
+
 ## Far future
 
 Ideas with merit that are parked until the game is further along.  Not planned, not scheduled.
