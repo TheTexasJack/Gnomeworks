@@ -646,6 +646,18 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 **The song test (Nathan, 2026-12-11):** "as long as it's usable, the actual style won't matter,  we can match the beats.  it just has to sell the style and sound good."  The dubstep takes "came out as ... more pop than dubstep," so song 6 was tried as witch house (120 BPM, a slow half-time feel, spooky but playful, no vocals or chopped voices).
 
+**Song 6's theme (Nathan, 2026-12-11):** "Witch house for ElevenLabs comes across more like....x files conspiracy.  we can use that, but, that's what I'm going to style them after.  just something to note in the future.  Less accult and more "the secret is out there"."  Its troupe follows that: a gnome conspiracy band (Claudia's note for Mara's brief: original gnomes, such as trench coats, flashlights, a UFO lamp; no lookalikes of the show's characters and no show logo).
+
+**ElevenLabs music lessons (2026-12-11, `eleven_music_v2_5`), for future prompts:**
+
+- "Steampunk industrial" with tuba and brass comes out big band.
+- "Whistle" can come out as a person whistling; name the instrument or use a different count-in.
+- Percussion-only prompts stay percussion only; a tune has to be asked for.
+- Short songs get treated as an intro: say "No intro and no build-up" and name the lead instrument first.
+- "Dubstep" came out more pop than dubstep.
+- "Witch house" comes out like X-Files conspiracy music (Nathan): less occult, more "the secret is out there."
+- Folk instruments (fiddle, flute, mouth harp, washboard) come out well.
+
 **A troupe for each song (Nathan, 2026-12-11):** "he can sit in the back as the song plays over top ... we COULD animate him, the down side is getting the style right.  so I say, while funny, we avoid the challenge and just put the model there.  the DDR lanes can just cover them over top.  in fact, I'll make a troop for each and we'll just plant them in the middle and just DDR lane over them."  A still band picture per song, in the middle of the stage, under the lanes.  Nathan: "I'm fine with that" for Claudia's drafts that follow from it:
 
 - **Smoky glass lanes** (code): each lane gets a dark, see-through strip so the arrows read over the band; the gaps between lanes stay clear.
