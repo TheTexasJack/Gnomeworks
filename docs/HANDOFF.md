@@ -6,7 +6,7 @@ For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, new-thread not
 
 Claude.ai does not carry GitHub access from one thread to the next, so each new thread needs Nathan's permission in his first message.  Nathan pastes this to open a thread:
 
-    Claudia, new thread for Gnomeworks.  You have permission to read and write the Gnomeworks GitHub repo (TheTexasJack/Gnomeworks).  Read CLAUDE.md, docs/HANDOFF.md, and docs/TASKS.md.  We're picking up with the 1.0 producers: the Gnome Engineer pilot (docs/DESIGNS.md, "The Engineer on the Shop Floor").
+    Claudia, new thread for Gnomeworks.  You have permission to read and write the Gnomeworks GitHub repo (TheTexasJack/Gnomeworks).  Read CLAUDE.md, docs/HANDOFF.md, and docs/TASKS.md.  We're picking up with the Gnome Engineer: HANDOFF's "Tomorrow" list, step 1.
 
 Claudia keeps this block current and points to it when a thread is winding down.
 
@@ -102,6 +102,18 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
     - **Next for the Engineer, in order (Claudia's draft):** a look at game size on the real Shop Floor; his description line and upgrade names; how the puppet plays in the game and its Calm motion version; then the work order.  Mara is also working on a fix of her own, so her version may come back for a comparison.
 
 ## Start here, new thread (Claudia, 2026-12-10)
+
+### Tomorrow (written 2026-12-11, after P1's review)
+
+Everything is pushed and draft.119 is live.  Nothing is half done.  The next steps, in order, are **Claudia's draft**; each one stops for Nathan's approval:
+
+1. **The Engineer at game size.**  A picture of his station on the real Shop Floor in slot 7, beside the first seven, on desktop and on a 390 px phone, made from the accepted loop (`tools/mocks/engineer_rig/`).  The question it answers: does the fuller animation sit well beside the squish-and-boing gnomes at 60 to 150 px tall.
+2. **His words.**  His shop description line and the names and lines of his four x2 upgrades (prices are set: 250M, 2.5B, 30B, 375B).  Claudia brings drafts.
+3. **How the puppet plays in the game.**  Claudia's draft: the cloud tool bakes the loop into small frames (a sprite sheet, or an animated WebP) and the game plays them, so the game never runs the puppet math.  Also to settle: file size on a phone, the Calm motion version (draft: only the needle moves), and resting while the player is in the Shipping view.
+4. **Work order P2, the Gnome Engineer.**  Producer, station, loop, and his line, with `node tools/pacing.js` run before and after.
+5. Then the other four producers (which four is Nathan's call).
+
+Still parked and not for tomorrow unless Nathan says so: Mara's badge icon, Mara's own fix of the animation, the hat lip fix, the phone tests.
 
 **Paste the opener from the top of this file** (it carries the GitHub permission).  The 2026-12-09 thread built all of Gnafrica behind the debug bar in one day (3a to 3d.1), and Nathan closed it to open a fresh one.  He keeps Gnomeworks in the classic project chat on purpose (Nathan, 2026-12-09): "switching to a threaded project turns you into a coordinator, and you skip a few things."
 
