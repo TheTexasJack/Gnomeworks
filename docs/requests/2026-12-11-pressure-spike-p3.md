@@ -1,7 +1,7 @@
 # Work order: P3, Pressure Spike, the Engineer's rhythm mini-game (v0.2)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-11, from the Pressure Spike talks of 2026-12-11; v0.2 swaps the warning card for Nathan's floating words.  **Approved by:** waiting on Nathan.
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11, from the Pressure Spike talks of 2026-12-11; v0.2 swaps the warning card for Nathan's floating words.  **Approved by:** Nathan, 2026-12-11 ("Approved.")
 **Model:** Opus 5.5 (Claudia's pick; Fable 5.2 if the song and arrow timing fights back)
 
 ## Goal
