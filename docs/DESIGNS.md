@@ -754,6 +754,7 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 - **Full mechanical:** "I say full mechanical."  A gnome built of clockwork: brass face, riveted beard.
 - **A cabinet behind him, no floor props:** "let me offer and adjustment because we can diagon alley this.  We only need to have standing prop behind him.  When clicked, it'll lead to the train part.  Why this?  IF we start to try to fit train bits on the floor, it's going to not fit, go over people or we try to make a window, instead.  We make a clickable prop, then we are off."
 - **The 1.0 tap:** "we can put a temp message that says "it's working ok!" so they know in the future, it won't be."
+- **Rube Goldberg (Nathan, 2026-12-11):** "It doesn't have to be ALL clockwork.  We can make it a rube goldberg clockwork."  Claudia's reading: Bortho stays full mechanical, and the cabinet behind him is a clockwork Rube Goldberg contraption.
 
 **Claudia's drafts from those (not approved):**
 
@@ -761,15 +762,15 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 - **The 1.0 tap on the cabinet:** a rattle, a small puff, and floating words "It's working ok!" in the Pressure words' style (outline, glow, no background).  Real taps only.
 - **After 1.0:** the cabinet becomes the door to his cog match, and possibly the third secret (a tap order that opens it, Diagon Alley style).
 
-**Beat sheet v0.2 (draft), 3 s, facing screen-right, slot 10:**
+**Beat sheet v0.3 (draft), 4 s, facing screen-right, slot 10:**
 
 | Time | Beat | What reads at 65 px |
 | --- | --- | --- |
 | 0.0 to 0.8 s | The big wind-up key in his back makes one full turn; a small shudder | The oversized key behind him |
-| 0.8 to 2.0 s | He lifts a cog over his head with both arms and slots it into the cabinet | A big bright brass cog, a clear up and down |
-| 2.0 to 3.0 s | The cabinet's gears whirl, a spark pops, his eye lenses flash; back to rest | The spark and the eye flash |
+| 0.8 to 2.0 s | He lifts a cog over his head with both arms and drops it into the top of the contraption | A big bright brass cog, a clear up and down |
+| 2.0 to 4.0 s | The chain: the cog rolls down a chute, tips a lever, a bell dings, a flag pops up; his eye lenses flash; back to rest | 3 or 4 big links only; finer machinery is painted on and still |
 
-**Parts for his Mara request:** the body with no arms (full mechanical, hatless head so seasonal hats fit), each arm in two pieces with round caps (near is his right, far is his left), open and gripping hands for each, the wind-up key, the cog, the cabinet (closed, with a front of gears that can be its own layer), a spark, the eye lenses lit and unlit.
+**Parts for his Mara request:** the body with no arms (full mechanical, hatless head so seasonal hats fit), each arm in two pieces with round caps (near is his right, far is his left), open and gripping hands for each, the wind-up key, the cog, the contraption (its body as one piece, painted machinery that does not move), the chute, the lever, the bell, the flag (down and up), a spark, the eye lenses lit and unlit.
 
 **Parts each needs (for the Mara requests):**
 
