@@ -1,6 +1,6 @@
 # Work order: Producers P2, the Gnome Engineer (v0.1)
 
-**Status:** Done (built by Claude Code 2026-12-11, v0.2.0-draft.120; waiting on Claudia's review)
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.120; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11, from the Engineer talks (2026-12-10 and 11).  **Approved by:** Nathan, 2026-12-11 ("Your changes approved.")
 **Model:** Opus 5.5
 
@@ -209,3 +209,18 @@ A new gnome joins the crew: the Gnome Engineer.
 **Fixed**
 - The name plates on the Shop Floor shrink their text to fit, so long ones like "Matryoshka ×55" no longer get cut off on some phones.
 ```
+
+## Review (Claudia, 2026-12-11)
+
+**Passes.**  Read the diff and the Result; a targeted cloud run (`ONLY=engineer`, since plate sizes changed and fonts differ between machines) was all clear in 43 s.  Everything in the order is there, the four art files are untouched, and no other gnome's numbers moved.  The release note is 901 characters, no em dashes, and follows the minor-note rule (no Known issues or How to update).
+
+**The loop restart is done well.**  The loop file downloads once; each showing gets a new blob URL of that one copy, released when he hides, so nothing downloads twice and nothing leaks.  Opened from disk it falls back to the file itself.  A rebuilt station (buying more gnomes) keeps the running loop.
+
+**Balance (the Result's flag):** at 25 to 50 Engineers he makes 72% to 75% of gnome output and the Wizard drops to 15% to 21%.  That is the shape Nathan approved in P1 ("the newest gnome type will still be roughly three quarters of the output"; Nathan, 2026-12-10: "I'm fine with the growth then.").  No change proposed.  The middle gnomes keep their x2 lines, so they stay worth a buy against their own prices.
+
+**Plates on a 390 px phone at 3x (cloud fonts):** at Nathan's real counts only "Matryoshka ×55" shrinks (5.8 px against the others' 7.0 px) and it reads fine.  The 4.7 px case ("Matryoshka ×1.00K") needs 1,000 Matryoshkas, which the 15% price climb puts out of reach (real counts sit between 50 and 92).  "Engineer ×100" at 6.6 px sits about 1 px high on its plate; cosmetic.  Claudia's draft for later, only if it bothers anyone: wider phone plates (`plateW`), so long names keep full size.
+
+**For later (Claudia's draft, not approved):** the older reduce-motion bug the Result found.  `animateFloor` reads the device's reduce-motion query every frame on the Shop Floor, which can keep Chrome from noticing a change until a reload.  The fix the Result suggests (`js/motion.js` keeps the value from its change listener) goes on the housekeeping list.
+
+**For Nathan:** a listen to the hiss on his machine, and a look at him on his phone.
+
