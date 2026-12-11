@@ -55,3 +55,7 @@ One sheet, transparent background (real transparency, no white, no checkerboard)
 4. Handedness of every arm piece against the label; nothing mirrored.
 5. The head clear on top for a hat; the key socket on his back lines up with the key.
 6. Pivots marked (shoulder, elbow, wrist, key, cabinet slot) into his parts list file.
+
+## Sheet 1 intake (Claudia, 2026-12-11): passes
+
+Saved as `tools/mocks/bortho_rig/parts/sheet1_bortho.png` (Mara's `Bortho-Clockwork-Gnome.png`, as sent).  2560 x 1344, real transparency, 11 separate parts.  The body is 1225 px tall (the Engineer's is 1218).  The head is a bald dome, clear for a hat.  The near shoulder socket and the key socket on his back are where they should be.  Arms: the closed brass pair is his right (near), the open pair with the pistons his left (far, its inside showing).  Hands: the right ones show their backs, the left ones their palms, the thumb on top in all four (correct for hands pointing forward).  Notes: the arms run long (hanging straight they would pass his boots), so the rig scales them, as it did the Engineer's; the brows and mustache are painted as hair and the nose is pinkish (Nathan's call on "full mechanical"; Claudia's pick, keep).
