@@ -1,6 +1,6 @@
 # Work order: Packing Line 3f, housekeeping (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-10, v0.2.0-draft.118; reviewed by Claudia 2026-12-10)
 **Written by:** Claudia, 2026-12-10, from the 2i and 3e reviews and the Calm motion review.  **Approved by:** Nathan, 2026-12-10 ("approved.")
 **Model:** Opus 5.5
 
@@ -116,3 +116,14 @@ A small tidy-up: easier reading on phones and a neater Info tab.
 - The full map (tap the wall map): on a phone, the tag that shows your progress toward the next region ("Gnohio: 4 of 5 good shifts") is smaller, so it covers less of the map and stays clear of the screen's edges.
 - Info tab: every setting now sits on its own line.  Effects volume and Gnome chatter no longer share one.
 ```
+
+## Review (Claudia, 2026-12-10)
+
+Accepted as built.  Read the diff, the Result, and the release note.  The game changes are small: one `nameSize` on the ELECTRONICS stamp, `phoneFont` on the map tag, and the Info tab's settings as blocks.  The order changes text sizing, so it got one targeted cloud run (`ONLY=tabs,unlock`): "All clear" on both layouts in 265 s, with the new tag size, edge gap, and Stickers name checks passing.  Gnafrica's tag at 13 px on a 390 phone reads cleanly and sits well inside the map.
+
+- **The groups side by side go beyond the order's list, and they are the right call.**  The shift cuts alone saved about 2 minutes, because the time came from 3a to 3d's checks running one after another, which the order's draft 1 misjudged (it blamed 3e's shifts).  The split drops and changes no check, and 2h set the method.  Recommended to keep.
+- **The slow gnafricaCheck run (112 s on desktop against 19).**  Its road-line trips wait for the driver and the report card with `.catch(() => {})`, so a stalled wait runs out and the check carries on.  The check still passed, so nothing is wrong today, but a wait that cannot fail can hide a stall.  For a later housekeeping pass (Claudia's draft, not approved): make those waits fail with a clear message, or log each one that runs out.
+- **Gnohio's tag was 6 px from the phone's edge before 3f**, not the 14 the order said.  It is 18 now, Gnafrica's 27, and neither spot moved.
+- **The release note** follows `docs/releases/README.md`: 594 characters with the header, no em dashes, minor (no Known issues or How to update).  Handed to Nathan to post.
+- **The deploy:** GitHub Pages timed out on draft.118's first deploy (its own "updating pages" step, after a clean build), and the re-run sat queued for hours.  This review's push starts a fresh one.
+
