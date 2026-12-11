@@ -736,6 +736,7 @@ Logged so they are not lost.  None is in the 1.0 line (the shipping lane, the fo
 
 - **The four producers' mini-games (Nathan, 2026-12-11):** "Gnome Bard might be good if we do a parappa type thing.  Shroom farmer might be interesting.  for that mini game, we could do a terraria style mushroom cave clicking."  Bortho's cog match is above.  Claudia's flag: a PaRappa game is a second rhythm game beside Pressure Spike, so the Bard's might want a different hook; the mushroom cave clicking has no overlap with anything built.
 - **The hack (Nathan, 2026-12-11):** "I want to add two secret clicks.  We have a secret group now of conspiracy theorist.  I'm thinking, click the right thing,, the game fades to matrix style green letter overlay, fade to letters, solve a puzzle and you "hack" the game.  then "Injecting you back into the game!""  Ties to Pressure Spike's conspiracy troupe (song 5).  Open: which two things are clicked, what the puzzle is, and what a hack gives.  Claudia's note: green falling-letter rain is a general look; no film names, logos, or lines from the film on screen.
+- **After 1.0, and one more secret (Nathan, 2026-12-11):** "I'm fine with it going in after 1.  We'll need one more secret after that and we have no assets for them either."  So: the boiler taps (built), the hack, then one more secret, not designed yet; neither has art.
 
 ## Far future
 
