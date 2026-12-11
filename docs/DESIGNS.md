@@ -730,6 +730,13 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - **Open question for then:** do the gnomes bounce on the beat (the floor dances), or keep bouncing faster as they earn more?  They cannot do both.
 - **With music:** a beat under a Steammetal track clashes in tempo and key unless the two are designed together.
 
+## Parked ideas for after 1.0 (Nathan, 2026-12-11)
+
+Logged so they are not lost.  None is in the 1.0 line (the shipping lane, the four producers, then Jarrett), and each waits on Jarrett's say.
+
+- **The four producers' mini-games (Nathan, 2026-12-11):** "Gnome Bard might be good if we do a parappa type thing.  Shroom farmer might be interesting.  for that mini game, we could do a terraria style mushroom cave clicking."  Bortho's cog match is above.  Claudia's flag: a PaRappa game is a second rhythm game beside Pressure Spike, so the Bard's might want a different hook; the mushroom cave clicking has no overlap with anything built.
+- **The hack (Nathan, 2026-12-11):** "I want to add two secret clicks.  We have a secret group now of conspiracy theorist.  I'm thinking, click the right thing,, the game fades to matrix style green letter overlay, fade to letters, solve a puzzle and you "hack" the game.  then "Injecting you back into the game!""  Ties to Pressure Spike's conspiracy troupe (song 5).  Open: which two things are clicked, what the puzzle is, and what a hack gives.  Claudia's note: green falling-letter rain is a general look; no film names, logos, or lines from the film on screen.
+
 ## Far future
 
 Ideas with merit that are parked until the game is further along.  Not planned, not scheduled.
