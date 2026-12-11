@@ -699,6 +699,18 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - More arrows with more Engineers (eighth notes in place of quarter notes) in the same 16 seconds.
 - Once Bortho exists, a blowout could set off his breakdown, Jarrett's original chain.
 
+**Next: the boiler taps (Nathan, 2026-12-11).**  "lets add an alternative way to spawn pressure.  on the shop floor, clicking the engineer's broiler 20 times in a row also triggers it.  But note that as the next step and we'll prep for a new thread."  Not built yet; the first step of the next thread.  Claudia's drafts for the work order, none approved:
+
+- **Where:** a tap area over the boiler in the Engineer's Shop Floor station (slot 7), placed from his loop picture.  Shop Floor only, as Nathan said.
+- **"In a row":** 20 real taps (`isTrusted`), no more than 1 second apart; a longer gap starts the count over.  Taps too even to be a person (the gear's robot check, `CONFIG.tap.robot`) don't count.  Both numbers live in `CONFIG.pressure`.
+- **When it answers:** from 10 Engineers, and only when no spike is floating or playing and nothing else is open (the timer's own check).  Otherwise the taps do nothing.
+- **What it starts:** the whistle, then straight to the stage, skipping the floating words, since the player asked for it.  The other way is to show the words; Nathan's call.
+- **The timer:** a boiler spike restarts the 5 to 7 minute timer, so a timed one doesn't land right after it.
+- **Farming (Claudia's flag):** a vent pays 30 seconds of production and a boiler run takes about 25 seconds with the taps, so back to back runs would about double income for anyone who keeps tapping.  Draft: the boiler answers only 2 minutes or more after the last spike ended, which caps the extra at about 20%.
+- **Each tap:** a small steam puff and the code-made hiss, so the boiler feels alive and a player knows the taps land.  Calm motion keeps the hiss and drops the puff.
+- **Calm motion:** under Calm every spike vents on its own, so the boiler taps start nothing.
+- **How players find out:** a secret to find, with a hint in the release note.  Nathan's call.
+
 **Events for the other producers (Claudia's drafts 2026-12-11, not approved):** Bortho's breakdown (his cog match, a full mini-game); the Moonsmith's falling moon shards, the Shroom Farmer's pests (Pest Patrol), and the Airship Captain's dropped crates (light tap events); the Golem Pilot with Expeditions and the Gnome Bard with Bard Jam (full).  Claudia's pick: only Pressure Spike for 1.0, the rest after 1.0 with their producers.  The existing crew has 3 events across 7 (Wild Magic, Clone Attack, the hunt), so not every producer needs one, and each new event adds to the rush a returning player finds.
 
 ## The sound band (after 1.0)
