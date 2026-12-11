@@ -630,6 +630,16 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 **Nathan's pan crashes (received 2026-12-11):** masters in `art-masters/sfx/pressure-spike/` (its README maps every crash).  Cuts v0.1, Claudia's draft sent to Nathan: four 0.43 s miss sounds rotated, and the 3.46 s blowout from the last, massive crash.
 
+**Jingle tests (2026-12-11), all in flow `58mPsV8kbyjftZYNbaG9`, 18.5 s, two takes each, about 139 credits a take:**
+
+| Test | Prompt direction | Nathan |
+| --- | --- | --- |
+| v0.1 | Steampunk industrial with tuba, brass stabs, steam whistle | "it's more big band"; take 2's whistle "is an actual human whistle."  "you might need to specify exactly what we are wanting for industrial.  train whistle, trashcan lids, cow bells, and other percussion instruments." |
+| v0.2 | Junkyard percussion only (trash can lids, cowbells, pipes, anvil, ratchet, boiler kick, steam hisses), no brass | "better direction, but they are exclusively percussion ... a tune needs to emerge." |
+| v0.3 | v0.2's kit plus a steam calliope tune after two bars | "These are good, but no instruments.  We need those instruments to hit sooner ... they should come in on beat 4 or start with them." |
+| v0.4 | The calliope tune first, from the fourth count-in toot, no intro | Take A "went full EDM."  **Take B kept as an option:** "good beat, flute.  not industrial, but a good option." |
+| v0.5 | Gnomish folk reel: fiddle, wooden flute, mouth harp, washboard, foot-drum kick, workshop touches; cowbell count-in | Nathan's direction: "Flute might not be a bad instrument here.  It's fae, violin, flute, mouth harp, washboard.  its possible ElevenLabs doesn't have good instustrial trained yet so, we can try folk." |
+
 **Getting the jingles into the repo:** this cloud session's network settings block ElevenLabs' file host (`elevenlabsusercontent.com`), so Claudia cannot download a take.  Either Nathan downloads the takes he picks and uploads them in the chat, or he allows that host in claude.ai (Settings, Capabilities); a new chat picks the setting up.
 
 **Open (drafts, not decided):**
