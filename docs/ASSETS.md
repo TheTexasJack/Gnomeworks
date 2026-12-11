@@ -70,7 +70,7 @@ These were placed by eye from screenshots.  When art changes, re-check them with
 - **Give sheets real gaps.**  Pictures that touch (a fox's lightning bolt, a bat wing) merge into one blob for the slicer.  A clear grid with space between cells slices perfectly.
 - **Generate animation frames together**, side by side in one image, feet on the same line, facing the same way.  Frames made separately never match.
 - **Faint ghost watermarks** sometimes appear in corners.  `art.py` drops anything under alpha 30, which removes them.
-- **Hats need a "worn" view.**  Hats drawn from below show the inside of the brim and look like they float.  The current hats need that lip removed in GIMP (open task).
+- **Hats need a "worn" view.**  Hats drawn from below show the inside of the brim and look like they float.  Nathan removed the lip from all six in GIMP (draft.124, 2026-12-11); his masters are in `art-masters/hats/`.  A new hat's game copy keeps its lowest point where the brim meets the head, since the game hangs a hat by its lowest point.
 - **Painted lighting rotates with the gear.**  Highlights baked into a gear image spin with it.  Nobody notices at speed.
 - **Style drift is real.**  The two mice (Goopamice, Hexamice) came out sketchier than the rest of the monster set.  Ask for the same style prompt every time.
 

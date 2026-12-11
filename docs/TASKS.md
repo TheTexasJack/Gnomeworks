@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.123 (P3.2, the boiler taps, built by Claude Code and reviewed by Claudia; next: the pilot's eval).  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.124 (the hat lip fix; before it draft.123, P3.2, the boiler taps, built by Claude Code and reviewed by Claudia; next: the pilot's eval).  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -87,12 +87,12 @@ Nathan sent him the proposal ("Gnomeworks: Producers and Mini-Games Proposal v0.
 
 - [ ] After 1d.1: review the item menu's new frame (05a) on the phone and check it for seams where the stretched sides meet the corners (Nathan, 2026-11-23).
 
-- [ ] Remove the inside-of-brim lip from the six hats in GIMP (keep the canvas size), then send them over.  **Overdue:** the deadline was December 1, and the Santa hat shows the lip all December.
+- [x] Remove the inside-of-brim lip from the six hats in GIMP (keep the canvas size), then send them over.  Done 2026-12-11; shipped in draft.124.
 - [ ] Optional: on the Android phone, Settings, Accessibility, "Remove animations" is likely on.  Turning it off brings back the full bounce.
 
 ## Claudia (ready to build when asked)
 
-- [ ] Drop in the fixed hats and re-check every hat spot.
+- [x] Drop in the fixed hats and re-check every hat spot (draft.124, 2026-12-11: old crop boxes kept, so no spot moved).
 - [x] Gear-framed shop badge for the Gnome Wizard (draft.62).
 - [ ] Packing Line: lore, layer 1 mechanics, and art are done (2026-11-22).  The build runs through work orders on Claude Code.  See "Packing Line next steps" below.
 - [ ] Mid-to-late pacing pass.  Nathan's report (draft.68, 12.35 hours open): the Wizard makes 97% of production, items paid 28% of all cogs, shelf holds 7 to 12 billion of each junk item.
@@ -222,7 +222,7 @@ Answered 2026-11-03: shipped items leave the shelf, down to 1.
 
 | Issue | Status |
 | --- | --- |
-| Hats show the inside of the brim | Fix in progress (GIMP), overdue (it was due before December 1; the Santa hat shows it all December).  Hat spots won't need retuning if the canvas size stays the same. |
+| Hats show the inside of the brim | Fixed in draft.124 (2026-12-11): Nathan's GIMP fix, cropped on the old boxes so no hat spot moved. |
 | `Temp/BattleLordsTimeline.html` (Nathan's Dagorhir timeline) ships to GitHub Pages | Accepted by Nathan, 2026-12-08 (repo audit): it stays live here for now, since his Dagorhir repo is private and would take the public link offline.  It moves once a public home for Dagorhir is found (Nathan, 2026-12-08), such as the planned chapter website.  The same note sits in `Temp/readme.md`.  `.gitignore` cannot hide it, since the file is tracked. |
 | Shop Floor gnomes stood still on devices set to reduce motion (Nathan's Android) | Fixed in draft.20: gentle pose swaps |
 | Tall phone floor has an empty bottom level with no plates | Accepted; Mara could add a 4th plate row for 16 stations |
