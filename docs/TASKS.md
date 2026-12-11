@@ -74,6 +74,7 @@ Game content right now: 7 gnome types (Tiny, Necromancer with skeleton crew, War
 Nathan sent him the proposal ("Gnomeworks: Producers and Mini-Games Proposal v0.2") on 2026-11-02.
 
 - [ ] Repo home: a branded GitHub Organization or account, and possibly a custom domain.  **Do this before launch**, since moving resets every save.
+    - Nathan, 2026-12-11: the repo goes private when Gnomeworks is handed to Jarrett.  Claudia's flag: GitHub Pages from a private repo needs a paid plan (Pro, Team, or Enterprise), so the live site needs one of those, a public game repo, or another host.
 - [ ] Background music: off, shuffle, by view, by season, or by event, and which Steammetal Studios tracks.
     - Nathan, 2026-12-11: "Jarrett hasn't committed yet and I don't think he will.  I think he expects me to just DO something.  and most people have it off."  The sound band is slated for after 1.0 (DESIGNS.md, "The sound band").
 - [ ] Accounts and leaderboard: yes or no, and Discord or email sign-in.

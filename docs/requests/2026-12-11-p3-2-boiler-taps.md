@@ -1,7 +1,7 @@
 # Work order: P3.2, the boiler taps (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-11, from Nathan's calls in the new thread.  **Approved by:** (not yet)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11, from Nathan's calls in the new thread.  **Approved by:** Nathan, 2026-12-11 ("Approved.").
 **Model:** Opus 5.5
 
 ## Goal
