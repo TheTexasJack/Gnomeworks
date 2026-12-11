@@ -665,6 +665,18 @@ body {
 /* a loop part (P2, the Engineer): while its loop picture shows, the two stills hide (js/ui.js syncLoops) */
 .station .part > .f-loop { position: absolute; left: 0; bottom: 0; height: 100%; }
 .station .part.looping > .f-static, .station .part.looping > .f-action { opacity: 0; }
+/* the boiler's invisible tap area (P3.2, a secret): shares of the station box from CONFIG.pressure.boiler.area (set as
+   --boiler-* by js/pressure.js), grown toward --boiler-min on touch screens, centered, never below the station's bottom */
+.station .boiler-tap {
+  --bw: max(calc(var(--boiler-w, .58) * 100%), var(--boiler-min, 0px)); --bh: max(calc(var(--boiler-h, .62) * 100%), var(--boiler-min, 0px));
+  position: absolute; z-index: 3; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  width: var(--bw); height: var(--bh);
+  left: calc((var(--boiler-x, .42) + var(--boiler-w, .58) / 2) * 100% - var(--bw) / 2);
+  top: min(calc((var(--boiler-y, .27) + var(--boiler-h, .62) / 2) * 100% - var(--bh) / 2), calc(100% - var(--bh)));
+}
+body.boiler-debug .station .boiler-tap { outline: 2px dashed #ff2bd6; outline-offset: -1px; }   /* the smoke test's screenshots only */
+.station .boiler-puff { position: absolute; height: auto; pointer-events: none; z-index: 4; filter: none; }
 .f-hat {
   position: absolute; left: var(--hx); top: var(--hy); width: var(--hw) !important; height: auto;
   transform: translate(-50%, -100%); pointer-events: none; z-index: 1;

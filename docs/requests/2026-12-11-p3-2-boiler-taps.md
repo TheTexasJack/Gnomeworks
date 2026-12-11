@@ -1,6 +1,6 @@
 # Work order: P3.2, the boiler taps (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-11, from Nathan's calls in the new thread.  **Approved by:** Nathan, 2026-12-11 ("Approved.").
 **Model:** Opus 5.5
 
@@ -55,5 +55,22 @@ On Claudia's drafts: "I agree on whistle to the stage.  No farming cooldown.  IF
 - No player-facing text mentions it, and the release note file says there is nothing to post.
 
 ## Result (filled in by Claude Code)
+
+**Built by Claude Code on Beast, 2026-12-11, v0.2.0-draft.123.**  Build time: from the pull at 14:28 CST to about 14:45 CST, including one `ONLY=boiler` run and one full smoke run (460 s).  Nothing was installed; no art or sound file was re-baked or changed.
+
+- **The tap area:** `ui.js` adds an invisible `.boiler-tap` div (`aria-hidden`, no cursor change) inside the Engineer's Shop Floor station when he is there.  `CONFIG.pressure.boiler.area` { x .42, y .27, w .58, h .62 } as shares of the station box, measured off `engineer_static.webp` (the loop's frames share its box): the boiler body from the gauge to the stack, his body and the wheel's left half outside it.  On a touch screen (`pointer: coarse`) CSS grows it toward `minPx` 44, centered, never below the station's bottom edge.  **1400 x 900: 47 x 40 px** (station 81 x 65).  **390 x 844: 44 x 44 px** (from 41 x 35; station 70 x 56).  The check confirms it touches no other station or plate on either layout.
+- **What a tap on the station did before (reported, per step 2):** the station itself does nothing (`pointer-events: none`), but a tap anywhere on the Shop Floor, the boiler included, was a gear tap (cogs, the tap cap, the robot check, Taking a Break).  Step 3 says boiler taps make no cogs and never count toward those, so inside the boiler area only the tap now stops at `#floor` before `main.js` sees it.  Everywhere else on the Shop Floor still taps the gear, and a swipe that starts on the boiler still changes views.
+- **In a row:** 20 real taps (`isTrusted`, main button), each at most `gapSeconds` 1 after the last; a longer gap starts over at the next tap.  `CONFIG.pressure.boiler { taps: 20, gapSeconds: 1, hissGapSeconds: 0.12, area, minPx: 44, puff }`.
+- **The robot check:** at the 20th tap, the gear's spread math with `tap.robot.maxSpread` (0.015) over the count's gaps.  20 taps have 19 gaps, so it reads those 19 (the work order's "last 20 tap gaps" would need a 21st tap).  Too even: the count starts over, nothing shows.  In the check, machine taps on a fixed clock measured a spread of 0.002 to 0.008 over two runs (under the 0.015 line, the phone closest); human-like taps 0.08 to 0.13.
+- **When it answers:** `unlocked()` (10 Engineers), nothing floating or playing, and `clear()`, the timer's own check (Shop Floor, not paused, not resting, no Wild Magic, Clone Attack, hunt, tutorial page, unlock card or map viewer, tab visible).  Otherwise the taps puff and hiss and the count is cleared.
+- **The 20th tap:** the whistle (`P.sounds.whistle`), then `openStage(song)`, which now takes a song when there are no words.  The song comes from the same shuffle bag (`peekSong` at the first counted tap, so it starts decoding early on the live site; `playSong` marks it played as before).  Same chart, gauge, payouts, and Stats.  No cooldown.  `closeStage` already restarts the 5 to 7 minute timer, so a boiler run does too.
+- **Each tap:** `puff.webp` rising from the stack (`boiler.puff`: x .87, y .30, size .34 of the station's width, 0.6 s, rising .35 station heights), for any Engineer count.  The hiss is the Engineer's code-made hiss, now `steam()` in `sfx.js`, shared by his chatter.  **A call to check:** the new `GW.sfx.hiss()` plays on the effects volume like the gear's tick, outside the "gnome chatter" switch and its 2-a-second budget, since it answers the player's own tap (the budget would have dropped most of them).  At most one every 0.12 s.  If Nathan wants the chatter switch to silence it too, that is one line.
+- **Calm motion:** the hiss only; no puff, the count does not run, nothing starts.
+- **Secret:** no player-facing text added anywhere.  The docs (DESIGNS, EVENTS, ARCHITECTURE, CHANGELOG, HANDOFF, TASKS) record it.
+- **Smoke test:** `boilerCheck` (its own pass, `ONLY=boiler`), on 1400 x 900 and 390 x 844 on touch: the area's size and clearance; 9 Engineers puff and hiss, start nothing, and add no gear taps; 19 taps, a 1.2 s gap, then 1 start nothing (count 1); 20 taps exactly 0.25 s apart start nothing; Calm (hiss, no puff, nothing); taps while the words float start nothing new; 20 taps about 0.3 s apart (±60 ms) whistle and open the stage with no words and no gear taps; after it ends the timer is due 300 to 420 s out (343 to 369 s over two runs); a second boiler run right after starts (no cooldown).
+- **Screenshots** in `tools/out/`: `boiler-area-desktop.png` and `boiler-area-phone.png` (the area outlined by `body.boiler-debug`, which only the smoke test sets), `boiler-puff-phone.png` (mid-tap, the puff over the stack), and `boiler-stage-phone.png`.
+- **Release note:** `docs/releases/v0.2.0-draft.123.md` holds one line: "No public note: this version adds only a secret (Nathan, 2026-12-11).  Nothing to post."  Nothing to post for this version.
+
+**Full smoke run:** all clear in 460 s (every pass, the new `boiler taps` pass included, 118 s).
 
 ## Review (Claudia)

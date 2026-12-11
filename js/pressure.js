@@ -4,7 +4,8 @@
    on The Machine centered above the whole crew strip, with his crew badge glowing red (P3.1, option B).  Pressure! opens the stage over the whole screen: a 2 second count-in, 16
    seconds of arrows rising up four lanes over one of five bands, then VENTED! (a bonus) or BLOWOUT! (a small loss).
    Vent It!, or 15 seconds with neither tapped, vents it with nothing gained or lost; under Calm motion it always vents
-   on its own.  Every other event waits while the words or the stage are up (main.js shifts their timers); production
+   on its own.  A second way in (P3.2, a secret): 20 quick taps in a row on his boiler on the Shop Floor whistle and open
+   the stage, skipping the words (see "the boiler taps" below).  Every other event waits while the words or the stage are up (main.js shifts their timers); production
    keeps running.  Real hands only.  Tuning lives in GW.CONFIG.pressure; the charts in GW.PRESSURE_CHARTS (generated).
 
    The song clock: where the page can fetch (the live site), the song is decoded on GW.sfx's AudioContext and played
@@ -151,10 +152,11 @@ GW.pressure = (function () {
   }
   function setDelay(v) { try { localStorage.setItem(P.delay.key, String(v)); } catch (e) {} }
 
-  function openStage() {
+  // From the words (Pressure!): their song.  From the boiler taps (P3.2): the song it picked, with no words up.
+  function openStage(fromBoiler) {
     var s = GW.game.s;
-    if (!float || run || s.paused || GW.game.resting()) return;
-    var song = float.song, def = P.songs[song], chart = GW.PRESSURE_CHARTS[def.chart];
+    if (run || s.paused || GW.game.resting() || (!float && fromBoiler === undefined)) return;
+    var song = fromBoiler === undefined ? float.song : fromBoiler, def = P.songs[song], chart = GW.PRESSURE_CHARTS[def.chart];
     hideFloat();
     playSong(s, song);
     last = null;
@@ -487,6 +489,74 @@ GW.pressure = (function () {
     GW.state.save(r.s);
   }
 
+  // ---------- the boiler taps (P3.2, a secret) ----------
+  // 20 real taps in a row on the Engineer's boiler on the Shop Floor (each at most 1 second after the last) play the
+  // whistle and open the stage, skipping the words: the same songs from the same bag, the same chart, gauge, and
+  // payouts, and the timer starts over when it ends (closeStage).  It answers only when a due spike could show (10
+  // Engineers, nothing paused, resting, floating, playing, or open); otherwise the taps only puff and hiss.  Taps too
+  // even to be a person (the gear's spread math over the count's gaps) start the count over.  Boiler taps are their
+  // own: no cogs, and the gear's cap, robot check, and Taking a Break never see them (stopped here, before main.js).
+  // Calm motion: the hiss only.  No cooldown (Nathan).
+  var B = P.boiler, boiler = { times: [], song: null, hissAt: -Infinity, starts: 0, spread: null };
+  (function () {
+    var st = document.documentElement.style;
+    st.setProperty('--boiler-x', B.area.x); st.setProperty('--boiler-y', B.area.y);
+    st.setProperty('--boiler-w', B.area.w); st.setProperty('--boiler-h', B.area.h);
+    var coarse = window.matchMedia('(pointer: coarse)');
+    function min() { st.setProperty('--boiler-min', (coarse.matches ? B.minPx : 0) + 'px'); }
+    min();
+    if (coarse.addEventListener) coarse.addEventListener('change', min);
+  })();
+  function boilerPuff(station) {
+    var F = B.puff, im = U.el('img', 'boiler-puff');
+    im.src = P.art.puff; im.alt = ''; im.draggable = false;
+    im.style.left = (F.x * 100) + '%'; im.style.top = (F.y * 100) + '%'; im.style.width = (F.size * 100) + '%';
+    station.appendChild(im);
+    var rise = -(F.rise * station.offsetHeight);
+    im.animate([{ transform: 'translate(-50%, -80%) scale(.6)', opacity: 0.9 },
+      { transform: 'translate(-50%, calc(-80% + ' + rise.toFixed(1) + 'px)) scale(1.15)', opacity: 0 }],
+      { duration: F.seconds * 1000, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(function () { im.remove(); }, F.seconds * 1000 + 50);
+  }
+  function tooEven(times) {
+    var gaps = [];
+    for (var i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
+    var mid = U.median(gaps);
+    var spread = mid > 0 ? U.median(gaps.map(function (g) { return Math.abs(g - mid); })) / mid : 0;
+    boiler.spread = spread;
+    return spread < C.tap.robot.maxSpread;
+  }
+  function boilerTap(e) {
+    var area = e.target.closest && e.target.closest('.boiler-tap');
+    if (!area) return;
+    e.stopPropagation();   // never a gear tap
+    if (!e.isTrusted || e.button > 0) return;
+    e.preventDefault();
+    var s = GW.game.s, now = performance.now();
+    if (s.paused || GW.game.resting() || s.view !== 'floor') return;
+    if (now - boiler.hissAt >= B.hissGapSeconds * 1000) { boiler.hissAt = now; GW.sfx.hiss(); }
+    if (GW.calm()) { boiler.times = []; return; }   // every spike vents on its own under Calm
+    boilerPuff(area.parentNode);
+    if (!unlocked(s) || float || run || !clear(s)) { boiler.times = []; return; }
+    var t = boiler.times;
+    if (t.length && now - t[t.length - 1] > B.gapSeconds * 1000) t.length = 0;
+    t.push(now);
+    if (t.length === 1) { boiler.song = peekSong(s); prefetch(boiler.song); }   // a head start on decoding the song
+    if (t.length < B.taps) return;
+    boiler.times = [];
+    if (tooEven(t)) return;   // a robot: the boiler simply does not answer
+    var song = boiler.song === null ? peekSong(s) : boiler.song;
+    boiler.song = null;
+    boiler.starts += 1;
+    sounds = [];
+    sound('whistle', P.sounds.whistle, P.sounds.whistleVolume);
+    openStage(song);
+  }
+  (function () {
+    var floor = document.getElementById('floor');
+    if (floor) floor.addEventListener('pointerdown', boilerTap);
+  })();
+
   // ---------- main.js hooks ----------
   // Called every frame while the game runs (not paused, not resting).
   function tick(now, dt, s) {
@@ -558,7 +628,8 @@ GW.pressure = (function () {
         run: run ? { phase: run.phase, t: run.clock ? songTime() : null, raw: run.clock ? run.clock.now() : null, clock: run.clock ? run.clock.mode : null,
           pressure: run.pressure, hits: run.hits, misses: run.misses, strays: run.strays, combo: run.combo, song: run.song, layout: run.layout,
           notes: run.arrows.map(function (a) { return { lane: a.lane, t: a.t }; }) } : null,
-        last: last, sounds: sounds.slice(), delay: delay(), next: debugSong };
+        last: last, sounds: sounds.slice(), delay: delay(), next: debugSong,
+        boiler: { count: boiler.times.length, starts: boiler.starts, spread: boiler.spread, hisses: GW.sfx.hisses() } };
     }
   };
 })();

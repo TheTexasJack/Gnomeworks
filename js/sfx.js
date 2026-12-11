@@ -223,12 +223,18 @@ GW.sfx = (function () {
       case 'matryoshka':
         noise({ f: 1400, q: 2, dur: 0.025, vol: 0.2 * q });
         tone({ f: vary(420), to: 220, dur: 0.1, vol: 0.12 * q }); break;
-      case 'engineer':
-        // A soft steam hiss at the puff (P2): airy filtered noise, about a third of a second, falling a little.
-        noise({ f: vary(5200), to: 3400, q: 0.8, dur: 0.34, vol: 0.06 * q, atk: 0.05, loop: true });
-        noise({ f: 9000, filter: 'highpass', q: 0.5, dur: 0.22, vol: 0.025 * q, atk: 0.03, loop: true }); break;
+      case 'engineer': steam(q); break;
     }
   }
+  // The Engineer's soft steam hiss at the puff (P2): airy filtered noise, about a third of a second, falling a little.
+  function steam(q) {
+    noise({ f: vary(5200), to: 3400, q: 0.8, dur: 0.34, vol: 0.06 * q, atk: 0.05, loop: true });
+    noise({ f: 9000, filter: 'highpass', q: 0.5, dur: 0.22, vol: 0.025 * q, atk: 0.03, loop: true });
+  }
+  // The same hiss on a tap of his boiler (P3.2): an effect of the player's own tap, so it plays with the effects volume
+  // like the gear's tick, outside the chatter switch and its budget (pressure.js spaces them out).
+  var hisses = 0;
+  function hiss() { hisses += 1; if (ready()) steam(0.55); }
 
   // Clone Attack: a nasal gremlin giggle when a clone grabs something...
   function hehe() {
@@ -351,6 +357,7 @@ GW.sfx = (function () {
     load: load, unlock: unlock, settings: function () { return settings; },
     set: function (k, v) { settings[k] = v; apply(); return settings; },
     tap: tap, drop: drop, buy: buy, nope: nope, click: click, shiny: shiny,
-    sprocket: sprocket, superRare: superRare, legendary: legendary, pause: pause, chatter: chatter
+    sprocket: sprocket, superRare: superRare, legendary: legendary, pause: pause, chatter: chatter,
+    hiss: hiss, hisses: function () { return hisses; }   // hisses: asked-for boiler hisses, for the smoke test
   };
 })();

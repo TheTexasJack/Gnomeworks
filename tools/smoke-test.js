@@ -3511,7 +3511,7 @@ async function boxesCheck(page, errors, name) {
 }
 
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines engineer pressure live) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// tabs sideways lines engineer pressure boiler live) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
 // every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
 // basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -4472,6 +4472,165 @@ async function pressureCheck(browser, errors) {
 // Shipping goes live (P3.1, draft.122): with no address flag the Shipping view and its button show on both layouts, a
 // new save gets the Packing Line's first tutorial page on entering, an old save that never shipped gets it too, and a
 // save with shipping progress keeps it (no page, its regions and good shifts as they were).
+// The boiler taps (P3.2, a secret).  On both layouts: the tap area over the Engineer's boiler (its size reported, a
+// phone's grown toward 44 x 44 without touching another station or plate); 20 taps about 0.3 s apart with 10 Engineers
+// whistle and open the stage with no words, make no cogs, and leave the gear's counts alone; 19 taps, a 1.2 s gap, and
+// 1 more start nothing; 20 taps exactly 0.25 s apart (machine even) start nothing; 9 Engineers start nothing but still
+// puff; under Calm nothing starts and no puff shows (the hiss stays); taps while the words float start nothing new;
+// after a boiler run ends the timer is due 300 to 420 s out.  Screenshots with the area outlined (debug only).
+async function boilerCheck(browser, errors) {
+  const fail = m => errors.push('boiler: ' + m);
+  const sizes = [];
+  for (const [name, viewport, touch] of [['desktop', { width: 1400, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => fail(`${name} page error: ${e.message}`));
+    page.on('console', m => { if (m.type() === 'error') fail(`${name} console: ${m.text()}`); });
+    await page.goto(URL + '?debug=1');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const s = GW.game.s; s.cogs = 1e12; s.cogsSeen = 1e12; s.oneTime.wiz_wild = true;
+      GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; });
+      GW.CONFIG.producers.forEach(p => { if (p.id !== 'engineer') for (let i = 0; i < 12; i++) GW.econ.buy(s, 'producer', p.id); });
+      for (let i = 0; i < 9; i++) GW.econ.buy(s, 'producer', 'engineer');
+    });
+    await page.click('[data-view="floor"]');
+    await page.waitForTimeout(600);
+    const dbg = () => page.evaluate(() => GW.pressure.debug());
+    const hold = () => page.evaluate(() => { GW.game.s.pressure.due = 9999; });   // no timed spike lands mid-check
+    const area = () => page.evaluate(() => { const b = document.querySelector('#floor .boiler-tap'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+    const tapOnce = async () => { const a = await area(); const x = a.x + a.width / 2, y = a.y + a.height / 2; if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
+    // Human taps: about `gap` ms apart, uneven by up to 60 ms either way.
+    const taps = async (n, gap) => { for (let i = 0; i < n; i++) { if (i) await page.waitForTimeout(gap - 60 + Math.random() * 120); await tapOnce(); } };
+    // Machine taps: fired on a fixed clock, not waiting for each to finish.
+    const evenTaps = async (n, gap) => {
+      const a = await area(), x = a.x + a.width / 2, y = a.y + a.height / 2, t0 = Date.now(), sent = [];
+      for (let i = 0; i < n; i++) {
+        const wait = t0 + i * gap - Date.now();
+        if (wait > 0) await new Promise(r => setTimeout(r, wait));
+        sent.push(touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+      }
+      await Promise.all(sent);
+    };
+    const settle = () => page.waitForTimeout(250);
+
+    // The area: over the boiler in his station; on a phone grown toward 44 x 44, clear of other stations and plates.
+    const geo = await page.evaluate(() => {
+      const R = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+      const slot = GW.CONFIG.floor.stations.engineer.slot, sts = [...document.querySelectorAll('#floor .station')];
+      return { area: R(document.querySelector('#floor .boiler-tap')), station: R(sts[slot]),
+        others: sts.filter((e, i) => i !== slot && e.children.length).map(R), plates: [...document.querySelectorAll('#floor .plate')].map(R) };
+    });
+    const hit = (a, b) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
+    const A = geo.area;
+    sizes.push(`${viewport.width} x ${viewport.height}: ${A.width.toFixed(0)} x ${A.height.toFixed(0)} px (station ${geo.station.width.toFixed(0)} x ${geo.station.height.toFixed(0)})`);
+    if (touch && (A.width < 43.5 || A.height < 43.5)) fail(`${name}: the tap area is ${A.width.toFixed(0)} x ${A.height.toFixed(0)} px, wanted 44 x 44`);
+    if (A.y + A.height > geo.station.y + geo.station.height + 0.5) fail(`${name}: the tap area runs below his station`);
+    if (geo.others.some(o => hit(A, o))) fail(`${name}: the tap area covers another station`);
+    if (geo.plates.some(p => hit(A, p))) fail(`${name}: the tap area covers a plate`);
+    await page.evaluate(() => document.body.classList.add('boiler-debug'));
+    await page.evaluate(() => document.querySelector('#floor .boiler-tap').scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(OUT, `boiler-area-${name}.png`) });
+    await page.evaluate(() => document.body.classList.remove('boiler-debug'));
+
+    // 9 Engineers: the taps puff and hiss, nothing starts, and the gear hears none of them.
+    await hold();
+    const g0 = await page.evaluate(() => ({ taps: GW.game.s.stats.taps || 0, cogs: GW.game.s.cogs, h: GW.sfx.hisses() }));
+    let puffs = 0;
+    for (let i = 0; i < 20; i++) {
+      if (i) await page.waitForTimeout(240 + Math.random() * 120);
+      await tapOnce();
+      if (i === 0 || i === 10) puffs += await page.evaluate(() => document.querySelectorAll('#floor .boiler-puff').length ? 1 : 0);
+      if (i === 10 && name === 'phone') await page.screenshot({ path: path.join(OUT, 'boiler-puff-phone.png') });
+    }
+    await settle();
+    let d = await dbg();
+    const g1 = await page.evaluate(() => ({ taps: GW.game.s.stats.taps || 0, cogs: GW.game.s.cogs, h: GW.sfx.hisses() }));
+    if (d.run || d.float || d.boiler.starts) fail(`${name}: 9 Engineers started something`);
+    if (puffs < 2) fail(`${name}: with 9 Engineers the taps did not puff`);
+    if (g1.h - g0.h < 10) fail(`${name}: with 9 Engineers only ${g1.h - g0.h} hisses for 20 taps`);
+    if (g1.taps !== g0.taps) fail(`${name}: boiler taps counted as ${g1.taps - g0.taps} gear taps`);
+    await page.evaluate(() => GW.econ.buy(GW.game.s, 'producer', 'engineer'));
+    await page.waitForTimeout(300);
+    await hold();
+
+    // 19 taps, a 1.2 s gap, 1 tap: nothing.
+    await taps(19, 300);
+    await page.waitForTimeout(1200);
+    await tapOnce();
+    await settle();
+    d = await dbg();
+    if (d.run || d.float) fail(`${name}: 19 taps, a 1.2 s gap, and 1 more started something`);
+    if (d.boiler.count !== 1) fail(`${name}: after the 1.2 s gap the count is ${d.boiler.count}, wanted 1`);
+    await page.waitForTimeout(1200);
+
+    // Machine even, 0.25 s apart: nothing, and the count starts over.
+    await evenTaps(20, 250);
+    await settle();
+    d = await dbg();
+    if (d.run || d.float) fail(`${name}: 20 machine-even taps started something (spread ${d.boiler.spread})`);
+    if (d.boiler.count !== 0) fail(`${name}: after machine-even taps the count is ${d.boiler.count}`);
+    const robotSpread = d.boiler.spread;
+    await page.waitForTimeout(1200);
+
+    // Under Calm: the hiss only.
+    await page.evaluate(() => GW.motion.set(true));
+    await page.waitForTimeout(200);
+    const c0 = await page.evaluate(() => GW.sfx.hisses());
+    let calmPuff = 0;
+    for (let i = 0; i < 20; i++) { if (i) await page.waitForTimeout(240 + Math.random() * 120); await tapOnce(); calmPuff += await page.evaluate(() => document.querySelectorAll('#floor .boiler-puff').length); }
+    await settle();
+    d = await dbg();
+    if (d.run || d.float || calmPuff) fail(`${name}: under Calm ${d.run ? 'the stage opened' : d.float ? 'the words floated' : calmPuff + ' puffs showed'}`);
+    if (await page.evaluate(() => GW.sfx.hisses()) - c0 < 10) fail(`${name}: under Calm the hiss went quiet`);
+    await page.evaluate(() => GW.motion.set(false));
+    await page.waitForTimeout(1200);
+
+    // While the words float: nothing new starts.
+    await page.click('.debug-bar button:has-text("Pressure Spike")');
+    await page.waitForTimeout(300);
+    await taps(20, 300);
+    await settle();
+    d = await dbg();
+    if (!d.float || d.run || d.boiler.starts) fail(`${name}: taps while the words floated ${d.run ? 'opened the stage' : !d.float ? 'took the words away' : 'counted as a start'}`);
+    const vb = await page.locator('.pz-word-vent').boundingBox();
+    if (touch) await page.touchscreen.tap(vb.x + vb.width / 2, vb.y + vb.height / 2); else await page.mouse.click(vb.x + vb.width / 2, vb.y + vb.height / 2);
+    await page.waitForTimeout(1200);
+    await hold();
+
+    // 20 human taps about 0.3 s apart: the whistle and the stage, no words, no cogs from the taps.
+    const t0 = await page.evaluate(() => ({ taps: GW.game.s.stats.taps || 0, items: GW.game.s.itemsMade }));
+    await taps(20, 300);
+    await page.waitForTimeout(150);
+    d = await dbg();
+    const t1 = await page.evaluate(() => ({ taps: GW.game.s.stats.taps || 0, stage: !!document.querySelector('.pz'), words: !!document.querySelector('.pz-float') && !document.querySelector('.pz-float').hidden }));
+    if (!d.run || !t1.stage) fail(`${name}: 20 taps 0.3 s apart did not open the stage (count ${d.boiler.count}, spread ${d.boiler.spread})`);
+    if (d.float || t1.words) fail(`${name}: the boiler showed the floating words`);
+    if (!d.sounds.includes('whistle')) fail(`${name}: no whistle on the 20th tap (${d.sounds.join(',')})`);
+    if (t1.taps !== t0.taps) fail(`${name}: the boiler run's taps counted as gear taps`);
+    const humanSpread = d.boiler.spread;
+    if (name === 'phone') await page.screenshot({ path: path.join(OUT, 'boiler-stage-phone.png') });
+    // End it fast (the gauge climbs at once), then the timer is due 5 to 7 minutes out.
+    await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 50; });
+    await page.waitForFunction(() => !GW.pressure.isActive() && !document.querySelector('.pz'), null, { timeout: 15000 }).catch(() => fail(`${name}: the boiler's stage did not close`));
+    await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 0.015; });
+    const due = await page.evaluate(() => GW.game.s.pressure.due);
+    if (!(due >= 295 && due <= 420)) fail(`${name}: after the boiler run the next spike is due in ${due} s, wanted 300 to 420`);
+    // No cooldown: the boiler answers again right away.
+    await taps(20, 300);
+    await page.waitForTimeout(150);
+    d = await dbg();
+    if (!d.run || d.boiler.starts !== 2) fail(`${name}: a second boiler run right after did not start (no cooldown)`);
+    await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 50; });
+    await page.waitForFunction(() => !GW.pressure.isActive(), null, { timeout: 15000 }).catch(() => fail(`${name}: the second stage did not close`));
+    await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 0.015; });
+    console.log(`boiler (${name}): area ${A.width.toFixed(0)} x ${A.height.toFixed(0)} px, 9 puff, 1.2 s gap, robot (spread ${robotSpread && robotSpread.toFixed(4)}), Calm, words up, 20 taps open the stage (spread ${humanSpread && humanSpread.toFixed(3)}), timer ${Math.round(due)} s, again at once`);
+    await ctx.close();
+  }
+  console.log('boiler: tap area ' + sizes.join('; '));
+}
+
 async function liveCheck(browser, errors) {
   const fail = m => errors.push('shipping live: ' + m);
   for (const [name, viewport, touch] of [['desktop', { width: 1400, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
@@ -4632,6 +4791,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('lines')) passes.push(['producer lines', linesCheck]);
   if (want('engineer')) passes.push(['engineer', engineerCheck]);
   if (want('pressure')) passes.push(['pressure spike', pressureCheck]);
+  if (want('boiler')) passes.push(['boiler taps', boilerCheck]);
   if (want('live')) passes.push(['shipping live', liveCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();

@@ -69,7 +69,7 @@ Everything that interrupts the normal tap-and-idle loop.  Built events are first
 | Sound | `assets/sfx/yum.mp3`, `burp.mp3` (Nathan); Alex's `ugh_high1/2/3`, `ugh_short`, `ugh_splat` (random kills), `ugh_low` (boss hit), `ugh_choke` (boss death), `ugh_disgust` (spare); the twang is code-made |
 | Save | `s.mega { owned, food, nextHunt, hunts, kills, bossKills, trophyPity, eaten }`; `stats.megaHelps`, `stats.huntShots` |
 
-### Pressure Spike (draft.121, P3; changed in draft.122, P3.1)
+### Pressure Spike (draft.121, P3; changed in draft.122, P3.1; the boiler taps in draft.123, P3.2)
 
 | | |
 | --- | --- |
@@ -78,6 +78,7 @@ Everything that interrupts the normal tap-and-idle loop.  Built events are first
 | Skipping | **Vent It!**, or 15 seconds with neither tapped, vents it on its own: nothing gained, nothing lost. |
 | How often | Every 5 to 7 minutes of running game (the timer counts only while the game runs: not paused, not resting in the Shipping view).  No taps or activity needed (P3.1, Nathan 2026-12-11): when it comes due it shows, unless another event, the hunt, an unlock card, or a tutorial page is open; then it waits for that to clear.  It never stacks. |
 | While it runs | Every other event waits (Wild Magic, Clone Attack, and the shiny are shifted); production keeps running.  The Shipping view (or an open hunt) hides the words and holds their 15 seconds.  Pause freezes the song and the arrows together (the stage has its own pause button; P works too); a hidden tab pauses the game. |
+| Second way in (secret) | **A secret (Nathan, 2026-12-11): nothing in the game, the tutorial, the release notes, or Stats names it.**  20 real taps in a row on the Engineer's boiler on the Shop Floor (an invisible area over it, grown toward 44 x 44 px on touch screens), each at most 1 second after the last, play the whistle and open the stage straight away, skipping the words (P3.2, draft.123).  It answers only when a due spike could show (10 Engineers, not paused or resting, nothing floating, playing, or open); taps too even to be a person (the gear's robot check math) start the count over.  Same songs from the same bag, same chart, gauge, and payouts; the 5 to 7 minute timer starts over when it ends.  No cooldown.  Each tap puffs steam from the stack (any Engineer count) and hisses; boiler taps make no cogs and the gear's cap, robot check, and Taking a Break never see them.  Calm motion: the hiss only, nothing starts.  `CONFIG.pressure.boiler`. |
 | Calm motion | The words never show; the boiler vents on its own with a toast, nothing lost. |
 | Songs | Five songs, each with its band (song N, troupe N), from a saved shuffle bag: none repeats until all five have played. |
 | Rhythm timing | Info tab, -150 to +150 ms, saved on the device, for Bluetooth headphones: shifts the arrows and the judging. |

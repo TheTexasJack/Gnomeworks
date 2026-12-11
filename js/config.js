@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.122';
+GW.VERSION = '0.2.0-draft.123';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -184,7 +184,18 @@ GW.CONFIG = {
       plaque: 'PRESSURE SPIKE', calmToast: 'The boiler vented on its own.', ignoredToast: 'The boiler vented on its own.  Nothing lost.',
       skipToast: 'Vented!  The boiler is calm again.', loading: 'Firing up the boiler…', paused: 'Paused', resume: 'Resume',
       ventCard: 'Vented the steam!  +{amt}', blowCard: 'The boiler blew!  −{amt}', blowCardNone: 'The boiler blew!  Nothing to lose.' },
-    keys: { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3, a: 0, s: 1, w: 2, d: 3, A: 0, S: 1, W: 2, D: 3 }
+    keys: { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3, a: 0, s: 1, w: 2, d: 3, A: 0, S: 1, W: 2, D: 3 },
+    // The boiler taps (P3.2, a secret: nothing in the game names it).  `taps` real taps on the Engineer's boiler on the
+    // Shop Floor, each at most `gapSeconds` after the one before, play the whistle and open the stage, skipping the
+    // words.  Taps as even as the gear's robot check (tap.robot.maxSpread) start nothing.  No cooldown (Nathan).
+    // area: the invisible tap area as shares of his station box (x, y = its top left corner), measured off
+    // engineer_static.webp: the boiler body from the gauge to the stack.  minPx: on a touch screen it grows toward
+    // this size (px), centered, never past the station's bottom edge (his plate is just under it).
+    // puff: puff.webp rising from the stack's mouth (x, y shares of the station box), size = its width as a share
+    // of the station's width, rise = how far it rises in station heights.  hissGapSeconds: at most one hiss this often.
+    boiler: { taps: 20, gapSeconds: 1, hissGapSeconds: 0.12,
+      area: { x: 0.42, y: 0.27, w: 0.58, h: 0.62 }, minPx: 44,
+      puff: { x: 0.87, y: 0.30, size: 0.34, seconds: 0.6, rise: 0.35 } }
   },
 
   // The Packing Line's shipping room (layer 1a: the room and the door chain).  enabled is the switch: live for every

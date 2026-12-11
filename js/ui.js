@@ -427,6 +427,8 @@ GW.ui = (function () {
         slot.st.appendChild(wrap);
         parts.push({ el: wrap, anim: part.anim || 'boing', hasAction: !!act });
       });
+      // The boiler's invisible tap area (P3.2, js/pressure.js listens for it; sized in css from CONFIG.pressure.boiler).
+      if (pid === 'engineer') { var bt = el('div', 'boiler-tap'); bt.setAttribute('aria-hidden', 'true'); slot.st.appendChild(bt); }
       anims[pid] = { parts: parts, next: performance.now() + Math.random() * 800 };
       slot.plate.textContent = pid === 'mega' ? cfg.label : cfg.label + ' \u00D7' + fmt(n);
       slot.plate.classList.remove('locked');
