@@ -2,6 +2,8 @@
 
 A cloud-only preview tool.  It builds the Engineer's Shop Floor station from Mara's separate parts as a cut-out puppet, and renders the pictures Nathan reviews.  **The game does not load anything from this folder, and nothing here is built into the game yet.**  The design, Nathan's calls in his words, and what is still open: [docs/DESIGNS.md](../../../docs/DESIGNS.md), "The Engineer on the Shop Floor."
 
+**For the next animated character:** follow the Animation Parts Pipeline in CommandCenter, `docs/ANIMATION-PARTS.md` (v0.1, approved 2026-12-11): a beat sheet, a parts request spec for the art tool, the intake checklist, a shared parts bin, and the bake.  It covers paper doll animation only; 3D is a future topic (Nathan, 2026-12-11).
+
 ## What Nathan accepted (2026-12-10)
 
 | Picture | Made by | Nathan |
