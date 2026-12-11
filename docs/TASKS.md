@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-10, at v0.2.0-draft.118 (3f, reviewed).  Gnafrica is live for testers behind `?ship=1`.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-10, at v0.2.0-draft.118 (3f, reviewed).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer pilot is accepted as a preview.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -27,7 +27,14 @@ Last updated 2026-12-10, at v0.2.0-draft.118 (3f, reviewed).  Gnafrica is live f
     - [ ] Smaller stamp names for 360 and 375 px phones, only if testers mind the half-row scroll (left off 3f on purpose).
     - [ ] Slanic (the water-resistant box, and the packing order rule switches on), Gno Dao Cradle, Gni, Slaanilok, Shen Shin, Gnufoundland, Gnonmoon (Gnonmoon needs a gazetteer pass for destinations first, a wider Rules line, and its own plain-box log line).
 - Art for anything new comes from Mara until Gnomeworks is finished (Nathan, 2026-12-07).
-- [ ] The additional producers set up in the six empty stations.
+- [ ] The additional producers set up in the five empty stations (slots 7 to 11; the Megagnome took slot 6).
+    - [x] Producers unlock and sell on a cog cost like the first six; the region tie is lore only (Nathan, 2026-12-10).
+    - [x] The pilot, the Gnome Engineer: his station's key poses and 5 second loop accepted as a cut-out puppet preview (Nathan, 2026-12-10: "This one is good." and "that looks acceptable.").  DESIGNS.md, "The Engineer on the Shop Floor"; `tools/mocks/engineer_rig/`.  Nothing is in the game yet.
+    - [ ] The Engineer at game size on the real Shop Floor, beside the first seven.
+    - [ ] The Engineer's shop entry: name, price, rate, unlock, upgrades, his line, slot (Nathan's calls).
+    - [ ] How the puppet plays in the game, with its Calm motion version and the Shipping view rest; then the work order.
+    - [ ] Mara's badge icon for him (not reviewed yet); her own fix of the animation, if it comes back.
+    - [ ] Which other four producers (candidates in the Proposal backlog), and whether the first seven get fuller animation too.
 - [ ] Present it to Jarrett.
 
 Everything else moves to the future and waits on coordination with Jarrett.
@@ -165,7 +172,7 @@ Megagnome hatless, then his belly jiggle.  **The Megagnome is complete** (Nathan
 
 ## Proposal backlog (all drafts, nothing approved yet)
 
-Producers for the 6 empty stations (the Wizard took the Golem Pilot's 1.6M slot): Golem Pilot, Boiler Stoker (20M), Gnome Bard (260M), Shroom Farmer (3.6B), Airship Captain (51B), Clockwork Chrononaut (750B), Moonsmith (11T).
+Producers for the 5 empty stations (slots 7 to 11; the Megagnome took slot 6, and the Wizard took the Golem Pilot's 1.6M slot): Golem Pilot, Boiler Stoker (20M; Jarrett's Gnome Engineer replaces him), Gnome Bard (260M), Shroom Farmer (3.6B), Airship Captain (51B), Clockwork Chrononaut (750B), Moonsmith (11T).
 
 Future producers unlock with regions (see the Packing Line in DESIGNS.md).  Moonsmith comes from Gnonmoon, the last region.  Other pairings are open, not every region brings a producer, prices are balanced separately from the unlock order, and this producer list may change to fit the structure, make a better mini-game, or meet a request from Jarrett or Elana.
 

@@ -469,7 +469,7 @@ Nathan's request, 2026-11-08.  **Queued behind the Packing Line.**  Nothing buil
 
 ## Gnome Engineer (future, Jarrett's request)
 
-Requested by Jarrett, the game's owner, 2026-11-08.  **Queued behind the Packing Line, and after Bortho** (his failure sets off Bortho's breakdown).  Nothing built.
+Requested by Jarrett, the game's owner, 2026-11-08.  **Queued behind the Packing Line, and after Bortho** (his failure sets off Bortho's breakdown).  Nothing built.  **For 1.0 he arrives first as a producer with a station animation; the mini-game stays future (Claudia's draft for every 1.0 producer):** see "The Engineer on the Shop Floor" at the end of this section.
 
 **Jarrett's words, as relayed:** a **Gnome Engineer**, with a mini-game: **turn valves until heat dissipates.**
 
@@ -491,6 +491,54 @@ Requested by Jarrett, the game's owner, 2026-11-08.  **Queued behind the Packing
 - How many valves, and how far each must turn.
 - How fast pressure builds, and whether more Engineers make it slower or faster.
 - How the boiler and Bortho's breakdown feel different: Bortho is a matching puzzle, so the Engineer could be about speed and juggling valves.
+
+### The Engineer on the Shop Floor: the 1.0 pilot (2026-12-10)
+
+The Engineer is the first of the 1.0 producers and the pilot for fuller producer animation.  Nathan on the 1.0 producers (2026-12-10): "we just give them a cost to buy and add whatever animation we want."  The valve mini-game above stays future (Claudia's draft for every 1.0 producer; the mini-games were not part of that talk).  **Nothing here is built into the game yet;** what exists is a preview tool and two accepted pictures.
+
+**What he does (Claudia's station draft, 2026-12-10; Nathan had Mara animate it):** the Engineer stands left of a squat brass boiler with a pressure gauge, one red valve wheel, and a short stack.  One loop, 5 seconds: the needle creeps up; he leans in, squints, and taps the gauge glass twice; he turns the valve wheel with both hands; steam puffs from the stack and the needle drops; he wipes his brow with the rag from his apron pocket; back to the start.  It is the valve turning Jarrett asked for, playing as a show on the floor.
+
+**Mara's art (sent by Nathan 2026-12-10):** a 100-frame animation at 20 frames a second (a boiler layer and an engineer layer, with timing markers), and separate parts: a sleeveless body, the same body squinting, a replacement right-arm sheet, the original arm sheet, a sheet with the boiler, the wheel, and a steam puff, an extra arm pose atlas, and a badge icon.  Every PNG already has real transparency.
+
+**Why a cut-out puppet in place of Mara's frames:** in her frames the arm nearest the viewer is drawn as a left arm (Nathan: "the arm facing us is backwards.  We see the inside of the hand."), the frames cannot be patched without painting new art, and 100 frames come to about 3.7 MB as game art, against about 0.5 MB for the whole current crew's station pictures.  The puppet uses her parts as drawn and needs about a dozen small pictures.
+
+**The handedness rule:** the gnome faces screen-right, so the arm nearest the viewer is his right arm and the arm behind his body is his left.
+
+- Near arm = his right = Mara's replacement right-arm sheet.  The back of the hand shows.
+- Far arm = his left = Mara's original arm sheet.  The inside of the hand shows (the finger curls and the thumbnail).  Her original sheet is a correct left arm; in her animation it sat on the near side.
+- Neither sheet is ever mirrored.  An arm only turns in the picture plane.
+
+**Nathan's calls on the puppet (2026-12-10), in his words:**
+
+- The near arm, after two wrong tries by Claudia: "his arm is tiny, so you'll need it bigger," then "Those are not it either.  Use the replacement arm set."
+- The elbow: "it looks like Mara also split the arm, using the shoulder and elbow, and then stretching it a little.  Then using the elbow to the hand."  The puppet does the same.
+- The rag: "It starts with a bent arm finger poke and then a grab of the tissue from the pocked on the vest.  it looks like she used just a bit of it to stick out of that pocket."
+- "put the arm on the outside of the shoulder.  and round the end of each arm piece."
+- The hand piece draws over the shoulder piece at the elbow: "it needs to be on the higher point than the shoulder one to look correct."
+- The far arm, after Claudia drew it with the right-arm art: "The far arm is a left arm.  you just inverted the problem!"
+- Key poses, station test v0.4: "This one is good.  As he leans in, he also sqints.  that's a replacement of the frame."  (v0.5 adds the squint.)
+- The loop, v0.1: "that looks acceptable.  technically, the left hand doesn't really grip the wheel, but mara's didn't either.  I think when it's small no one will notice.  or at least, not in relation to the other producers."
+
+**The puppet as accepted (station test v0.5 and loop v0.1):**
+
+- **Body:** the sleeveless sprite.  The squint sprite replaces it whenever he leans in.  A lean is a skew, so his boots stay planted (Claudia's draft: standing straight, his hand cannot reach the gauge glass or the wheel).
+- **Arms:** each is a sleeve piece from shoulder to elbow and a forearm-and-hand piece, round and outlined at the elbow, the hand piece on top.  The near arm has three hands: pointing, fist, and fist with the rag.  A long reach rolls his shoulder forward and stretches the forearm a little.
+- **The far hand** rests on the wheel's rim when he is idle, about where Mara had it.  Its fist sits in front of the rim; it does not wrap it (Nathan's note above; the wheel is about 11 px across on a phone and under 30 px on a desktop).
+- **Boiler:** Mara's boiler, wheel, and steam puff, at the size and place measured off her frames.  A bit of the rag sticks up out of the apron pocket until he takes it.  The needle is drawn in code.
+- **Timing** follows Mara's markers, in frames at 20 a second: first tap 25, second tap 32, turn valve 45, regrip 55, steam and pressure drop 69, lift rag 75, wipe brow 81, rag back in the pocket 96.
+- **Claudia's drafts inside the loop:** he opens the valve two quarter turns with a regrip between them, and his left hand closes it again while he wipes his brow (the wheel art is slightly lopsided, so the loop only joins cleanly if the wheel ends where it began; Mara's loop spins it one full turn, which the puppet's arm cannot follow without stretching about 1.5 times); the needle jumps a little at each tap and trembles while he turns; the needle stops just short of the red, so a kid does not read an idle boiler as danger; a slow breath.
+
+**Where it lives:** the preview tool, the five parts it uses, and the timeline are in `tools/mocks/engineer_rig/` (its README has the lessons).  The accepted pictures are `docs/art-style/references/engineer-station-test-v0.5.png` and `docs/art-style/references/engineer-loop-v0.1.webp`.  The parts move to `art-masters/` when Nathan approves them as masters.
+
+**Still open (waiting on Nathan):**
+
+- His shop entry: the name ("Gnome Engineer" is Jarrett's; Mara's files and the preview headers say "Gnomish Engineer"), the price (20M on the proposal list), rate, unlock, upgrades, his description line, and the station slot (7 is the first empty one).
+- How the puppet plays in the game, its Calm motion version (Claudia's draft: only the needle moves), and resting while the player is in the Shipping view.
+- A look at game size on the real Shop Floor beside the first seven.
+- Mara's badge icon (not reviewed yet).
+- The boiler growing with more Engineers (Claudia's draft: an extra pipe at 10, a second gauge at 25; no art).
+- Whether the first seven stations get fuller animation too, so the floor does not show two styles.
+- Mara is also working on a fix of her own (Nathan, 2026-12-10: "I'll also have Mara work on it.").
 
 ## Far future
 
