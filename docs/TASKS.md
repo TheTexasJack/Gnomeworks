@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.119 (P1, reviewed).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer pilot is accepted as a preview, and his game size and slot are approved.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.120 (P2, the Gnome Engineer, built by Claude Code and waiting on Claudia's review).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -35,7 +35,7 @@ Last updated 2026-12-11, at v0.2.0-draft.119 (P1, reviewed).  Gnafrica is live f
     - [x] The Engineer's name and numbers (Nathan, 2026-12-10): Gnome Engineer, 20M, 7,500 clicks per second, unlock at 12.5M cogs seen, x2 line at 250M, 2.5B, 30B, 375B.
     - [x] The Engineer's description line and his four upgrade names and lines (Nathan, 2026-12-11: "approved.").  DESIGNS.md, "His words."  His slot is 7 (approved 2026-12-11).
     - [x] How the puppet plays in the game: one 10 fps animated WebP, no breath, about 270 KB; Calm swaps two stills; paused holds the rest still; rests with the Shipping view; fixed 5 second loop; a code-made hiss (Nathan, 2026-12-11: "approved.").  The four game files are baked and committed.
-    - [ ] Work order P2, the Gnome Engineer (`docs/requests/2026-12-11-producers-p2-gnome-engineer.md`): approved by Nathan 2026-12-11 ("Your changes approved."), handed to Claude Code.
+    - [x] Work order P2, the Gnome Engineer (draft.120, `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`): approved by Nathan 2026-12-11 ("Your changes approved."); built by Claude Code 2026-12-11 (his shop entry and x2 line, slot 7 with the loop part, the hiss, Stats, plates that shrink to fit, `engineerCheck`, the pacing table and speed check in its Result).  Waiting on Claudia's review.
     - [ ] The eval of the Engineer pilot after P2 (Nathan, 2026-12-11: "we will do an eval after the push.").
     - [ ] Nathan: a blank gear circle for every new producer's badge; then Claudia rebuilds the Engineer's badge on it.
     - [x] Mara's badge icon for him: not used (Nathan, 2026-12-11, "like a cursed gnomish DALI"); P2 ships Claudia's stand-in.  Her own fix of the animation, if it comes back, is still open.
@@ -55,7 +55,7 @@ Everything else moves to the future and waits on coordination with Jarrett.
 | Security pass and Jarrett's guide | v0.5 | Planned |
 | Live on the Wix site | v1.0 | Planned |
 
-Game content right now: 6 gnome types (Tiny, Necromancer with skeleton crew, Warrior, Cloner, Matryoshka, Wizard), 6 empty stations, 148 collectibles (96 junk items in 8 groups of 12, 44 Tiny Monsters, 4 Number Twos, 4 Legendary Treasures), 6 hats, 2 events (Wild Magic, Clone Attack) plus shinies, the Megagnome and the hunt that feeds him, Day and Night themes.  Details: [EVENTS.md](EVENTS.md).  Unbuilt designs: [DESIGNS.md](DESIGNS.md).
+Game content right now: 7 gnome types (Tiny, Necromancer with skeleton crew, Warrior, Cloner, Matryoshka, Wizard, Engineer), the Megagnome's station, 4 empty stations, 148 collectibles (96 junk items in 8 groups of 12, 44 Tiny Monsters, 4 Number Twos, 4 Legendary Treasures), 6 hats, 2 events (Wild Magic, Clone Attack) plus shinies, the Megagnome and the hunt that feeds him, Day and Night themes.  Details: [EVENTS.md](EVENTS.md).  Unbuilt designs: [DESIGNS.md](DESIGNS.md).
 
 ## Waiting on Jarrett
 

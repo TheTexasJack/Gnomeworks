@@ -28,9 +28,11 @@ Skip flags, people, hand gestures, skin tones, religious or political symbols, a
    - `producers`: `{ id: 'golem', icon: 'icon_golem', name: 'Golem Pilot', desc: '...', baseCost: 1600000, growth: 1.15, rate: 1400, unlock: { cogsSeen: 1000000 } }`
    - `floor.stations`: `golem: { label: 'Golem', slot: 5, parts: [{ img: 'golem_static', h: 17 }] }` (slots 0 to 11, bottom row first; 0 to 4 are taken)
    - `hats.spots`: add `golem_static` and `golem_action` positions if he should wear the hat.
+   - A looping animation (the Engineer, P2): give the part `anim: 'loop', loop: 'golem_loop'` and put the animated WebP beside the two stills in `assets/crew/`, all on one crop box; add its length and sound moment to `floor.loop`.  The game shows the loop, the rest still when paused, and the two stills under Calm (ARCHITECTURE, "Loop parts").
 5. In `js/state.js`, add the id to `SOURCES` so its clicks show in Stats.  Add a Stats row in `ui.js` `updateStats`.
 6. Optional: a chatter sound in `js/sfx.js` `chatter()` under the new id.
-7. Check the floor screenshot from the smoke test at both sizes and adjust `h`, overlap, and hat spots.
+7. Check the floor screenshot from the smoke test at both sizes and adjust `h`, overlap, and hat spots.  Plates shrink their own text to fit.
+8. Its x2 line in `oneTime` (`mult: { producer, x: 2 }`, unlock at 5, 15, 30, 50), and run `node tools/pacing.js` before and after (change its `NEW` to the new id so "before" leaves the new gnome out).
 
 ## Give a picture a Night version
 

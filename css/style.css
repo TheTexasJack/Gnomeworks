@@ -662,6 +662,9 @@ body {
 .station .part > .f-action { position: absolute; left: 0; bottom: 0; height: 100%; opacity: 0; }
 .station .part.act > .f-action { opacity: 1; }
 .station .part.act > .f-static { opacity: 0; }
+/* a loop part (P2, the Engineer): while its loop picture shows, the two stills hide (js/ui.js syncLoops) */
+.station .part > .f-loop { position: absolute; left: 0; bottom: 0; height: 100%; }
+.station .part.looping > .f-static, .station .part.looping > .f-action { opacity: 0; }
 .f-hat {
   position: absolute; left: var(--hx); top: var(--hy); width: var(--hw) !important; height: auto;
   transform: translate(-50%, -100%); pointer-events: none; z-index: 1;

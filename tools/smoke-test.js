@@ -3511,8 +3511,9 @@ async function boxesCheck(page, errors, name) {
 }
 
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
-// commit needs.  calm, phone (the 2g phone polish), sideways, tabs, and lines run as passes of their own beside the basic run.
+// tabs sideways lines engineer) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
+// basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
 // Phone polish (2g).  The sideways sign: at 915 x 412 on a touch screen it shows over the banner, clear of the cog
 // counter, adds no height (the room's top stays put when it goes), and a tap hides it; at 412 x 915, 1280 x 800 (no
@@ -3905,6 +3906,244 @@ const GW_NAMES = (() => { const src = fs.readFileSync(path.join(ROOT, 'js/config
   Object.values(LINES).flat().forEach(id => { const m = src.match(new RegExp(`id: '${id}',\\s*name: '([^']+)'`)); out[id] = m && m[1]; });
   return out; })();
 
+// The Gnome Engineer (P2), at 1400 x 900 and at 390 x 844 on touch, served over http so his loop takes the game's
+// real path (a blob URL per showing; from disk the game falls back to the plain file, which the main passes cover).
+// He hides below 12.5M cogs seen and shows at it with his name, line, price, and badge.  One bought: slot 7 shows
+// him with no Help Wanted sign, his plate reads "Engineer ×1", and the loop picture is the one showing.  Back from
+// The Machine the loop starts over (the part matches his rest still in pixels, and a moment 2.5 s in does not);
+// paused the rest still shows, unpaused the loop again; with the Calm switch on the loop never shows and both stills
+// do within a few seconds.  His four x2 upgrades show at 5/15/30/50 and not one before, and all four make Engineers
+// exactly x16 with every other gnome type unchanged.  The Stats row counts his clicks, a save from before P2 loads
+// with 0 Engineers, and every Shop Floor plate's text fits its plate at the longest counts (the smallest font is
+// printed).  Screenshots: engineer-floor-, engineer-shop- (desktop and phone), engineer-calm-phone.png.
+const ENG_LINE = ['eng_gaskets', 'eng_glass', 'eng_rag', 'eng_whistle'];
+function serveRoot() {
+  const http = require('http');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png',
+    '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.json': 'application/json', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+  const srv = http.createServer((q, r) => {
+    const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0]));
+    if (!f.startsWith(ROOT)) { r.writeHead(403); r.end(); return; }
+    fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); r.end(d); });
+  });
+  return new Promise(res => srv.listen(0, '127.0.0.1', () => res(srv)));
+}
+async function engineerCheck(browser, errors) {
+  const fail = m => errors.push('engineer: ' + m);
+  const srv = await serveRoot(), BASE = `http://127.0.0.1:${srv.address().port}/index.html`;
+  try {
+    for (const [name, viewport, touch] of [['desktop', { width: 1400, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
+      const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      page.on('pageerror', e => fail(`${name} page error: ${e.message}`));
+      page.on('console', m => { if (m.type() === 'error') fail(`${name} console: ${m.text()}`); });
+      await page.goto(BASE + '?debug=1');
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); });
+      const st = () => page.evaluate(() => {   // which of his pictures shows (opacity 1, in the part)
+        const wrap = document.querySelectorAll('#floor .station')[7].querySelector('.part');
+        if (!wrap) return { none: true, hiring: document.querySelectorAll('#floor .station')[7].classList.contains('hiring') };
+        const on = c => { const i = wrap.querySelector(c); return !!i && getComputedStyle(i).opacity === '1'; };
+        return { loop: on('.f-loop'), rest: on('.f-static'), act: on('.f-action'), src: (wrap.querySelector('.f-loop') || {}).src || '' };
+      });
+      const shown = o => ['loop', 'rest', 'act'].filter(k => o[k]).join('+') || 'nothing';
+      const waitFor = async (fn, ms) => { const t = Date.now(); for (;;) { const o = await st(); if (fn(o)) return o; if (Date.now() - t > ms) return o; await page.waitForTimeout(25); } };
+
+      // The shop: hidden one cog short of 12.5M seen, shown at it.
+      const shop = await page.evaluate(() => {
+        const s = GW.game.s, def = GW.CONFIG.producers.find(p => p.id === 'engineer'), out = {};
+        s.revealed = {}; s.cogsSeen = 12499999; s.cogs = 0; out.before = GW.econ.isVisible(s, 'producer', def);
+        s.revealed = {}; s.cogsSeen = 12500000; out.at = GW.econ.isVisible(s, 'producer', def);
+        GW.ui.updateShop(s);
+        const row = [...document.querySelectorAll('#shop .shop-row')].find(r => r.querySelector('.shop-name').textContent === 'Gnome Engineer');
+        if (!row) return out;
+        const ic = row.querySelector('.shop-icon');
+        Object.assign(out, { hidden: row.hidden, desc: row.querySelector('.shop-desc').textContent, cost: row.querySelector('.shop-cost').textContent,
+          icon: ic && ic.src.split('/').pop(), iconOk: !!ic && ic.complete && ic.naturalWidth === 192 });
+        row.scrollIntoView({ block: 'center' });
+        return out;
+      });
+      if (shop.before) fail(`${name}: in the shop below 12.5M cogs seen`);
+      if (!shop.at || shop.hidden !== false) fail(`${name}: not in the shop at 12.5M cogs seen`);
+      if (shop.desc !== 'Taps the gauge, turns the wheel, wipes his brow.') fail(`${name}: shop line reads "${shop.desc}"`);
+      if (!/20\.0M$/.test(shop.cost || '')) fail(`${name}: price reads "${shop.cost}"`);
+      if (shop.icon !== 'icon_engineer.webp' || !shop.iconOk) fail(`${name}: badge ${shop.icon} (loaded at 192: ${shop.iconOk})`);
+      await page.waitForTimeout(300);
+
+      // One bought: slot 7, no Help Wanted, his plate, the loop showing.
+      await page.evaluate(() => { const s = GW.game.s; s.cogs = 2e7; GW.econ.buy(s, 'producer', 'engineer'); });
+      await page.click('[data-view="floor"]');
+      let o = await waitFor(x => x.loop, 3000);
+      const plate = await page.evaluate(() => document.querySelectorAll('#floor .plate')[7].textContent);
+      if (o.none || o.hiring) fail(`${name}: slot 7 shows ${o.hiring ? 'Help Wanted' : 'nothing'} with one Engineer`);
+      if (plate !== 'Engineer ×1') fail(`${name}: plate reads "${plate}"`);
+      if (shown(o) !== 'loop') fail(`${name}: on the floor ${shown(o)} shows, wanted the loop`);
+      if (!/^blob:/.test(o.src)) fail(`${name}: the loop is not a blob URL over http (${o.src})`);
+
+      // Starts over: away to The Machine and back, the part matches his rest still; 2.5 s in it does not.
+      const part = page.locator('#floor .station >> nth=7').locator('.part');
+      const firstSrc = o.src;
+      await page.waitForTimeout(1500);
+      await page.click('[data-view="machine"]');
+      await page.waitForTimeout(400);
+      o = await st();
+      if (o.loop) fail(`${name}: the loop still shows on The Machine`);
+      await page.click('[data-view="floor"]');
+      o = await waitFor(x => x.loop, 3000);
+      const restart = await part.screenshot();
+      if (o.src === firstSrc) fail(`${name}: back on the floor the loop kept its old picture`);
+      await page.waitForTimeout(2400);
+      const mid = await part.screenshot();
+      await page.click('#pauseBtn');
+      await page.waitForTimeout(300);
+      o = await st();
+      if (shown(o) !== 'rest') fail(`${name}: paused ${shown(o)} shows, wanted the rest still`);
+      await page.evaluate(() => { document.getElementById('pauseOverlay').style.visibility = 'hidden'; });
+      const rest = await part.screenshot();
+      await page.evaluate(() => { document.getElementById('pauseOverlay').style.visibility = ''; });
+      const d = await page.evaluate(async shots => {
+        const load = b => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/png;base64,' + b; });
+        const [a, b, c] = await Promise.all(shots.map(load));
+        const px = i => { const cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height; const x = cv.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+        const R = px(c), diff = i => { const D = px(i); let n = 0; for (let k = 0; k < D.length; k += 4) n += Math.abs(D[k] - R[k]) + Math.abs(D[k + 1] - R[k + 1]) + Math.abs(D[k + 2] - R[k + 2]); return n / (D.length / 4) / 3; };
+        return { restart: diff(a), mid: diff(b) };
+      }, [restart, mid, rest].map(b => b.toString('base64')));
+      if (!(d.restart < 4 && d.mid > d.restart * 3)) fail(`${name}: the loop did not start over from its first frame (mean difference from the rest still: at the start ${d.restart.toFixed(2)}, 2.5 s in ${d.mid.toFixed(2)})`);
+      await page.click('#resumeBtn');
+      o = await waitFor(x => x.loop, 3000);
+      if (shown(o) !== 'loop') fail(`${name}: unpaused ${shown(o)} shows, wanted the loop`);
+
+      // Calm: the loop never shows, and both stills do within a few seconds.
+      await page.evaluate(() => GW.motion.set(true));
+      await page.waitForTimeout(150);   // the next frame takes the loop down
+      const seen = new Set();
+      for (let t = Date.now(); Date.now() - t < 6000;) { const x = await st(); seen.add(shown(x)); await page.waitForTimeout(60); }
+      if ([...seen].some(k => k.includes('loop'))) fail(`${name}: under Calm the loop showed`);
+      if (!seen.has('rest') || !seen.has('act')) fail(`${name}: under Calm only ${[...seen].join(', ')} showed in 6 s`);
+      if ([...seen].some(k => k !== 'rest' && k !== 'act')) fail(`${name}: under Calm ${[...seen].join(', ')} showed (one picture at a time)`);
+      if (name === 'phone') {
+        await page.evaluate(() => { const s = GW.game.s; s.cogs = 1e15; s.cogsSeen = 1e15; s.mega.owned = true; GW.CONFIG.producers.forEach(p => { if (!s.producers[p.id]) GW.econ.buy(s, 'producer', p.id); }); });
+        await page.waitForTimeout(800);
+        o = await waitFor(x => x.act, 4000);
+        await page.screenshot({ path: path.join(OUT, 'engineer-calm-phone.png') });
+      }
+      await page.evaluate(() => GW.motion.set(false));
+      o = await waitFor(x => x.loop, 3000);
+      if (shown(o) !== 'loop') fail(`${name}: Calm off, ${shown(o)} shows, wanted the loop`);
+
+      // His line: each shows at its count and not one before; all four x16 on Engineers only.
+      const gates = await page.evaluate(ids => {
+        const s = GW.game.s, out = [], keep = s.producers.engineer;
+        ids.forEach(id => {
+          const def = GW.CONFIG.oneTime.find(u => u.id === id), n = def.unlock.count;
+          const seen = c => { s.revealed = {}; s.producers.engineer = c; return GW.econ.isVisible(s, 'oneTime', def); };
+          if (seen(n - 1) || !seen(n)) out.push(`${id} at ${n - 1}: ${seen(n - 1)}, at ${n}: ${seen(n)}`);
+          if (!def.mult || def.mult.producer !== 'engineer' || def.mult.x !== 2 || def.unlock.producer !== 'engineer') out.push(`${id} is not a x2 on engineer`);
+        });
+        s.revealed = {}; s.producers.engineer = keep;
+        return out;
+      }, ENG_LINE);
+      gates.forEach(g => fail(`${name}: unlock wrong, ${g}`));
+      const mult = await page.evaluate(ids => {
+        const s = GW.game.s, out = [];
+        s.cogs = 1e13; s.producers.engineer = 50; s.oneTime.wiz_not_cog = true;
+        const before = GW.econ.rates(s);
+        ids.forEach(id => { if (!GW.econ.buy(s, 'oneTime', id)) out.push(`could not buy ${id}`); });
+        const after = GW.econ.rates(s);
+        if (Math.abs(after.engineer / before.engineer - 16) > 1e-9) out.push(`engineer x${(after.engineer / before.engineer).toFixed(3)}, wanted x16`);
+        Object.keys(before).filter(k => k !== 'engineer' && k !== 'total').forEach(k => { if (after[k] !== before[k]) out.push(`${k} moved ${before[k]} -> ${after[k]}`); });
+        return out;
+      }, ENG_LINE);
+      mult.forEach(m => fail(`${name}: ${m}`));
+
+      // Stats: his clicks count, and the row shows them.
+      const c0 = await page.evaluate(() => GW.game.s.clicks.engineer);
+      await page.waitForTimeout(800);
+      const stats = await page.evaluate(() => {
+        document.querySelector('[data-tab="stats"]').click();
+        const s = GW.game.s, row = [...document.querySelectorAll('#stats tr')].find(r => r.cells[0] && r.cells[0].textContent === 'Gnome Engineers');
+        const prev = row && row.previousElementSibling;
+        const out = { n: s.clicks.engineer, row: row ? row.cells[1].textContent : null, after: prev && prev.cells[0].textContent };
+        document.querySelector('[data-tab="shop"]').click();
+        return out;
+      });
+      if (!(stats.n > c0)) fail(`${name}: Engineer clicks did not grow (${c0} -> ${stats.n})`);
+      if (!stats.row || stats.row === '0') fail(`${name}: Stats row "Gnome Engineers" reads ${stats.row}`);
+      if (stats.after !== 'Gnome Wizards') fail(`${name}: the Stats row comes after "${stats.after}", wanted the Wizards`);
+
+      // Plates: the longest each type can show fit, on this layout.
+      const plates = await page.evaluate(() => {
+        const s = GW.game.s, keep = JSON.parse(JSON.stringify(s.producers)), out = { bad: [], min: 99, minText: '', at: [] };
+        const ids = GW.CONFIG.producers.map(p => p.id);
+        s.mega.owned = true;
+        [1, 55, 100, 999, 1000, 55500, 100000, 999000].forEach(n => {
+          ids.forEach(id => { s.producers[id] = n; });
+          GW.ui.updateFloor(s);
+          let m = 99, mt = '';
+          document.querySelectorAll('#floor .plate').forEach(p => {
+            const r = document.createRange(); r.selectNodeContents(p);
+            const need = r.getBoundingClientRect().width, room = p.getBoundingClientRect().width, px = parseFloat(getComputedStyle(p).fontSize);
+            if (need > room + 0.5) out.bad.push(`"${p.textContent}" ${need.toFixed(1)} px in ${room.toFixed(1)} px`);
+            if (px < out.min) { out.min = px; out.minText = p.textContent; }
+            if (px < m) { m = px; mt = p.textContent; }
+          });
+          out.at.push(`${mt} ${m.toFixed(1)}`);
+        });
+        Object.assign(s.producers, keep); GW.ui.updateFloor(s);
+        return out;
+      });
+      plates.bad.forEach(b => fail(`${name}: plate clips ${b}`));
+      console.log(`engineer (${name}): smallest plate font ${plates.min.toFixed(1)} px ("${plates.minText}"); smallest per count (px): ${plates.at.join(', ')}`);
+
+      // Screenshots: the floor with every gnome type and the Megagnome, and his shop row with his line.
+      await page.evaluate(() => { const s = GW.game.s; s.mega.owned = true; GW.CONFIG.producers.forEach(p => { s.producers[p.id] = Math.max(s.producers[p.id], 12); }); s.producers.engineer = 100; });
+      await page.waitForTimeout(1200);
+      await page.screenshot({ path: path.join(OUT, `engineer-floor-${name}.png`) });
+      await page.evaluate(ids => {
+        const s = GW.game.s; ids.forEach(id => { delete s.oneTime[id]; }); s.cogs = 1e8; s.producers.engineer = 50; GW.ui.updateShop(s);
+        const row = [...document.querySelectorAll('#shop .shop-row')].find(r => r.querySelector('.shop-name').textContent === 'Gnome Engineer');
+        row.scrollIntoView({ block: 'start' });
+      }, ENG_LINE);
+      await page.click('[data-view="machine"]');
+      await page.waitForTimeout(800);
+      // From his shop row to the last of his line: every other row steps out of the way for the shot (a class the
+      // shop's own updates leave alone), in the page's own coordinates.
+      const clip = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('#shop .shop-row')], mine = r => { const n = r.querySelector('.shop-name').textContent, d = r.querySelector('.shop-desc').textContent; return n === 'Gnome Engineer' || /Engineers x2/.test(d); };
+        const css = document.createElement('style'); css.id = 'shotCss'; css.textContent = '#shop .shop-row.shot-out { display: none !important; }'; document.head.appendChild(css);
+        rows.forEach(r => { if (!mine(r)) r.classList.add('shot-out'); });
+        const own = rows.filter(r => !r.hidden && mine(r));
+        own[0].scrollIntoView({ block: 'start' });
+        const a = own[0].getBoundingClientRect(), b = own[own.length - 1].getBoundingClientRect();
+        return { x: Math.max(0, a.left - 8) + scrollX, y: Math.max(0, a.top - 40) + scrollY, width: a.width + 16, height: b.bottom - a.top + 48 };
+      });
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(OUT, `engineer-shop-${name}.png`), clip, fullPage: true });
+      await page.evaluate(() => { document.querySelectorAll('#shop .shot-out').forEach(r => r.classList.remove('shot-out')); document.getElementById('shotCss').remove(); });
+      const lineRows = await page.evaluate(() => [...document.querySelectorAll('#shop .shop-row')].filter(r => !r.hidden && /Engineers x2/.test(r.querySelector('.shop-desc').textContent)).length);
+      if (lineRows !== 4) fail(`${name}: ${lineRows} of his 4 upgrades in the shop at 50 owned`);
+
+      // A save from before P2 (no engineer keys) loads with 0 Engineers and no errors.
+      await page.evaluate(() => {
+        const s = JSON.parse(JSON.stringify(GW.game.s));
+        delete s.producers.engineer; delete s.clicks.engineer; ['eng_gaskets', 'eng_glass', 'eng_rag', 'eng_whistle'].forEach(id => delete s.oneTime[id]);
+        Object.keys(s.revealed).filter(k => /engineer|eng_/.test(k)).forEach(k => delete s.revealed[k]);
+        localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(s));
+        window.onbeforeunload = null;
+      });
+      const p2 = await ctx.newPage();
+      p2.on('pageerror', e => fail(`${name} old save page error: ${e.message}`));
+      await p2.goto(BASE);
+      await p2.waitForTimeout(600);
+      const old = await p2.evaluate(() => ({ n: GW.game.s.producers.engineer, c: GW.game.s.clicks.engineer }));
+      if (old.n !== 0 || old.c !== 0) fail(`${name}: a save from before P2 loads with engineer ${JSON.stringify(old)}`);
+      await p2.evaluate(() => { localStorage.clear(); });
+      await ctx.close();
+    }
+  } finally { srv.close(); }
+  console.log('engineer: shop at 12.5M and not before, slot 7 and his plate, the loop shows and starts over, paused rest, Calm stills only, line at 5/15/30/50 x16 on Engineers only, Stats row, old save, plates fit');
+}
+
 const GROUPS = [
   ['rest', 'pack', 'polish', 'leave', 'fake', 'elf', 'tutorial', 'region', 'regionOrder', 'fleet'],
   ['warn', 'gnohio', 'gnafrica', 'unlock'],
@@ -4017,6 +4256,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('sideways')) passes.push(['sideways pages', sidewaysCheck]);
   if (want('tabs')) passes.push(['supplies tabs', tabsCheck]);
   if (want('lines')) passes.push(['producer lines', linesCheck]);
+  if (want('engineer')) passes.push(['engineer', engineerCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

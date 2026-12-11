@@ -102,7 +102,7 @@ GW.sfx = (function () {
 
   function noise(o) {
     var t = ctx.currentTime + (o.at || 0);
-    var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf; if (o.loop) src.loop = true;   // loop: sounds longer than the buffer's spare length
     var f = ctx.createBiquadFilter(); f.type = o.filter || 'bandpass'; f.frequency.setValueAtTime(o.f, t); f.Q.value = o.q || 1;
     if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + o.dur);
     var g = ctx.createGain(), peak = o.vol || 0.2;
@@ -220,6 +220,10 @@ GW.sfx = (function () {
       case 'matryoshka':
         noise({ f: 1400, q: 2, dur: 0.025, vol: 0.2 * q });
         tone({ f: vary(420), to: 220, dur: 0.1, vol: 0.12 * q }); break;
+      case 'engineer':
+        // A soft steam hiss at the puff (P2): airy filtered noise, about a third of a second, falling a little.
+        noise({ f: vary(5200), to: 3400, q: 0.8, dur: 0.34, vol: 0.06 * q, atk: 0.05, loop: true });
+        noise({ f: 9000, filter: 'highpass', q: 0.5, dur: 0.22, vol: 0.025 * q, atk: 0.03, loop: true }); break;
     }
   }
 

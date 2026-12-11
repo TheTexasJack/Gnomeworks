@@ -63,7 +63,8 @@ node tools/smoke-test.js
 # Rebuild docs/INVENTORY.md after any item change
 node tools/inventory.js
 
-# Pacing table: a greedy buyer from a new save to the Wizard's last upgrade, before and after the P1 lines.
+# Pacing table: a greedy buyer from a new save to the last upgrade (Steam Whistle once the Engineer exists),
+# without and with the newest producer (NEW in the file, 'engineer' since P2).
 # Reads js/config.js and js/economy.js; changes nothing.  TAPS=<taps a second> (default 3, above 0).
 node tools/pacing.js
 

@@ -254,6 +254,7 @@ GW.ui = (function () {
       ['Gnome Cloners', s.clicks.cloner || 0],
       ['Matryoshka Gnomes', s.clicks.matryoshka || 0],
       ['Gnome Wizards', s.clicks.wizard || 0],
+      ['Gnome Engineers', s.clicks.engineer || 0],
       ['Total clicks', totalClicks],
       ['The machine', null],
       ['Items made', s.itemsMade],
@@ -390,7 +391,7 @@ GW.ui = (function () {
       used[cfg.slot] = true;
       slot.st.innerHTML = '';
       delete anims[pid];
-      if (!n) { helpWanted(slot); return; }
+      if (!n) { if (loops[pid]) { loopOff(loops[pid]); delete loops[pid]; } helpWanted(slot); return; }
       slot.st.className = 'station';
       var parts = [];
       cfg.parts.forEach(function (part) {
@@ -415,6 +416,7 @@ GW.ui = (function () {
           var fxi = el('img', 'f-swirl'); fxi.src = crewImg(part.fx); fxi.alt = ''; fxi.draggable = false;
           wrap.insertBefore(fxi, wrap.firstChild);
         }
+        if (part.anim === 'loop') loopPart(pid, wrap, part.loop);
         if (part.anim === 'hit') {
           var sl = el('img', 'f-slash'); sl.src = crewImg('slash'); sl.alt = ''; sl.draggable = false;
           wrap.appendChild(sl);
@@ -427,6 +429,99 @@ GW.ui = (function () {
       slot.plate.classList.remove('locked');
     });
     slotEls.forEach(function (slot, i) { if (!used[i]) helpWanted(slot); });
+    fitPlates();
+  }
+
+  // ---------- plates shrink to fit (P2) ----------
+  // A plate whose text is wider than plateFit of the plate makes its text smaller until it fits; a plate that fits
+  // keeps the layout's plateFont.  Sizes stay in cqw, so a fit holds as the floor grows or shrinks.  The floor is
+  // hidden outside the Shop Floor view, so a fit that cannot measure waits for the floor to show (syncLoops), and the
+  // page's fonts arriving late fit again.
+  var platesDirty = false;
+  function fitPlates() {
+    var L = layout();
+    platesDirty = false;
+    slotEls.forEach(function (slot) {
+      var p = slot.plate;
+      p.style.fontSize = L.plateFont + 'cqw';
+      var room = p.getBoundingClientRect().width * F.plateFit;
+      if (!(room > 0)) { platesDirty = true; return; }
+      var r = document.createRange(); r.selectNodeContents(p);
+      var need = r.getBoundingClientRect().width;
+      if (need > room) p.style.fontSize = (L.plateFont * room / need) + 'cqw';
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { platesDirty = true; });
+
+  // ---------- loop parts (P2, the Engineer) ----------
+  // A loop part shows exactly one of three pictures: its loop (an animated WebP), its rest still (f-static), or its
+  // action still (f-action).  On the Shop Floor, not paused, Calm off: the loop, started over from its first frame
+  // each time it shows again.  Paused or away from the Shop Floor: the rest still.  Calm: the rest still, swapping to
+  // the action still on the crew's Calm beat (playPart).  The picture's own frames fix the loop's length, so nothing
+  // ties it to the gnome count.  Each showing is a new blob URL of the one downloaded copy: the one way found that
+  // restarts an animated picture from its first frame every time (Chromium, 2026-12-11: a new element or a changed
+  // #fragment on the same address picked up mid-loop).  Opened from disk (no fetch), it falls back to the file itself.
+  // The hiss (sfx chatter) plays at CONFIG.floor.loop[name].hissAt into each loop, and every ms under Calm.
+  var loops = {}, loopBlobs = {}, loopSeq = 0;
+  function loopBlob(name) {
+    if (!loopBlobs[name]) {
+      loopBlobs[name] = window.fetch && location.protocol !== 'file:' ? fetch(crewImg(name)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .catch(function () { return null; }) : Promise.resolve(null);
+    }
+    return loopBlobs[name];
+  }
+  function loopPart(pid, wrap, name) {
+    var lp = loops[pid];
+    if (!lp || lp.name !== name) {
+      if (lp) loopOff(lp);
+      lp = loops[pid] = { name: name, mode: 'off', img: null, url: null, seq: 0, hissAt: null };
+    }
+    lp.wrap = wrap;
+    if (lp.img) { wrap.appendChild(lp.img); wrap.classList.add('looping'); }   // a rebuilt station keeps the running loop
+    loopBlob(name);
+  }
+  function loopOn(lp) {
+    var seq = lp.seq = ++loopSeq, T = F.loop[lp.name];
+    loopBlob(lp.name).then(function (blob) {
+      if (lp.seq !== seq) return;
+      var url = blob ? URL.createObjectURL(blob) : null;
+      var im = el('img', 'f-loop'); im.alt = ''; im.draggable = false;
+      im.src = url || crewImg(lp.name) + '#' + seq;
+      var show = function () {
+        if (lp.seq !== seq) { if (url) URL.revokeObjectURL(url); return; }
+        lp.img = im; lp.url = url;
+        lp.wrap.appendChild(im); lp.wrap.classList.add('looping');
+        lp.hissAt = performance.now() + T.hissAt;
+      };
+      if (im.decode) im.decode().then(show, show); else show();
+    });
+  }
+  function loopOff(lp) {
+    lp.seq = ++loopSeq;
+    if (lp.img) lp.img.remove();
+    if (lp.url) URL.revokeObjectURL(lp.url);
+    lp.img = lp.url = null;
+    if (lp.wrap) lp.wrap.classList.remove('looping');
+  }
+  function syncLoops(now, s) {
+    // GW.calm() only on the floor: reading the device's reduced-motion query every frame on every view kept Chrome
+    // from ever sending its change event, so the device lock never let go (calmCheck, found in P2).
+    var on = s.view === 'floor' && !s.paused, calm = on && GW.calm();
+    if (platesDirty && s.view === 'floor') fitPlates();
+    Object.keys(loops).forEach(function (pid) {
+      var lp = loops[pid], T = F.loop[lp.name], want = !on ? 'off' : calm ? 'calm' : 'loop';
+      if (want !== lp.mode) {
+        lp.mode = want;
+        loopOff(lp);
+        lp.hissAt = want === 'calm' ? now + T.hissAt : null;
+        if (want === 'loop') loopOn(lp);
+      }
+      if (lp.hissAt != null && now >= lp.hissAt) {
+        GW.sfx.chatter(pid);
+        lp.hissAt += T.ms;
+        if (lp.hissAt < now) lp.hissAt = now + T.ms;
+      }
+    });
   }
 
   function actionFor(img) {
@@ -461,6 +556,7 @@ GW.ui = (function () {
   // ---------- squish and boing ----------
   var anims = {};
   function animateFloor(now, s) {
+    syncLoops(now, s);
     if (s.view !== 'floor' || s.paused) return;
     var calm = GW.calm();   // calm motion (device or Info tab switch): frame swaps only, slower, no squash
     var r = E.rates(s), A = F.anim;
@@ -478,13 +574,13 @@ GW.ui = (function () {
       a.next = now + period * 1000 * (0.85 + Math.random() * 0.3);
       var d = Math.min(A.boing, period * 0.85) * 1000;
       a.parts.forEach(function (p) { playPart(p, d, calm); });
-      setTimeout(function () { GW.sfx.chatter(pid); }, d * 0.36);
+      if (!loops[pid]) setTimeout(function () { GW.sfx.chatter(pid); }, d * 0.36);   // a loop part hisses on its own beat (syncLoops)
     });
   }
 
   function playPart(p, d, calm) {
     var e = p.el;
-    if (p.anim === 'none') return;
+    if (p.anim === 'none' || (p.anim === 'loop' && !calm)) return;   // a loop part moves only in its picture
     if (calm) {
       // Gentle version: swap to the action pose and back, nothing moves or shakes.
       if (p.hasAction || p.anim === 'hit' || e.querySelector('.f-weapon')) {

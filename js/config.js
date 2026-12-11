@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.119';
+GW.VERSION = '0.2.0-draft.120';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -1459,7 +1459,9 @@ GW.CONFIG = {
     { id: 'matryoshka', icon: 'icon_matryoshka', name: 'Matryoshka Gnome', desc: 'Open him up.  There is another gnome inside.  And another.',
       baseCost: 140000, growth: 1.15, rate: 260, unlock: { cogsSeen: 90000 } },
     { id: 'wizard', icon: 'icon_wizard', name: 'Gnome Wizard', desc: 'It is not the cog that turns, but you.',
-      baseCost: 1600000, growth: 1.15, rate: 1400, unlock: { cogsSeen: 1000000 } }
+      baseCost: 1600000, growth: 1.15, rate: 1400, unlock: { cogsSeen: 1000000 } },
+    { id: 'engineer', icon: 'icon_engineer', name: 'Gnome Engineer', desc: 'Taps the gauge, turns the wheel, wipes his brow.',
+      baseCost: 20000000, growth: 1.15, rate: 7500, unlock: { cogsSeen: 12500000 } }
   ],
 
   // The Shop Floor: where each gnome type works.  slot = station number (0 to 11, bottom row first).
@@ -1493,6 +1495,9 @@ GW.CONFIG = {
       cloner:     { label: 'Cloner', slot: 3, parts: [{ img: 'cloner_static', h: 17, z: 2, overlap: 3 }, { img: '../clones/vat_full', h: 13, anim: 'none', cls: 'part-vat' }] },
       matryoshka: { label: 'Matryoshka', slot: 4, parts: [{ img: 'matry_closed', h: 15, stages: [[25, 'matry_set5', 13], [10, 'matry_set3', 14]] }] },
       wizard:     { label: 'Wizard', slot: 5, parts: [{ img: 'wizard_static', h: 17, anim: 'spin' }] },
+      // The Engineer plays a fixed 5 second loop picture (anim 'loop'); paused he shows his rest still, and under Calm
+      // he swaps rest and wheel turn (engineer_action) on the crew's beat.  No hat spot: his cap is his look.
+      engineer:   { label: 'Engineer', slot: 7, parts: [{ img: 'engineer_static', h: 17, anim: 'loop', loop: 'engineer_loop' }] },
       mega:       { label: 'Megagnome', slot: 6, parts: [{ img: '../mega/mega_idle', h: 22, anim: 'jiggle', cls: 'part-mega' }] }
     },
 
@@ -1500,6 +1505,11 @@ GW.CONFIG = {
     anim: { slowest: 2.2, fastest: 0.45, boing: 0.55,
       // The Megagnome is not a producer, so he jiggles on his own beat (seconds between jiggles, jiggle length).
       megaEvery: 2.4, megaJiggle: 0.9 },
+    // Loop parts (the Engineer): the loop picture's length and the steam puff's moment in it, in ms.  Both are fixed by
+    // the picture itself; these only time the hiss and the Calm hiss beat.
+    loop: { engineer_loop: { ms: 5000, hissAt: 3450 } },
+    // Plates shrink to fit (P2): a plate's text may fill at most this share of its width before it gets smaller.
+    plateFit: 0.96,
 
     // Warrior weapons, pinned to his fists.  len = length as a share of his height.
     // fist / fistAct = [x %, y %] of the warrior picture.  rot = weapon angle in each pose.
@@ -1575,6 +1585,15 @@ GW.CONFIG = {
       cost: 1000000000,   aura: true, unlock: { producer: 'wizard', count: 25 } },
     { id: 'wiz_wild',     name: 'Wild Magic',                desc: 'Let the Wizards lose control now and then.  Tap the spinning junk for cogs.',
       cost: 100000000,    unlock: { producer: 'wizard', count: 10 } },
+    // Engineer line (P2).
+    { id: 'eng_gaskets',  name: 'Fresh Gaskets', desc: 'No more hissing leaks.  Engineers x2.',
+      cost: 250000000,    mult: { producer: 'engineer', x: 2 }, unlock: { producer: 'engineer', count: 5 } },
+    { id: 'eng_glass',    name: 'Clean Glass',   desc: 'Now he can read the gauge without squinting.  Engineers x2.',
+      cost: 2500000000,   mult: { producer: 'engineer', x: 2 }, unlock: { producer: 'engineer', count: 15 } },
+    { id: 'eng_rag',      name: 'Lucky Rag',     desc: 'Never washed.  Never fails.  Engineers x2.',
+      cost: 30000000000,  mult: { producer: 'engineer', x: 2 }, unlock: { producer: 'engineer', count: 30 } },
+    { id: 'eng_whistle',  name: 'Steam Whistle', desc: 'Toot toot!  The loudest boiler in Gnomadica.  Engineers x2.',
+      cost: 375000000000, mult: { producer: 'engineer', x: 2 }, unlock: { producer: 'engineer', count: 50 } },
     { id: 'rally',      name: 'Rally Cry',              desc: 'Each tap also adds 5% of your gnome clicks per second.',
       cost: 25000,   unlock: { cogsSeen: 10000 } },
     // Warrior weapons.  Each one replaces the last.
