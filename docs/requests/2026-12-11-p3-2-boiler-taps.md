@@ -1,6 +1,6 @@
 # Work order: P3.2, the boiler taps (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.123; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11, from Nathan's calls in the new thread.  **Approved by:** Nathan, 2026-12-11 ("Approved.").
 **Model:** Opus 5.5
 
@@ -74,3 +74,14 @@ On Claudia's drafts: "I agree on whistle to the stage.  No farming cooldown.  IF
 **Full smoke run:** all clear in 460 s (every pass, the new `boiler taps` pass included, 118 s).
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; no run of my own (no layout or text sizing changed beyond the measured tap area, and Claude Code's full run was clean in 460 s).
+
+- **Boiler taps never reach the gear:** the listener sits on `#floor` and stops the tap there, before the gear's listener on `#machine`.  The sound unlock listens on `document` in the capture phase, so a first-ever tap on the boiler still unlocks sound.
+- **Order of checks** matches the order: paused or resting does nothing, the hiss is spaced by `hissGapSeconds`, Calm hisses only, the puff shows at any Engineer count, and the count runs only when a spike could show.
+- **The song** is picked and prefetched on the first tap, so the stage opens with no wait.  The timer restarts at the stage's end through `closeStage`, the same path as a run from the words.
+
+**Claude Code's three calls, ruled by Claudia and Nathan (2026-12-11):** (1) boiler taps no longer turn the gear inside the boiler area: kept, it is what step 3 meant; (2) the hiss plays on the effects volume outside the chatter switch: kept, it answers the player's own tap like the gear's tick; (3) the robot check reads 19 gaps: correct, 20 taps have 19 gaps, and the order's "last 20 gaps" was Claudia's mistake.
+
+**Release note:** nothing to post (Nathan).
+
