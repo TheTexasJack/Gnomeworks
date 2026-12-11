@@ -99,16 +99,16 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
     - **Balance (Nathan, 2026-12-10):** the Wizard overwhelmed the middle gnomes because only the Tiny Gnome and the Wizard had x2 upgrade lines.  Approved fix: the Necromancer, Cloner, and Matryoshka each get a four-step x2 line, and the Wizard stays as he is.  Work order P1 (`docs/requests/2026-12-10-producers-p1-upgrade-lines.md`) is **built (draft.119, Claude Code 2026-12-10), waiting on Claudia's review**.  Its Result has the pacing table from `node tools/pacing.js`: the end (Perpetual Pirouette) comes about 45 minutes sooner, and at 50 Wizards the Wizard makes about 55% of gnome output (98% before), the Matryoshka about 38%.  Every new producer arrives with its own line.
     - **P1's review (2026-12-10):** in the pacing simulation the Wizard sits at 50% to 61% of output for most of the run, with the Matryoshka at 30% to 40%, and ends at about 71% once Perpetual Pirouette is bought.  The run to that upgrade is about 45 minutes shorter.  Run `node tools/pacing.js` for every producer added from here on, and count the Wizard's aura (up to +50% to every other gnome) in any estimate.
     - **The Engineer's shop entry is set (Nathan, 2026-12-10):** Gnome Engineer, "Engineer" on the plaque, 20M, 7,500 clicks per second, unlock at 12.5M cogs seen, line at 250M, 2.5B, 30B, 375B.  Details in DESIGNS.md.
-    - **Next for the Engineer, in order (Claudia's draft):** ~~a look at game size on the real Shop Floor~~ (approved 2026-12-11, slot 7); his description line and upgrade names; how the puppet plays in the game and its Calm motion version; then the work order.  Mara is also working on a fix of her own, so her version may come back for a comparison.
+    - **Next for the Engineer, in order (Claudia's draft):** ~~a look at game size on the real Shop Floor~~ (approved 2026-12-11, slot 7); ~~his description line and upgrade names~~ (approved 2026-12-11); how the puppet plays in the game and its Calm motion version; then the work order.  Mara is also working on a fix of her own, so her version may come back for a comparison.
 
 ## Start here, new thread (Claudia, 2026-12-10)
 
-### Tomorrow (written 2026-12-11, after P1's review; step 1 done 2026-12-11)
+### Tomorrow (written 2026-12-11, after P1's review; steps 1 and 2 done 2026-12-11)
 
 Everything is pushed and draft.119 is live.  Nothing is half done.  The next steps, in order, are **Claudia's draft**; each one stops for Nathan's approval:
 
 1. ~~**The Engineer at game size.**~~  **Done (Nathan, 2026-12-11: "yes, it looks right." and "the placement is good.").**  Slot 7, height 17 (8.5 on a phone), the crew's height.  Floor test v0.1 (`docs/art-style/references/engineer-floor-test-v0.1-*`, desktop and phone, a still sheet and a clip each); DESIGNS.md, "At game size on the Shop Floor," has what reads at that size and Claudia's drafts for the work order (no seasonal hat, plates shrink to fit on a phone).
-2. **His words.**  His shop description line and the names and lines of his four x2 upgrades (prices are set: 250M, 2.5B, 30B, 375B).  Claudia brings drafts.
+2. ~~**His words.**~~  **Done (Nathan, 2026-12-11: "approved.").**  Shop line "Taps the gauge, turns the wheel, wipes his brow."; the x2 line Fresh Gaskets, Clean Glass, Lucky Rag, Steam Whistle (DESIGNS.md, "His words").
 3. **How the puppet plays in the game.**  Claudia's draft: the cloud tool bakes the loop into small frames (a sprite sheet, or an animated WebP) and the game plays them, so the game never runs the puppet math.  Also to settle: file size on a phone, the Calm motion version (draft: only the needle moves), and resting while the player is in the Shipping view.
 4. **Work order P2, the Gnome Engineer.**  Producer, station, loop, and his line, with `node tools/pacing.js` run before and after.
 5. Then the other four producers (which four is Nathan's call).

@@ -544,10 +544,22 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - The pictures: `docs/art-style/references/engineer-floor-test-v0.1-desktop.png` and `-phone.png`, with a 10 second `.mp4` clip each.  Made by `tools/mocks/engineer_rig/` (`bake_floor.py`, `floor_test.js`, `make_floor_sheet.py`).
 - **Claudia's drafts from the test, for the work order:** no seasonal hat (his cap is his look, as the Wizard and the Megagnome skip it); the floor plates shrink to fit on a phone (in the cloud's fonts "Matryoshka ×55" already clips there today, and "Engineer ×100" would be close).  The test bake was about 1.1 MB, far too heavy for a phone, so the game's copy is settled in step 3.
 
+**His words (approved by Nathan 2026-12-11: "approved.", Claudia's drafts):**
+
+- **Shop line:** "Taps the gauge, turns the wheel, wipes his brow."  (Picked over "Somebody has to keep the boiler from blowing its top." and "Full steam ahead, as long as he minds the valve.")
+- **His x2 line:**
+
+| Price | Owned | Name | Line |
+| --- | --- | --- | --- |
+| 250M | 5 | Fresh Gaskets | "No more hissing leaks.  Engineers x2." |
+| 2.5B | 15 | Clean Glass | "Now he can read the gauge without squinting.  Engineers x2." |
+| 30B | 30 | Lucky Rag | "Never washed.  Never fails.  Engineers x2." |
+| 375B | 50 | Steam Whistle | "Toot toot!  The loudest boiler in Gnomadica.  Engineers x2." |
+
+- Names that promise something new on screen (a second boiler) were left out on purpose: kids would look for it.
+
 **Still open (waiting on Nathan):**
 
-- His description line.
-- The names and lines of his four upgrades.
 - How the puppet plays in the game, its Calm motion version (Claudia's draft: only the needle moves), and resting while the player is in the Shipping view.
 - Mara's badge icon (not reviewed yet).
 - The boiler growing with more Engineers (Claudia's draft: an extra pipe at 10, a second gauge at 25; no art).

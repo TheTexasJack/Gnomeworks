@@ -33,7 +33,7 @@ Last updated 2026-12-11, at v0.2.0-draft.119 (P1, reviewed).  Gnafrica is live f
     - [x] The Engineer at game size on the real Shop Floor, beside the first seven: slot 7, height 17 (Nathan, 2026-12-11: "yes, it looks right." and "the placement is good.").  Floor test v0.1 in `docs/art-style/references/`.
     - [x] Work order P1 (draft.119): x2 upgrade lines for the Necromancer, Cloner, and Matryoshka, so the Wizard stops overwhelming them (approved by Nathan, 2026-12-10, names and all).  Built by Claude Code 2026-12-10, with `tools/pacing.js` and the pacing table in its Result; reviewed by Claudia 2026-12-10.  `docs/requests/2026-12-10-producers-p1-upgrade-lines.md`.
     - [x] The Engineer's name and numbers (Nathan, 2026-12-10): Gnome Engineer, 20M, 7,500 clicks per second, unlock at 12.5M cogs seen, x2 line at 250M, 2.5B, 30B, 375B.
-    - [ ] The Engineer's description line and his four upgrade names and lines (his slot is 7, approved 2026-12-11).
+    - [x] The Engineer's description line and his four upgrade names and lines (Nathan, 2026-12-11: "approved.").  DESIGNS.md, "His words."  His slot is 7 (approved 2026-12-11).
     - [ ] How the puppet plays in the game, with its Calm motion version and the Shipping view rest; then the work order.
     - [ ] Mara's badge icon for him (not reviewed yet); her own fix of the animation, if it comes back.
     - [ ] Which other four producers (candidates in the Proposal backlog), and whether the first seven get fuller animation too.
