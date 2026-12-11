@@ -3511,8 +3511,8 @@ async function boxesCheck(page, errors, name) {
 }
 
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
-// commit needs.  calm, phone (the 2g phone polish), and sideways run as passes of their own beside the basic run.
+// tabs sideways lines) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what every
+// commit needs.  calm, phone (the 2g phone polish), sideways, tabs, and lines run as passes of their own beside the basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
 // Phone polish (2g).  The sideways sign: at 915 x 412 on a touch screen it shows over the banner, clear of the cog
 // counter, adds no height (the room's top stays put when it goes), and a tap hides it; at 412 x 915, 1280 x 800 (no
@@ -3822,6 +3822,89 @@ async function sidewaysCheck(browser, errors) {
 // One pass: the basic run at one size (desktop 1400 x 900, or a 390 x 844 touch phone), then that size's checks in
 // `group` (3f: each size's checks run as GROUPS, side by side, each on its own page after its own basic run; the
 // basic run's screenshots come from the first).
+// Producer lines (P1).  The Necromancer, Cloner, and Matryoshka x2 lines, at 1400 x 900 and at 390 x 844 on touch:
+// each upgrade shows at its own count of its gnome and not one gnome before; with all twelve showing, every name and
+// line stays inside its row (no sideways overflow, the price column clear of the text), and the lines per name and
+// per description are printed beside the Wizard's; with each line bought that gnome type clicks 16 times as fast and
+// the Tiny Gnome, Warrior, and Wizard do not change.  Screenshots: lines-desktop.png, lines-phone.png.
+const LINES = { tinier: ['necro_polish', 'necro_arms', 'necro_night', 'necro_crew'],
+  cloner: ['clone_vat', 'clone_double', 'clone_copy', 'clone_cloner'],
+  matryoshka: ['matry_more', 'matry_thin', 'matry_nest', 'matry_all'] };
+async function linesCheck(browser, errors) {
+  const fail = m => errors.push('producer lines: ' + m);
+  for (const [name, viewport, touch] of [['desktop', { width: 1400, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => fail(`${name} page error: ${e.message}`));
+    await page.goto(URL + '?debug=1');
+    await page.waitForTimeout(400);
+    await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); });
+    // Unlocks: one short of each count hides it, the count shows it.  revealed is cleared each try.
+    const gates = await page.evaluate(LINES => {
+      const s = GW.game.s, out = [];
+      Object.keys(LINES).forEach(pid => LINES[pid].forEach(id => {
+        const def = GW.CONFIG.oneTime.find(u => u.id === id), n = def.unlock.count;
+        const seen = c => { s.revealed = {}; s.producers[pid] = c; return GW.econ.isVisible(s, 'oneTime', def); };
+        if (seen(n - 1) || !seen(n)) out.push(`${id} at ${n - 1}: ${seen(n - 1)}, at ${n}: ${seen(n)}`);
+        if (!def.mult || def.mult.producer !== pid || def.mult.x !== 2 || def.unlock.producer !== pid) out.push(`${id} is not a x2 on ${pid}`);
+      }));
+      s.revealed = {}; Object.keys(LINES).forEach(pid => { s.producers[pid] = 0; });
+      return out;
+    }, LINES);
+    gates.forEach(g => fail(`${name}: unlock wrong, ${g}`));
+    // All twelve showing (50 of each, cogs short of every price so nothing is ready), the Wizard's line beside them.
+    await page.evaluate(() => {
+      const s = GW.game.s; s.cogs = 1; s.cogsSeen = 1e7;
+      ['tiny', 'tinier', 'warrior', 'cloner', 'matryoshka', 'wizard'].forEach(p => { s.producers[p] = 50; });
+    });
+    await page.waitForTimeout(700);
+    const rows = await page.evaluate(ids => [...document.querySelectorAll('#shop .shop-row')].map(r => {
+      const nm = r.querySelector('.shop-name'), ds = r.querySelector('.shop-desc'), left = r.querySelector('.shop-left'), right = r.querySelector('.shop-right');
+      const lines = e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map(b => Math.round(b.top))).size; };
+      return { name: nm.textContent, mine: ids.includes(nm.textContent), wiz: /Wizards x2/.test(ds.textContent), hidden: r.hidden,
+        over: [nm, ds, left].some(e => e.scrollWidth > e.clientWidth + 1) || r.scrollWidth > r.clientWidth + 1,
+        clash: left.getBoundingClientRect().right > right.getBoundingClientRect().left + 1,
+        nameLines: lines(nm), descLines: lines(ds) };
+    }), Object.values(LINES).flat().map(id => GW_NAMES[id]));
+    const mine = rows.filter(r => r.mine), wiz = rows.filter(r => r.wiz);
+    if (mine.length !== 12 || mine.some(r => r.hidden)) fail(`${name}: ${mine.filter(r => !r.hidden).length} of 12 new upgrades showing at 50 owned`);
+    mine.concat(wiz).filter(r => r.over || r.clash).forEach(r => fail(`${name}: "${r.name}" does not fit its row (${r.over ? 'overflow' : 'runs into the price'})`));
+    const fmtRows = list => list.map(r => `${r.name} ${r.nameLines}/${r.descLines}`).join('; ');
+    console.log(`lines (${name}): lines per name/description, new: ${fmtRows(mine)}`);
+    console.log(`lines (${name}): Wizard: ${fmtRows(wiz)}`);
+    await page.evaluate(() => { const r = [...document.querySelectorAll('#shop .shop-row')].find(x => x.querySelector('.shop-name').textContent === 'Bone Polish'); r.scrollIntoView({ block: 'start' }); });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT, `lines-${name}.png`) });
+    // x16 on each gnome type with its line, and nothing else moves.
+    const mult = await page.evaluate(LINES => {
+      const s = GW.game.s, keep = ['tiny', 'warrior', 'wizard'], out = [];
+      s.cogs = 1e13;
+      const r0 = GW.econ.rates(s);
+      Object.keys(LINES).forEach(pid => {
+        const before = GW.econ.rates(s);
+        LINES[pid].forEach(id => { if (!GW.econ.buy(s, 'oneTime', id)) out.push(`could not buy ${id}`); });
+        const after = GW.econ.rates(s);
+        if (Math.abs(after[pid] / before[pid] - 16) > 1e-9) out.push(`${pid} x${(after[pid] / before[pid]).toFixed(3)}, wanted x16`);
+        Object.keys(LINES).filter(o => o !== pid).forEach(o => { if (after[o] !== before[o]) out.push(`${pid}'s line moved ${o}`); });
+      });
+      const r1 = GW.econ.rates(s);
+      keep.forEach(k => { if (r1[k] !== r0[k]) out.push(`${k} moved ${r0[k]} -> ${r1[k]}`); });
+      return out;
+    }, LINES);
+    mult.forEach(m => fail(`${name}: ${m}`));
+    await page.waitForTimeout(500);
+    const left = await page.evaluate(ids => [...document.querySelectorAll('#shop .shop-row')].filter(r => !r.hidden && ids.includes(r.querySelector('.shop-name').textContent)).length,
+      Object.values(LINES).flat().map(id => GW_NAMES[id]));
+    if (left) fail(`${name}: ${left} bought line upgrades still in the shop`);
+    await page.evaluate(() => { localStorage.clear(); });
+    await ctx.close();
+  }
+  console.log('lines: unlock at 5/15/30/50 and not before, all twelve fit their rows beside the Wizard\'s, each line x16 on its gnome only, bought ones leave the shop');
+}
+const GW_NAMES = (() => { const src = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8'), out = {};
+  Object.values(LINES).flat().forEach(id => { const m = src.match(new RegExp(`id: '${id}',\\s*name: '([^']+)'`)); out[id] = m && m[1]; });
+  return out; })();
+
 const GROUPS = [
   ['rest', 'pack', 'polish', 'leave', 'fake', 'elf', 'tutorial', 'region', 'regionOrder', 'fleet'],
   ['warn', 'gnohio', 'gnafrica', 'unlock'],
@@ -3933,6 +4016,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('phone')) passes.push(['phone polish', phoneCheck]);
   if (want('sideways')) passes.push(['sideways pages', sidewaysCheck]);
   if (want('tabs')) passes.push(['supplies tabs', tabsCheck]);
+  if (want('lines')) passes.push(['producer lines', linesCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

@@ -1,6 +1,6 @@
 # Work order: Producers P1, upgrade lines for the Necromancer, Cloner, and Matryoshka (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-10, from the balance talk.  **Approved by:** Nathan, 2026-12-10 ("Approved.")
 **Model:** Opus 5.5
 
@@ -69,4 +69,63 @@ Prices, unlock counts, names, and description lines are all approved (the names 
 
 ## Result (filled in by Claude Code)
 
-(waiting)
+**Built 2026-12-10 by Claude Code (Opus 5.5) on Beast, as v0.2.0-draft.119.  Build time: about 12 minutes by Beast's clock (23:35 to 23:47 CST), the full smoke test included.**
+
+**What changed**
+
+- `js/config.js`: the twelve upgrades in `oneTime`, grouped by gnome with a comment each (Necromancer, Cloner, Matryoshka), ahead of the Wizard line, with the approved names, lines, prices, and unlock counts, each `mult: { producer: '<id>', x: 2 }` and `unlock: { producer: '<id>', count: <own> }`.  Ids: `necro_polish`, `necro_arms`, `necro_night`, `necro_crew`, `clone_vat`, `clone_double`, `clone_copy`, `clone_cloner`, `matry_more`, `matry_thin`, `matry_nest`, `matry_all`.  `GW.VERSION` is `0.2.0-draft.119`.
+- **No code change was needed (step 3).**  `prodMult` in `js/economy.js` multiplies every bought `oneTime` entry whose `mult.producer` matches, and `rates()` uses it for every gnome type with a `rate` other than the Tiny Gnome (the Necromancer, Cloner, and Matryoshka included).  The shop builds its Inventions list from `oneTime` and hides bought ones, so the new rows came for free.  Old saves keep `oneTime` as a map of bought ids, so the new ones load as not bought.
+- `tools/smoke-test.js`: new `linesCheck`, its own pass (`ONLY=lines`).
+- `tools/pacing.js`: new, the greedy-buyer simulation (step 6).
+- Docs: CHANGELOG, HANDOFF, TASKS, ENVIRONMENT (the pacing command), the release note and its README line.
+
+Nothing else changed: no Wizard, Tiny Gnome, or Warrior number, no base price, rate, or growth.
+
+**The shop fit (step 4).**  With all twelve showing (50 of each gnome) at 1400 x 900 and at 390 x 844 on touch, every new row and every Wizard row stays inside its row: no sideways overflow, and the text never runs into the price column.  Every name is one line; every description is one or two lines, the same as the Wizard's (Counter-Clockwise Casting is two lines on desktop; Dizzy Robes, Perpetual Pirouette two-line descriptions).  Nothing needed a change and nothing was reworded.  One thing to look at: the desktop shop column is narrower than the phone's, so on desktop Bigger Vat's and Copy of a Copy's lines leave "x2." alone on the second line ("...Cloners" / "x2.").  It fits; it reads a little ragged.  The Wizard's lines do not happen to do it.
+
+**The smoke check (step 5).**  `linesCheck`, at 1400 x 900 and 390 x 844 on touch: each of the twelve shows at its count and not at one fewer, and is a x2 on its own gnome; all twelve show at 50 owned and fit their rows as above (lines per name and description are printed beside the Wizard's); with each line bought that gnome type's clicks per second are exactly 16 times what they were, the other two lines' gnomes do not move, and the Tiny Gnome, the Warrior, and the Wizard are unchanged after all three; bought ones leave the shop.
+
+**Full smoke test (step 9):** all clear, 512 s on Beast (the new `producer lines` pass took 5 s).
+
+**Screenshots (step 10):** `tools/out/lines-phone.png` (390 x 844: the Necromancer, Cloner, and Matryoshka lines, Bone Polish at the top) and `tools/out/lines-desktop.png` (1400 x 900: the shop column from Bone Polish down).  Both are on Beast.
+
+**The pacing table (step 6).**  `node tools/pacing.js`.  The buyer taps 3 times a second the whole way and always buys whatever the shop shows that has the smallest time to afford plus time to pay itself back (gnomes, Brass Knuckles, Faster Gears, Auto Poker, Rally Cry, the x2 lines, the Wizard aura, Warrior weapons).  It counts cogs from gnomes and taps only: items off the big gear, shinies, Wild Magic, the Megagnome, and the Packing Line are left out, so real players move faster.  "Before" is the same game with the twelve taken out.  It changes nothing.
+
+| Time to | Before | After |
+|---|---|---|
+| First Cloner | 7 m | 8 m |
+| First Matryoshka | 13 m | 11 m |
+| First Wizard | 21 m | 20 m |
+| Perpetual Pirouette (the end) | 3 h 06 m | 2 h 21 m |
+
+Share of gnome output at 10, 25, and 50 Wizards (before / after):
+
+| Gnome | 10 Wizards | 25 Wizards | 50 Wizards |
+|---|---|---|---|
+| Tiny Gnome | 0.6% / 0.3% | 0.3% / 0.2% | 0.1% / 0.1% |
+| Necromancer | 0.4% / 2.5% | 0.1% / 1.5% | 0.0% / 0.7% |
+| Warrior | 1.0% / 0.5% | 0.3% / 0.2% | 0.2% / 0.2% |
+| Cloner | 2.2% / 7.4% | 0.7% / 5.4% | 0.3% / 6.2% |
+| Matryoshka | 10.3% / 39.1% | 3.5% / 31.7% | 1.8% / 37.6% |
+| Wizard | 85.6% / 50.1% | 95.1% / 60.9% | 97.6% / 55.3% |
+
+Owned at the end (before / after): Tiny Gnome 81 / 82, Necromancer 56 / 76, Warrior 56 / 57, Cloner 44 / 65, Matryoshka 40 / 61, Wizard 50 / 50.  At 1 tap a second (`TAPS=1`) the end is 3 h 25 m before and 2 h 36 m after.
+
+**For Nathan and Claudia to read (no change made):** the order expected the newest gnome type to stay roughly three quarters of the output.  In this simulation the Wizard ends at about 55% with the Matryoshka at about 38%, because the Matryoshka's line is fully bought (61 owned) while the Wizard has his own four.  The Necromancer and the Warrior stay under 3% late, which is expected for the cheap gnomes.  The run to Perpetual Pirouette is about 45 minutes shorter.  The buyer is simple, so the times are rough; the before-and-after gap is the useful part.
+
+**The release note (step 8),** `docs/releases/v0.2.0-draft.119.md`, 999 characters:
+
+```
+**Gnomeworks v0.2.0-draft.119** (2026-12-10)
+Twelve new upgrades make the Necromancer, the Cloner, and the Matryoshka worth buying again beside the Wizard.
+
+**New**
+- Gnome Necromancer upgrades: Bone Polish, Spare Arms, Night Shift, and Skeleton Crew.  Each doubles every Necromancer's clicks.
+- Gnome Cloner upgrades: Bigger Vat, Double Batch, Copy of a Copy, and Clone the Cloner.  Each doubles every Cloner's clicks.
+- Matryoshka Gnome upgrades: One More Inside, Thinner Shells, Nesting Instinct, and Gnomes All the Way Down.  Each doubles every Matryoshka's clicks.
+- They show up in the shop's Inventions list when you own 5, 15, 30, and 50 of that gnome, the same way the Tiny Gnome's and the Wizard's do.  Buy all four and that gnome clicks 16 times as fast.
+- Already own 50 of them?  All four are waiting in the shop now.
+
+**Changed**
+- The Wizard is still the strongest gnome, but he no longer makes the others pointless.  Nothing about the Wizard, the Tiny Gnome, or the Warrior changed.
+```

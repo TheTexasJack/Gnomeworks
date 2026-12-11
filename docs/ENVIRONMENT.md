@@ -63,6 +63,10 @@ node tools/smoke-test.js
 # Rebuild docs/INVENTORY.md after any item change
 node tools/inventory.js
 
+# Pacing table: a greedy buyer from a new save to the Wizard's last upgrade, before and after the P1 lines.
+# Reads js/config.js and js/economy.js; changes nothing.  TAPS=<taps a second> (default 3, above 0).
+node tools/pacing.js
+
 # Rebuild js/destinations.js (the Packing Line's places and what they buy) after any change to the map's
 # locations file or to item names.  It prints places per region and any import name that matches no item.
 node tools/destinations.js

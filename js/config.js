@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.118';
+GW.VERSION = '0.2.0-draft.119';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -1535,7 +1535,34 @@ GW.CONFIG = {
       cost: 25000,   unlock: { producer: 'tiny', count: 30 } },
     { id: 'inv_steam',  name: 'Steam Gauntlets',        desc: 'Wildly unsafe.  Tiny gnomes x2.',
       cost: 300000,  unlock: { producer: 'tiny', count: 50 } },
-    // Wizard line.  mult = { producer, x }: that gnome type's output is multiplied by x.
+    // Necromancer line (P1).  mult = { producer, x }: that gnome type's output is multiplied by x.
+    { id: 'necro_polish',  name: 'Bone Polish',   desc: 'Shiny skeletons crank smoother.  Necromancers x2.',
+      cost: 3000,          mult: { producer: 'tinier', x: 2 }, unlock: { producer: 'tinier', count: 5 } },
+    { id: 'necro_arms',    name: 'Spare Arms',    desc: 'Every skeleton borrows an extra pair.  Necromancers x2.',
+      cost: 30000,         mult: { producer: 'tinier', x: 2 }, unlock: { producer: 'tinier', count: 15 } },
+    { id: 'necro_night',   name: 'Night Shift',   desc: 'Skeletons do not sleep.  Now neither does the crank.  Necromancers x2.',
+      cost: 400000,        mult: { producer: 'tinier', x: 2 }, unlock: { producer: 'tinier', count: 30 } },
+    { id: 'necro_crew',    name: 'Skeleton Crew', desc: 'He raises the whole graveyard shift.  Necromancers x2.',
+      cost: 5000000,       mult: { producer: 'tinier', x: 2 }, unlock: { producer: 'tinier', count: 50 } },
+    // Cloner line (P1).
+    { id: 'clone_vat',     name: 'Bigger Vat',        desc: 'More goo, more gnomes.  Cloners x2.',
+      cost: 150000,        mult: { producer: 'cloner', x: 2 }, unlock: { producer: 'cloner', count: 5 } },
+    { id: 'clone_double',  name: 'Double Batch',      desc: 'Two at a time.  They argue about who is the original.  Cloners x2.',
+      cost: 1500000,       mult: { producer: 'cloner', x: 2 }, unlock: { producer: 'cloner', count: 15 } },
+    { id: 'clone_copy',    name: 'Copy of a Copy',    desc: 'A little blurry, still cranks.  Cloners x2.',
+      cost: 20000000,      mult: { producer: 'cloner', x: 2 }, unlock: { producer: 'cloner', count: 30 } },
+    { id: 'clone_cloner',  name: 'Clone the Cloner',  desc: 'He finally thought of it.  Cloners x2.',
+      cost: 250000000,     mult: { producer: 'cloner', x: 2 }, unlock: { producer: 'cloner', count: 50 } },
+    // Matryoshka line (P1).
+    { id: 'matry_more',    name: 'One More Inside',          desc: 'There was room for another.  Matryoshkas x2.',
+      cost: 1800000,       mult: { producer: 'matryoshka', x: 2 }, unlock: { producer: 'matryoshka', count: 5 } },
+    { id: 'matry_thin',    name: 'Thinner Shells',           desc: 'Thinner shells, more gnomes per gnome.  Matryoshkas x2.',
+      cost: 18000000,      mult: { producer: 'matryoshka', x: 2 }, unlock: { producer: 'matryoshka', count: 15 } },
+    { id: 'matry_nest',    name: 'Nesting Instinct',         desc: 'They stack themselves now.  Matryoshkas x2.',
+      cost: 220000000,     mult: { producer: 'matryoshka', x: 2 }, unlock: { producer: 'matryoshka', count: 30 } },
+    { id: 'matry_all',     name: 'Gnomes All the Way Down',  desc: 'Nobody has found the last one yet.  Matryoshkas x2.',
+      cost: 2500000000,    mult: { producer: 'matryoshka', x: 2 }, unlock: { producer: 'matryoshka', count: 50 } },
+    // Wizard line.
     { id: 'wiz_robes',    name: 'Dizzy Robes',               desc: 'Robes cut for maximum twirl.  Wizards x2.',
       cost: 20000000,     mult: { producer: 'wizard', x: 2 }, unlock: { producer: 'wizard', count: 5 } },
     { id: 'wiz_ccw',      name: 'Counter-Clockwise Casting', desc: 'Spin the other way.  Nobody knows why it works.  Wizards x2.',
