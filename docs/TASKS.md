@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.121 (P3, Pressure Spike, built by Claude Code, waiting on Claudia's review).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.121 (P3, Pressure Spike, built by Claude Code and reviewed by Claudia).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -40,7 +40,9 @@ Last updated 2026-12-11, at v0.2.0-draft.121 (P3, Pressure Spike, built by Claud
     - [x] Pressure Spike designed (Nathan, 2026-12-11): the Engineer's 16 second arrow lane mini-game, about every 10 to 12 minutes from 10 Engineers.  DESIGNS.md, "Pressure Spike."
     - [x] Pressure Spike's art and sound (2026-12-11): the stage and five troupes (Mara, through Nathan), five songs (ElevenLabs), the count-in toot and vent whistle (ElevenLabs sound effects), Nathan's pan crashes; the layout (mock v0.2), the preview's timing, and the sound picks approved; everything baked and committed.
     - [x] Work order P3 v0.2, Pressure Spike (`docs/requests/2026-12-11-pressure-spike-p3.md`): approved by Nathan 2026-12-11 ("Approved."), built by Claude Code (draft.121, 2026-12-11).
-    - [ ] Claudia's review of P3, then a tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).
+    - [x] Claudia's review of P3 (2026-12-11): passes.
+    - [ ] Follow-up: the floating words on The Machine sit over other crew badges; Nathan picks between as built and above the whole crew strip with the Engineer's badge glowing (Claudia's mock, 2026-12-11).
+    - [ ] A tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).  Venting takes 14 of 30 Steamy! hits or 18 of 30 Hiss! hits; `goodDrop` is the number to move if it feels stingy.
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
     - [ ] After 1.0: the sound band (Nathan, 2026-12-11: "slate a sound "band" fix for after 1").  Structured floor sounds in place of the random chatter budget; the Engineer's hiss is rarely heard until then (DESIGNS.md, "The sound band").
     - [ ] Optional, only if anyone minds: wider phone plates so long names like "Matryoshka ×55" keep full size (P2 review).
@@ -48,6 +50,8 @@ Last updated 2026-12-11, at v0.2.0-draft.121 (P3, Pressure Spike, built by Claud
     - [x] Mara's badge icon for him: not used (Nathan, 2026-12-11, "like a cursed gnomish DALI"); P2 ships Claudia's stand-in.  Her own fix of the animation, if it comes back, is still open.
     - [ ] Which other four producers (candidates in the Proposal backlog), and whether the first seven get fuller animation too.
 - [ ] Present it to Jarrett.
+
+- [ ] **After release (Nathan, 2026-12-11): a better map.**  "Our current map is hard to read with some of the letters.  That'll come after release."  The map viewer's stylized Brasswood v18; the plain v0.29 stays the lore master.
 
 Everything else moves to the future and waits on coordination with Jarrett.
 

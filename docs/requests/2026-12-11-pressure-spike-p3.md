@@ -1,6 +1,6 @@
 # Work order: P3, Pressure Spike, the Engineer's rhythm mini-game (v0.2)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.121; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11, from the Pressure Spike talks of 2026-12-11; v0.2 swaps the warning card for Nathan's floating words.  **Approved by:** Nathan, 2026-12-11 ("Approved.")
 **Model:** Opus 5.5 (Claudia's pick; Fable 5.2 if the song and arrow timing fights back)
 
@@ -172,3 +172,14 @@ A new mini-game for Engineer owners: Pressure Spike!
 - New setting in the Info tab: **Rhythm timing**.  If the arrows feel off with Bluetooth headphones, slide it toward + until hits line up.
 - Stats now counts Pressure Spikes vented and blown, and your best combo.
 ```
+
+## Review (Claudia, 2026-12-11)
+
+**Passes.**  Read the diff and the Result; a targeted cloud run (`ONLY=pressure`, 97 s) was all clear: a perfect run 30 of 30 on both clocks (Web Audio and the `<audio>` element), no presses blow it after 14 misses with cogs never below zero, the phone's frames at 16.8 ms at the 99th percentile (one 67 ms frame, likely the stage opening).  The stage matches mock v0.2 on both sizes; the floating words read well on the phone's Shop Floor.  Every number is in `CONFIG.pressure`.  Claude Code's own calls (the stage's pause button, a hidden tab pausing the song, Wild Magic's payout formula, arrows drawn in code) are sound.
+
+**The words on The Machine (the Result's flag):** confirmed.  Above his badge, the words sit on top of the Necromancer, Matryoshka, and Wizard badges on desktop and on the phone.  Claudia mocked the fix Claude Code suggested (above the whole crew strip) with his badge glowing red so it still points at him; Nathan's pick decides a small follow-up order.  (Claudia first read the bottom crew row as cut off; it is not: the crew box grows to fit, and the debug bar and a toast covered it in the screenshot.)
+
+**The gauge (the Result's flag):** Claudia's "about half the arrows vents" holds for Steamy! hits (14 of 30) but not for Hiss! hits (18 of 30), because she counted only perfect hits.  No change proposed until a tester plays it; `goodDrop` is the number to move if it feels stingy.
+
+**The release note:** 1,376 characters, no em dashes, the minor-note rule.  One word changed in the copy handed to Nathan: a blowout costs about 20 seconds of production, so "costing a few cogs" became "costing some cogs."
+
