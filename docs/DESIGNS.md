@@ -664,6 +664,15 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - **Art list v0.2 for Mara:** (1) the dance floor, one for Day and Night, wide 1600 x 900 and tall 900 x 1600, with the middle as open stage floor for a troupe, and a clear spot for the gauge (one side of the wide one; a strip across the bottom, about 15%, of the tall one); pipes, the boiler, vents, and lamps around the edges; no text, characters, or gauges.  (2) **One troupe per song:** a transparent PNG of the band playing that song's instruments, feet on one floor line, about as wide as tall so one picture fits both layouts, the Shop Floor's painted style, real transparency.  Claudia checks every hand on every instrument up close (the Engineer's lesson).
 - The Engineer is not on the stage (the gauge and the troupe are enough, and the phone has no room).
 
+**The layout (mock v0.2, approved by Nathan 2026-12-11):** "these look real good.  The overlay works,  the shade idea you have really sets the lane.  your arrows are fine.  Approved!"  `tools/mocks/pressure_spike/mock.py` makes it (cloud only).
+
+- **Desktop:** the gauge sits on the stage's left boiler as its own pressure gauge; the four lanes take the middle 37.5% of the width over the troupe; "PRESSURE SPIKE" on the brass plaque.
+- **Phone:** the gauge sits on the top plaque, centered, with the arrow targets just under it; the lanes take 70% of the width; the troupe fills the bottom, so arrows rise out of the band.
+- **Smoky glass lanes** over the troupe, the gaps clear; Claudia's vector arrows (brass with a color per lane: left purple, down blue, up green, right orange), targets as brass outlines, the classic left, down, up, right order.
+- Still drafts: the hit words (Claudia: Steamy! for perfect, Hiss! for good, Clank! for a miss) and the steam puffs on hits.
+
+**The count-in and the vent sting (approved 2026-12-11):** made in ElevenLabs' sound effects model (`eleven_text_to_sound_v3`, which takes "steam locomotive whistle" literally): one short toot, placed by Claudia on the 4 count-in beats, and a long whistle blast with a steam release for a vent.  Three takes of each, about 15 credits; waiting on Nathan to download his picks.
+
 **Getting the jingles into the repo:** this cloud session's network settings block ElevenLabs' file host (`elevenlabsusercontent.com`), so Claudia cannot download a take.  Either Nathan downloads the takes he picks and uploads them in the chat, or he allows that host in claude.ai (Settings, Capabilities); a new chat picks the setting up.
 
 **Open (drafts, not decided):**
