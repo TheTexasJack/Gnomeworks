@@ -74,4 +74,5 @@ Everything that interrupts the normal tap-and-idle loop.  Built events are first
 | Event | Status | Where |
 | --- | --- | --- |
 | Packing Line (drag shelf items into boxes) | Ideas gathered, math pass first | [DESIGNS.md](DESIGNS.md#packing-line) |
+| Pressure Spike (the Engineer's 16 second arrow lane mini-game) | Designed 2026-12-11; build after the four other 1.0 producers | [DESIGNS.md](DESIGNS.md), "Pressure Spike" |
 | Gear Jam, Pest Patrol, Alchemy Cauldron, Bard Jam, Expeditions | Proposal ideas only | Jarrett's proposal doc |

@@ -471,6 +471,8 @@ Nathan's request, 2026-11-08.  **Queued behind the Packing Line.**  Nothing buil
 
 Requested by Jarrett, the game's owner, 2026-11-08.  **Queued behind the Packing Line, and after Bortho** (his failure sets off Bortho's breakdown).  Nothing built.  **For 1.0 he arrives first as a producer with a station animation; the mini-game stays future (Claudia's draft for every 1.0 producer):** see "The Engineer on the Shop Floor" at the end of this section.
 
+**Replaced (Nathan, 2026-12-11):** the valve turning below gives way to **Pressure Spike**, a 16 second arrow lane mini-game (see "Pressure Spike: the Engineer's mini-game" after this section).  Nathan: "Pipe turning is a old thing, and may slow things down in tapping."  The notes below stay as the history of Jarrett's request.
+
 **Jarrett's words, as relayed:** a **Gnome Engineer**, with a mini-game: **turn valves until heat dissipates.**
 
 **Decided (Nathan, 2026-11-08):**
@@ -580,6 +582,47 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - The boiler growing with more Engineers (Claudia's draft: an extra pipe at 10, a second gauge at 25; no art).
 - Whether the first seven stations get fuller animation too, so the floor does not show two styles.
 - Mara is also working on a fix of her own (Nathan, 2026-12-10: "I'll also have Mara work on it.").
+
+## Pressure Spike: the Engineer's mini-game (designed 2026-12-11)
+
+**Designed with Nathan 2026-12-11; nothing built.**  Build it after the four other 1.0 producers, as the last piece before presenting the game to Jarrett (Claudia's draft; Nathan, 2026-12-11: "your drafts are fine").  It replaces the valve turning in Jarrett's Gnome Engineer request (above).  "Pressure Spike" is a working name.
+
+**Nathan's words:**
+
+- "Pipe turning is a old thing, and may slow things down in tapping, how about a pressure game that's basically a simple DDR but WASD or arrow key push?  get the combos right, it drops, get it wrong, it raises  too high, lose gears/money"
+- "on the phone, we could just make the lane tapabble.  it's a tap game.  This would also be a good way to inject a small music element.  We craft 5 different gnome steam themed songs with toots, steam horns and other industrial sounds and in the background, everything pauses as the "dance foor" loads.  it'll just be the same panel we have already.  Then we just need the lines and art for  and a rising steam gage.  You craft the songs on ElevenLabs, with a missed sound.  I have some pan crashing sounds I recorded myself,  we could reuse those.  and the last pan crashing is massive, good if you just mess up.  Then it quickly resets.  We'd need the timing down.  So, it basically would take over the screen, all other events are on pause, you now play DDR for a minute or two and then back into it.  you'd still be tapping."
+- "I disagree that it's a piece of the sound band, but it IS a minigame.  your drafts are fine."  It is its own mini-game, separate from the sound band.
+- Length: "how about 16 seconds?"  Approved with Claudia's shape (Nathan: "your other drafts sound good").
+- How often: "instead of every one 4 to 8 minutes, lets make it every around 10 to 12 minutes."
+
+**How it plays (approved):**
+
+- **Scrolling arrow lanes, DDR style.**  On a phone the four lanes are tapped; on desktop the arrow keys and WASD work too (and the lanes still take taps or clicks).  Arrow keys must not scroll the page while it runs.
+- **It takes over the screen** in the full-screen panel the game already has (Claudia's reading: the hunt's panel; not yet confirmed by Nathan).  Every other event pauses through the existing pause mechanism (`shift(ms)`) while it plays; production keeps running.
+- **A warning first:** "Pressure rising!" with a Start button and a short countdown.  Ignored, the boiler vents on its own and nothing is lost (an event never takes from a player who could not see it).
+- **The shape, about 20 seconds on screen:** about 2 seconds of count-in toots (4 beats), 16 seconds of arrows (8 bars at 120 BPM, about 24 to 32 arrows), then an end sting: a big steam whistle when it vents, Nathan's massive pan crash when it blows.  Then it quickly resets and play goes back to tapping.
+- **The steam gauge:** starts around 70% and creeps up by itself; each hit drops it a little, each miss kicks it up and plays one of Nathan's small pan crashes.  At the top it blows early.  Under the red line at the end, it vents.
+- **Payout, in seconds of production:** vented, a bonus of about 30 seconds' worth; blown, a loss of about 20 seconds' worth, never below zero cogs.
+- **When:** about every 10 to 12 minutes (Nathan), from 10 Engineers owned (like Wild Magic at 10 Wizards), and only while the player is actively playing (the rule Bortho's breakdown uses).  Never in the Shipping view; pause freezes it.
+- **Kids:** wide hit windows, so a 6-year-old can do it.  An audio delay setting, since Bluetooth headphones lag.
+- **Calm motion:** the arrows scroll, so under Calm it skips and the boiler vents with no loss.
+- **Size:** the jingles load only when it fires (about 200 to 300 KB each).
+
+**What it needs:**
+
+- **5 jingles,** gnome steam themed (toots, steam horns, industrial sounds), made by Claudia on ElevenLabs at a set tempo (Nathan's call, 2026-12-11; the first use of ElevenLabs for Gnomeworks).  Check ElevenLabs' music license for a public game on Nathan's plan, and the shortest song it will make (if it will not go as short as about 18 seconds, make a longer one and trim it on a bar line).
+- **Step charts,** one per jingle: made from a beat analysis of each jingle on its known tempo grid ("We'd need the timing down").
+- **Nathan's pan crash recordings:** the small ones for misses, the massive one for a blowout.  Waiting on Nathan to send them.
+- **Lanes and arrows:** simple shapes Claudia draws as vector art.
+- **The gauge:** Mara's gauge from the Engineer's boiler sheet (`tools/mocks/engineer_rig/parts/boiler_wheel_steam.png`), with the needle drawn in code, the way the rig draws it.
+
+**Open (drafts, not decided):**
+
+- Whether more Engineers make it come sooner (Claudia's earlier draft did; Nathan set about every 10 to 12 minutes).
+- More arrows with more Engineers (eighth notes in place of quarter notes) in the same 16 seconds.
+- Once Bortho exists, a blowout could set off his breakdown, Jarrett's original chain.
+
+**Events for the other producers (Claudia's drafts 2026-12-11, not approved):** Bortho's breakdown (his cog match, a full mini-game); the Moonsmith's falling moon shards, the Shroom Farmer's pests (Pest Patrol), and the Airship Captain's dropped crates (light tap events); the Golem Pilot with Expeditions and the Gnome Bard with Bard Jam (full).  Claudia's pick: only Pressure Spike for 1.0, the rest after 1.0 with their producers.  The existing crew has 3 events across 7 (Wild Magic, Clone Attack, the hunt), so not every producer needs one, and each new event adds to the rush a returning player finds.
 
 ## The sound band (after 1.0)
 

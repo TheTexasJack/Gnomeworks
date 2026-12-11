@@ -6,7 +6,7 @@ For a fresh session picking up Gnomeworks.  Rewritten 2026-11-22, new-thread not
 
 Claude.ai does not carry GitHub access from one thread to the next, so each new thread needs Nathan's permission in his first message.  Nathan pastes this to open a thread:
 
-    Claudia, new thread for Gnomeworks.  You have permission to read and write the Gnomeworks GitHub repo (TheTexasJack/Gnomeworks).  Read CLAUDE.md, docs/HANDOFF.md, and docs/TASKS.md.  We're picking up with the Gnome Engineer: HANDOFF's "Tomorrow" list, step 1.
+    Claudia, new thread for Gnomeworks.  You have permission to read and write the Gnomeworks GitHub repo (TheTexasJack/Gnomeworks).  Read CLAUDE.md, docs/HANDOFF.md, and docs/TASKS.md.  We're picking up with HANDOFF's "Tomorrow" list.
 
 Claudia keeps this block current and points to it when a thread is winding down.
 
@@ -113,6 +113,7 @@ Everything is pushed and draft.119 is live.  Nothing is half done.  The next ste
 4. ~~**Work order P2, the Gnome Engineer.**~~  **Built by Claude Code (draft.120) and reviewed by Claudia, 2026-12-11.**  He is live: shop entry, x2 line, slot 7 with his loop, the hiss, Stats, and plates that shrink to fit.  At 25 to 50 Engineers he makes about three quarters of gnome output, the shape Nathan approved in P1.  Nathan's listen (2026-12-11): the hiss is not heard among the crew's sounds; measured, the chatter budget lets it through about 1 time in 3 and it is the quietest sound on the floor.  Left as is for 1.0; the sound band is slated for after 1.0 (DESIGNS.md, "The sound band").  Mara's badge is not used (DESIGNS.md, "The badge"); Nathan is sending a blank gear circle for every new producer's badge, and the Engineer's stand-in is rebuilt on it.
 5. **The eval of the Engineer pilot** (Nathan, 2026-12-11: "we will do an eval after the push.").
 6. Then the other four producers (which four is Nathan's call), each down the **Animation Parts Pipeline** in CommandCenter (`docs/ANIMATION-PARTS.md`, v0.1, approved 2026-12-11; paper doll animation only, 3D is a future topic).
+7. **Pressure Spike,** the Engineer's 16 second arrow lane mini-game (designed with Nathan 2026-12-11; DESIGNS.md, "Pressure Spike"), built after the four producers as the last piece before presenting to Jarrett.  Waiting on Nathan's pan crash recordings.
 
 Still parked and not for tomorrow unless Nathan says so: Mara's own fix of the animation, the hat lip fix, the phone tests.
 
