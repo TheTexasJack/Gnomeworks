@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-10, at v0.2.0-draft.118 (3f, built).  Gnafrica is live for testers behind `?ship=1`.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-10, at v0.2.0-draft.118 (3f, reviewed).  Gnafrica is live for testers behind `?ship=1`.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
