@@ -90,7 +90,9 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
 - **Open, Claudia's drafts waiting on Nathan:**
     - Producers go in as plain producers for 1.0 (art, price, rate, upgrades, a station).  Their mini-games (Bortho's cog match, the Engineer's valves, and the rest) come later.
     - Which six fill the six empty stations.  There are seven candidates (see TASKS, Proposal backlog).
-    - Which regions bring which producer.  With all ten regions in, DESIGNS.md's plan works as written (the Moonsmith comes with Gnonmoon, last); only that pairing is set.
+    - ~~Which regions bring which producer.~~  **Settled (Nathan, 2026-12-10):** producers come from their regions in lore only; in the game they unlock and sell on a cog cost like the first six, with no tie to the Packing Line.  So the producers do not wait on regions 4 to 10.
+    - **Animation (Nathan, 2026-12-10):** he can now make fuller animations with Mara (proven in his other games), within ChatGPT's limited use.  The new producers may get richer animation than the first six' squish and boing; the first six can be animated more later.
+    - **Correction (Claudia, 2026-12-10):** the Shop Floor has 5 empty stations (slots 7 to 11), not 6; the Megagnome took slot 6.
 
 ## Start here, new thread (Claudia, 2026-12-10)
 
