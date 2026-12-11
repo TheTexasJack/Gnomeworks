@@ -1,7 +1,7 @@
 # Work order: Producers P1, upgrade lines for the Necromancer, Cloner, and Matryoshka (v0.1)
 
-**Status:** Draft (the plan and prices are approved; the twelve upgrade names and lines below are Claudia's drafts, waiting on Nathan)
-**Written by:** Claudia, 2026-12-10, from the balance talk.  **Approved by:** (waiting)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-10, from the balance talk.  **Approved by:** Nathan, 2026-12-10 ("Approved.")
 **Model:** Opus 5.5
 
 ## Goal
@@ -18,7 +18,7 @@ Give the Gnome Necromancer, the Gnome Cloner, and the Matryoshka Gnome a four-st
 
 ## The lines
 
-Prices and unlock counts are approved.  **Names and description lines are Claudia's drafts.**
+Prices, unlock counts, names, and description lines are all approved (the names and lines were Claudia's drafts; Nathan, 2026-12-10: "Approved.").
 
 | Gnome (base price) | Own | Price | Name | Line |
 |---|---|---|---|---|
