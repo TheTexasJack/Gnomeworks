@@ -675,6 +675,8 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 **Preview v0.1 (2026-12-11):** song 1 autoplayed on the approved desktop layout with its draft chart.  Nathan: "the video shows a good timing and the beats were spot on.  good job!"
 
+**How it starts (Nathan's idea, 2026-12-11; replaces the "Pressure rising!" card):** "we should have a Pressure! flash just above the engineer, in red,  they press it, it goes to the mini game, then everything else kicks off.  put a smaller yellow "Vent It!" under it and they press that and skips the game.  No back ground on these, just floating, pulsing words with exclamation points."  Float time: "15 seconds on the float to keep the flow of the game going."  Claudia's adjustments, approved ("all your other drafts approved"): on The Machine the words float above the Engineer's badge in the crew strip; a thick dark outline and a soft glow in place of a background; at least 44 px tall on a phone; the how-to moves onto the stage during the count-in; other events wait while the words float.
+
 **The game's sound, as baked (Claudia, 2026-12-11; tools in `tools/mocks/pressure_spike/`):**
 
 - **Songs (`songs.py`):** each 19.0 s: the count-in toots on 0.0, 0.5, 1.0, and 1.5 s (toot_c), beat 1 at exactly 2.0 s, 8 bars (32 beats at 120 BPM), then 2 beats of ring-out with a fade.  All at -16 LUFS, 112 kbps mp3, 260 KB each.  Every song lands within 4 ms of its beat grid.
