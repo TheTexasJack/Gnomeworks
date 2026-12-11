@@ -1,6 +1,6 @@
 # Work order: Producers P1, upgrade lines for the Necromancer, Cloner, and Matryoshka (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-10, v0.2.0-draft.119; reviewed by Claudia 2026-12-10)
 **Written by:** Claudia, 2026-12-10, from the balance talk.  **Approved by:** Nathan, 2026-12-10 ("Approved.")
 **Model:** Opus 5.5
 
@@ -129,3 +129,19 @@ Twelve new upgrades make the Necromancer, the Cloner, and the Matryoshka worth b
 **Changed**
 - The Wizard is still the strongest gnome, but he no longer makes the others pointless.  Nothing about the Wizard, the Tiny Gnome, or the Warrior changed.
 ```
+
+## Review (Claudia, 2026-12-10)
+
+**Passes.**  The twelve upgrades are in `js/config.js` as approved, no game code changed, and nothing about the Wizard, Tiny Gnome, or Warrior moved.  Targeted cloud run `ONLY=lines`: all clear.  The release note is 999 characters with no em dashes.
+
+**The flag (55% against "roughly three quarters") is real, and the estimate in this order was mine and was too simple.**  Two things it left out:
+
+1. **When the Wizard's last upgrade lands.**  The table's "50 Wizards" column is read as the 50th Wizard is bought, before Perpetual Pirouette (30B, unlocks at 50).  With the end counts from the Result (Matryoshka 61, Wizard 50) and every upgrade owned, `rates()` gives the Wizard 71.2% and the Matryoshka 24.2%.  Without Pirouette it gives 55.3% and 37.6%, the table's numbers.
+2. **The Wizard's aura.**  "Not the Cog, But You" adds up to 50% to every gnome but the Wizard, so the upgraded middle gnomes get more from it than the estimate counted.
+
+So the Wizard ends near three quarters, and for most of the run he sits between 50% and 61% with the Matryoshka at 30% to 40%.  That is closer to what Nathan asked for ("no reason to spend on them") than the estimate was.  No change proposed.
+
+**For Nathan to know:**
+- The run to Perpetual Pirouette is about 45 minutes shorter in the simulation (3 h 06 m to 2 h 21 m).  The Engineer and the producers after him add game past that point.
+- On desktop, Bigger Vat's and Copy of a Copy's lines leave "x2." alone on the second line.  It fits; it is cosmetic.  Left as is unless Nathan wants it changed.
+- `tools/pacing.js` is the tool to run for every producer added from here on.

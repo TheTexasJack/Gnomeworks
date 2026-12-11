@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-10, at v0.2.0-draft.119 (P1, built, waiting on review).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer pilot is accepted as a preview.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-10, at v0.2.0-draft.119 (P1, reviewed).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer pilot is accepted as a preview.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -31,7 +31,7 @@ Last updated 2026-12-10, at v0.2.0-draft.119 (P1, built, waiting on review).  Gn
     - [x] Producers unlock and sell on a cog cost like the first six; the region tie is lore only (Nathan, 2026-12-10).
     - [x] The pilot, the Gnome Engineer: his station's key poses and 5 second loop accepted as a cut-out puppet preview (Nathan, 2026-12-10: "This one is good." and "that looks acceptable.").  DESIGNS.md, "The Engineer on the Shop Floor"; `tools/mocks/engineer_rig/`.  Nothing is in the game yet.
     - [ ] The Engineer at game size on the real Shop Floor, beside the first seven.
-    - [x] Work order P1 (draft.119): x2 upgrade lines for the Necromancer, Cloner, and Matryoshka, so the Wizard stops overwhelming them (approved by Nathan, 2026-12-10, names and all).  Built by Claude Code 2026-12-10, with `tools/pacing.js` and the pacing table in its Result; waiting on Claudia's review.  `docs/requests/2026-12-10-producers-p1-upgrade-lines.md`.
+    - [x] Work order P1 (draft.119): x2 upgrade lines for the Necromancer, Cloner, and Matryoshka, so the Wizard stops overwhelming them (approved by Nathan, 2026-12-10, names and all).  Built by Claude Code 2026-12-10, with `tools/pacing.js` and the pacing table in its Result; reviewed by Claudia 2026-12-10.  `docs/requests/2026-12-10-producers-p1-upgrade-lines.md`.
     - [x] The Engineer's name and numbers (Nathan, 2026-12-10): Gnome Engineer, 20M, 7,500 clicks per second, unlock at 12.5M cogs seen, x2 line at 250M, 2.5B, 30B, 375B.
     - [ ] The Engineer's description line, his four upgrade names, and his slot.
     - [ ] How the puppet plays in the game, with its Calm motion version and the Shipping view rest; then the work order.
