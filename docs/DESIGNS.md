@@ -756,13 +756,13 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 - **The 1.0 tap:** "we can put a temp message that says "it's working ok!" so they know in the future, it won't be."
 - **Rube Goldberg (Nathan, 2026-12-11):** "It doesn't have to be ALL clockwork.  We can make it a rube goldberg clockwork."  Claudia's reading: Bortho stays full mechanical, and the cabinet behind him is a clockwork Rube Goldberg contraption.  Then: "I don't think it needs to be a chain.  just a cabinet to click, , like the boiler."  So the cabinet has the Rube Goldberg clockwork look, painted on, with no moving chain; it is a tap target like the boiler.
 
-**Claudia's drafts from those (not approved):**
+**Claudia's drafts from those (approved by Nathan 2026-12-11 with beat sheet v0.4):**
 
 - **The cabinet:** a tall clockwork cabinet standing behind him in his station, a tap target like the boiler.  In his loop he slots the cog into it and it puffs; no gear train on the floor.
 - **The 1.0 tap on the cabinet:** a rattle, a small puff, and floating words "It's working ok!" in the Pressure words' style (outline, glow, no background).  Real taps only.
 - **After 1.0:** the cabinet becomes the door to his cog match, and possibly the third secret (a tap order that opens it, Diagon Alley style).
 
-**Beat sheet v0.4 (draft), 3 s, facing screen-right, slot 10:**
+**Beat sheet v0.4, 3 s, facing screen-right, slot 10 (approved by Nathan 2026-12-11, with the cabinet drafts: "approved"):**
 
 | Time | Beat | What reads at 65 px |
 | --- | --- | --- |
@@ -770,7 +770,7 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 | 0.8 to 2.0 s | He lifts a cog over his head with both arms and slots it into the cabinet | A big bright brass cog, a clear up and down |
 | 2.0 to 3.0 s | A small puff from the cabinet and his eye lenses flash; back to rest | The puff and the eye flash |
 
-**Parts for his Mara request:** the body with no arms (full mechanical, hatless head so seasonal hats fit), each arm in two pieces with round caps (near is his right, far is his left), open and gripping hands for each, the wind-up key, the cog, the cabinet (one piece, a Rube Goldberg clockwork look painted on, nothing moving), a puff, the eye lenses lit and unlit.
+**His Mara request:** `docs/art-style/briefs/bortho-parts-v0.1.md` (two sheets, ready to paste).  **Parts:** the body with no arms (full mechanical, hatless head so seasonal hats fit), each arm in two pieces with round caps (near is his right, far is his left), open and gripping hands for each, the wind-up key, the cog, the cabinet (one piece, a Rube Goldberg clockwork look painted on, nothing moving), a puff, the eye lenses lit and unlit.
 
 **Parts each needs (for the Mara requests):**
 
