@@ -1,4 +1,4 @@
-# Eval: the Gnome Engineer pilot (v0.1, Draft)
+# Eval: the Gnome Engineer pilot (v0.2, Draft)
 
 **Status:** Claudia's draft, 2026-12-11, waiting on Nathan.  Nathan asked for it (2026-12-11): "we will do an eval after the push."  It covers the Engineer from his station draft to the boiler taps (draft.120 to draft.123), what the paper doll method cost and gave, and what the other four producers keep or change.  The lessons themselves already live in CommandCenter's `docs/ANIMATION-PARTS.md` (v0.1) and `tools/mocks/engineer_rig/README.md`; this doc does not repeat them.
 
@@ -24,7 +24,7 @@ Claude Code's build time was 22 to 34 minutes an order; everything else was desi
 
 ## What it cost
 
-- **Mara's work that was not used:** the 100-frame animation (near arm drawn as a left arm, could not be patched, about 3.7 MB as game art), the extra arm pose atlas ("Those are not it either."), and the badge ("like a cursed gnomish DALI").  Three of her deliveries, all of them finished pictures.
+- **Mara's work that was not used:** the 100-frame animation (near arm drawn as a left arm, could not be patched, about 3.7 MB as game art), the extra arm pose atlas ("Those are not it either."), and the badge ("like a cursed gnomish DALI").  Three of her deliveries, all of them finished pictures.  **Her usage (Nathan, 2026-12-11):** "ON the second generation to try and fix it, i ran out of usage.  That means with about 100 and a few more frames, we get one run."  One animation run is a whole usage window, so a wrong one costs the day.
 - **Claudia's wrong tries:** two on the near arm (too small, then the wrong sheet) and one that put the right-arm art on the far side ("you just inverted the problem!").  All three were handedness or scale, and all three would have been caught by the intake checklist that now exists.
 - **ElevenLabs credits** for Pressure Spike's songs: five test rounds of two takes at about 139 credits a take before the folk take landed, then the four new styles.  The prompt lessons are in DESIGNS.md, so the next music job skips most of that.
 
@@ -38,7 +38,7 @@ Claude Code's build time was 22 to 34 minutes an order; everything else was desi
 
 ## What the other four keep
 
-1. **Parts, never frames.**  Every art request to Mara uses the pipeline's spec: separate parts with space around them, real transparency, arms in two pieces with round caps, handedness named, props separate.  Nathan: "Astra can generate animation frames, but we need bits."
+1. **Parts, never an animation run.**  Every request to Mara opens with "don't animate it, just create the frames" (Nathan, 2026-12-11), the pipeline's spec: separate parts with space around them, real transparency, arms in two pieces with round caps, handedness named, props separate.  Nathan: "Astra can generate animation frames, but we need bits."
 2. **The intake checklist before any pose,** with every hand checked up close before Nathan sees a picture.
 3. **The floor test in the real game** at game size before the bake.
 4. **One work order per producer,** like P2: shop entry and x2 line, station and loop, Stats, the pacing table from `node tools/pacing.js`, and the speed check.
