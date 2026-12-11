@@ -28,7 +28,7 @@ PIECES = {
     'hd_l_open': ((1652, 787, 1952, 988), (42, 100), (200, 100)),
     'hd_l_grip': ((2171, 813, 2413, 993), (40, 90), (170, 90)),
 }
-ARM_SCALE = 0.97            # Mara's arms run long; this keeps a hanging hand above his boots and lets him lift the cog overhead
+ARM_SCALE = 0.80            # Mara's arms run long; at rest they stay this length (Nathan approved the rest pose at 2026-12-11 17:01)
 NEAR_SHOULDER = (131, 542)  # body pixels: the socket Mara drew
 FAR_SHOULDER = (420, 560)   # hidden behind his beard and chest
 KEY_SOCKET = (47, 707)      # body pixels: the ring low on his back
@@ -55,12 +55,44 @@ def length(name):
     _, (px, py), (cx, cy) = PIECES[name]
     return math.hypot(cx - px, cy - py) * ARM_SCALE
 
-def draw_arm(canvas, at, names, angs):
+def spring(canvas, a, b, width, coils=None):
+    """A brass coil spring from point a to point b (Nathan, 2026-12-11: "we could add a little spring for the
+    telescoping arm").  Drawn at 4x and shrunk, with a dark outline like Mara's pieces."""
+    from PIL import ImageDraw
+    L = math.hypot(b[0] - a[0], b[1] - a[1])
+    if L < 4:
+        return
+    S = 4
+    w, h = round(L * S) + 8 * S, round(width * S) + 8 * S
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    n = coils or max(3, round(L / (width * 0.55)))
+    pts = []
+    for i in range(n * 12 + 1):
+        u = i / (n * 12)
+        pts.append((4 * S + u * L * S, h / 2 + math.sin(u * n * 2 * math.pi) * (width * S / 2 - 2 * S)))
+    d.line(pts, fill=(58, 30, 12, 255), width=round(width * S * 0.30), joint='curve')
+    d.line(pts, fill=(214, 160, 46, 255), width=round(width * S * 0.19), joint='curve')
+    d.line([(x, y - width * S * 0.03) for x, y in pts], fill=(255, 226, 120, 255), width=max(1, round(width * S * 0.04)))
+    im = im.resize((w // S, h // S), Image.LANCZOS)
+    ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    pad = int(2 * max(im.size)) + 4
+    c = Image.new('RGBA', (pad, pad), (0, 0, 0, 0))
+    c.alpha_composite(im, (round(pad / 2 - 4), round(pad / 2 - im.height / 2)))
+    r = c.rotate(-ang, resample=Image.BICUBIC, center=(pad / 2, pad / 2))
+    canvas.alpha_composite(r, (round(a[0] - pad / 2), round(a[1] - pad / 2)))
+
+def draw_arm(canvas, at, names, angs, stretch=0):
     """Draw a chain from the shoulder; each later piece on top (the forearm over the upper arm at the elbow,
-    the hand over the forearm at the wrist).  Returns every joint point."""
+    the hand over the forearm at the wrist).  stretch (px) slides the forearm out from the elbow along its own
+    line, with a spring in the gap (the telescoping arm).  Returns every joint point."""
     x, y = at
     pts = [(x, y)]
-    for n, ang in zip(names, angs):
+    for i, (n, ang) in enumerate(zip(names, angs)):
+        if i == 1 and stretch > 0:
+            a = math.radians(ang)
+            nx, ny = x + stretch * math.cos(a), y + stretch * math.sin(a)
+            spring(canvas, (x, y), (nx, ny), 60 * ARM_SCALE)
+            x, y = nx, ny
         r, c, (dx, dy) = _piece(n, ang)
         canvas.alpha_composite(r, (round(x - c), round(y - c)))
         x, y = x + dx, y + dy
@@ -83,6 +115,11 @@ def ik(shoulder, target, l1, l2, elbow_back=True):
     if elbow_back and ex2 < ex:
         up = alt; ex, ey = ex2, shoulder[1] + l1 * math.sin(alt); fo = math.atan2(target[1] - ey, target[0] - ex)
     return math.degrees(up), math.degrees(fo)
+
+def reach_stretch(shoulder, target, up, fo, bend=0.88):
+    """How far the forearm must telescope out so the wrist reaches target with the elbow still a little bent."""
+    d = math.hypot(target[0] - shoulder[0], target[1] - shoulder[1])
+    return max(0.0, d / bend - length(up) - length(fo))
 
 def key_image(turn):
     """The key seen from his side: only the bow, the collar and a stub of shaft show.  turn is degrees about the
@@ -111,11 +148,12 @@ def render(pose):
     # far arm, behind the body
     fh = 'hd_l_' + pose.get('far_hand', 'open')
     if 'far_target' in pose:
-        a1, a2 = ik(O(FAR_SHOULDER), O(pose['far_target']), length('up_l'), length('fo_l'))
+        fs = reach_stretch(O(FAR_SHOULDER), O(pose['far_target']), 'up_l', 'fo_l')
+        a1, a2 = ik(O(FAR_SHOULDER), O(pose['far_target']), length('up_l'), length('fo_l') + fs)
         fang = (a1, a2, pose.get('far_hand_ang', a2))
     else:
-        fang = pose['far']
-    joints['far'] = draw_arm(img, O(FAR_SHOULDER), ['up_l', 'fo_l', fh], fang)
+        fang, fs = pose['far'], pose.get('far_stretch', 0)
+    joints['far'] = draw_arm(img, O(FAR_SHOULDER), ['up_l', 'fo_l', fh], fang, fs)
     # the key in his socket, behind the body
     k = key_image(pose.get('key_turn', 0))
     ks = O(KEY_SOCKET)
@@ -128,11 +166,12 @@ def render(pose):
         img.alpha_composite(c, (round(p[0] - 165), round(p[1] - 165)))
     nh = 'hd_r_' + pose.get('near_hand', 'open')
     if 'near_target' in pose:
-        a1, a2 = ik(O(NEAR_SHOULDER), O(pose['near_target']), length('up_r'), length('fo_r'))
+        ns = reach_stretch(O(NEAR_SHOULDER), O(pose['near_target']), 'up_r', 'fo_r')
+        a1, a2 = ik(O(NEAR_SHOULDER), O(pose['near_target']), length('up_r'), length('fo_r') + ns)
         nang = (a1, a2, pose.get('near_hand_ang', a2))
     else:
-        nang = pose['near']
-    joints['near'] = draw_arm(img, O(NEAR_SHOULDER), ['up_r', 'fo_r', nh], nang)
+        nang, ns = pose['near'], pose.get('near_stretch', 0)
+    joints['near'] = draw_arm(img, O(NEAR_SHOULDER), ['up_r', 'fo_r', nh], nang, ns)
     if pose.get('puff'):
         f = pose['puff']
         pf = PUFF.resize((round(PUFF.width * (0.8 + 0.6 * f)), round(PUFF.height * (0.8 + 0.6 * f))), Image.LANCZOS)
@@ -142,4 +181,4 @@ def render(pose):
         img.alpha_composite(pf, (round(fx - pf.width / 2), round(fy - pf.height - 60 * f)))
     return img, joints, {'funnel': (cx + FUNNEL[0], floor - ch + FUNNEL[1]), 'origin': (bx, by)}
 
-REST = {'near': (112, 38, 60), 'far': (106, 44, 62), 'near_hand': 'open', 'far_hand': 'open'}
+REST = {'near': (100, 78, 85), 'far': (98, 80, 85), 'near_hand': 'open', 'far_hand': 'open'}

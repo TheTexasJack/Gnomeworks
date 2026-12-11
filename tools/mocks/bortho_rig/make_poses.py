@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import rig
 from PIL import Image, ImageDraw
-VERSION = 'v0.1'
+VERSION = 'v0.2'
 P = dict(rig.REST)
 POSES = [
     ('1 Rest', dict(P)),
@@ -38,5 +38,5 @@ for name, t in tiles:
 x = 10
 for name, c in hands:
     out.paste(c, (x, 640)); d.text((x, 620), name, fill=(255, 226, 120)); x += 210
-d.text((10, out.height - 26), 'Bortho key poses ' + VERSION + ' (rig v0.1; still frames, the motion is ticked and jerky)', fill=(255, 226, 120))
+d.text((10, out.height - 26), 'Bortho key poses ' + VERSION + ' (rig v0.2, telescoping arms; still frames, the motion is ticked and jerky)', fill=(255, 226, 120))
 out.save(sys.argv[1] if len(sys.argv) > 1 else 'tools/out/bortho-key-poses-' + VERSION + '.png'); print(out.size)
