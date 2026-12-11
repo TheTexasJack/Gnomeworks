@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.120 (P2, the Gnome Engineer, built by Claude Code and reviewed by Claudia).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.121 (P3, Pressure Spike, built by Claude Code, waiting on Claudia's review).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -39,7 +39,8 @@ Last updated 2026-12-11, at v0.2.0-draft.120 (P2, the Gnome Engineer, built by C
     - [ ] The eval of the Engineer pilot after P2 (Nathan, 2026-12-11: "we will do an eval after the push.").
     - [x] Pressure Spike designed (Nathan, 2026-12-11): the Engineer's 16 second arrow lane mini-game, about every 10 to 12 minutes from 10 Engineers.  DESIGNS.md, "Pressure Spike."
     - [x] Pressure Spike's art and sound (2026-12-11): the stage and five troupes (Mara, through Nathan), five songs (ElevenLabs), the count-in toot and vent whistle (ElevenLabs sound effects), Nathan's pan crashes; the layout (mock v0.2), the preview's timing, and the sound picks approved; everything baked and committed.
-    - [ ] Work order P3 v0.2, Pressure Spike (`docs/requests/2026-12-11-pressure-spike-p3.md`): approved by Nathan 2026-12-11 ("Approved."), handed to Claude Code.  Needs: 5 jingles on ElevenLabs (Claudia; check the license and the shortest length), step charts, Nathan's pan crash recordings (waiting on Nathan), lanes and arrows (Claudia, vector), the gauge from Mara's boiler sheet.
+    - [x] Work order P3 v0.2, Pressure Spike (`docs/requests/2026-12-11-pressure-spike-p3.md`): approved by Nathan 2026-12-11 ("Approved."), built by Claude Code (draft.121, 2026-12-11).
+    - [ ] Claudia's review of P3, then a tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
     - [ ] After 1.0: the sound band (Nathan, 2026-12-11: "slate a sound "band" fix for after 1").  Structured floor sounds in place of the random chatter budget; the Engineer's hiss is rarely heard until then (DESIGNS.md, "The sound band").
     - [ ] Optional, only if anyone minds: wider phone plates so long names like "Matryoshka ×55" keep full size (P2 review).

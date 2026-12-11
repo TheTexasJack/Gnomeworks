@@ -3511,7 +3511,7 @@ async function boxesCheck(page, errors, name) {
 }
 
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines engineer) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// tabs sideways lines engineer pressure) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
 // every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
 // basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -4144,6 +4144,257 @@ async function engineerCheck(browser, errors) {
   console.log('engineer: shop at 12.5M and not before, slot 7 and his plate, the loop shows and starts over, paused rest, Calm stills only, line at 5/15/30/50 x16 on Engineers only, Stats row, old save, plates fit');
 }
 
+// Pressure Spike (P3), at 1400 x 900 (over http: the song decoded on the AudioContext) and 390 x 844 on touch (opened
+// from disk: the song on an <audio> element): its files load with no 404; from the debug button the words float above
+// the Engineer on the Shop Floor and above his badge on The Machine (each at least 44 px tall on the phone), and
+// Pressure! opens the stage; the stage box, its four lanes, the targets, and the gauge sit inside the screen; a perfect
+// run (keys on the chart's beat times on desktop with a pause in the middle, two-finger lane taps on the phone) vents it
+// and pays the bonus; other event timers do not move while it is open; a run with no presses blows it, cogs never go
+// below zero, and the blowout sound is asked for; Vent It! and the float's timeout cost nothing; the Shipping view
+// holds the float (desktop); Calm motion skips it; presence (a due spike waits for a recent real tap); the shuffle bag;
+// the Stats rows; an old save.  The phone run reports its worst frame.
+async function pressureCheck(browser, errors) {
+  const fail = m => errors.push('pressure: ' + m);
+  const srv = await serveRoot(), HTTP = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const inside = (r, vw, vh) => r && r.x >= -1 && r.y >= -1 && r.x + r.width <= vw + 1 && r.y + r.height <= vh + 1;
+  try {
+    for (const [name, viewport, touch, base] of [['desktop', { width: 1400, height: 900 }, false, HTTP], ['phone', { width: 390, height: 844 }, true, URL]]) {
+      const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      page.on('pageerror', e => fail(`${name} page error: ${e.message}`));
+      page.on('console', m => { if (m.type() === 'error') fail(`${name} console: ${m.text()}`); });
+      page.on('requestfailed', r => { const why = (r.failure() && r.failure().errorText) || '?'; if (why !== 'net::ERR_ABORTED') fail(`${name} missing file: ${r.url()} [${why}]`); });
+      page.on('response', r => { if (r.status() >= 400) fail(`${name} ${r.status()}: ${r.url()}`); });
+      await page.goto(base + '?debug=1&ship=1');
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); });
+      const dbg = () => page.evaluate(() => GW.pressure.debug());
+      const tapAt = async (x, y) => { if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
+      const tapSel = async sel => { const b = await page.locator(sel).boundingBox(); await tapAt(b.x + b.width / 2, b.y + b.height / 2); };
+      const machine = await page.locator('#machine').boundingBox();
+      for (let i = 0; i < 5; i++) { await tapAt(machine.x + machine.width * 0.2, machine.y + machine.height * 0.45); await page.waitForTimeout(40); }   // real taps: the player is here
+
+      // Unlock: 9 Engineers keep it off, 10 set its timer (10 to 12 minutes).
+      const unlock = await page.evaluate(async () => {
+        const s = GW.game.s; s.cogs = 1e12; s.cogsSeen = 1e12;
+        GW.CONFIG.producers.forEach(p => { if (p.id !== 'engineer') for (let i = 0; i < 12; i++) GW.econ.buy(s, 'producer', p.id); });
+        s.oneTime.wiz_wild = true;
+        for (let i = 0; i < 9; i++) GW.econ.buy(s, 'producer', 'engineer');
+        await new Promise(r => setTimeout(r, 300));
+        const at9 = s.pressure.due;
+        GW.econ.buy(s, 'producer', 'engineer');
+        await new Promise(r => setTimeout(r, 300));
+        return { at9, at10: s.pressure.due };
+      });
+      if (unlock.at9 !== null) fail(`${name}: due ${unlock.at9} with 9 Engineers`);
+      if (!(unlock.at10 >= 595 && unlock.at10 <= 720)) fail(`${name}: due in ${unlock.at10} s at 10 Engineers, wanted 600 to 720`);
+
+      // Presence: a due spike waits for a real tap within the window, then floats.
+      await page.evaluate(() => { GW.CONFIG.pressure.presenceSeconds = 0.001; GW.game.s.pressure.due = 0; });
+      await page.waitForTimeout(500);
+      if ((await dbg()).float) fail(`${name}: the words floated with no recent tap`);
+      await page.evaluate(() => { GW.CONFIG.pressure.presenceSeconds = 120; });
+      await page.waitForTimeout(300);
+      if (!(await dbg()).float) fail(`${name}: a due spike did not float for a present player`);
+      await tapSel('.pz-word-vent');
+      await page.waitForTimeout(200);
+
+      // The words above the Engineer: his station on the Shop Floor, his badge on The Machine.
+      const wordsAt = view => page.evaluate(v => {
+        const box = q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+        const him = v === 'floor' ? document.querySelectorAll('#floor .station')[GW.CONFIG.floor.stations.engineer.slot].getBoundingClientRect() : document.querySelector('#crew .crew-engineer').getBoundingClientRect();
+        return { p: box('.pz-word-pressure'), v: box('.pz-word-vent'), him: { x: him.x, y: him.y, width: him.width, height: him.height }, shown: !document.querySelector('.pz-float').hidden };
+      }, view);
+      const wordsOk = (w, where) => {
+        if (!w.shown) { fail(`${name} ${where}: the words are hidden`); return; }
+        const bottom = Math.max(w.p.y + w.p.height, w.v.y + w.v.height), cx = w.p.x + w.p.width / 2, hx = w.him.x + w.him.width / 2;
+        if (bottom > w.him.y + 2 || bottom < w.him.y - 40) fail(`${name} ${where}: the words end at ${bottom.toFixed(0)}, his top is ${w.him.y.toFixed(0)}`);
+        if (Math.abs(cx - hx) > w.p.width / 2 + w.him.width / 2) fail(`${name} ${where}: the words (center ${cx.toFixed(0)}) are not over him (${hx.toFixed(0)})`);
+        if (w.v.y + w.v.height / 2 < w.p.y + w.p.height) fail(`${name} ${where}: Vent It! is not under Pressure!`);
+        if (touch && (w.p.height < 44 || w.v.height < 44)) fail(`${name} ${where}: words ${w.p.height.toFixed(0)} and ${w.v.height.toFixed(0)} px tall, wanted 44`);
+        if (!inside(w.p, viewport.width, 1e6) || !inside(w.v, viewport.width, 1e6)) fail(`${name} ${where}: the words run off the screen's side`);
+      };
+      await page.click('[data-view="floor"]');
+      await page.waitForTimeout(400);
+      await page.click('.debug-bar button:has-text("Pressure Spike")');
+      await page.waitForTimeout(500);
+      const floorW = await wordsAt('floor');
+      wordsOk(floorW, 'Shop Floor');
+      if (name === 'phone') { await page.evaluate(() => document.querySelector('.pz-float button').scrollIntoView({ block: 'center' })); await page.waitForTimeout(200); await page.screenshot({ path: path.join(OUT, 'pressure-float-floor-phone.png') }); }
+      // Vent It!: nothing gained or lost, no stage.
+      const st0 = await page.evaluate(() => ({ c: GW.game.s.cogs, v: GW.game.s.stats.pressureVented || 0, b: GW.game.s.stats.pressureBlown || 0 }));
+      await tapSel('.pz-word-vent');
+      await page.waitForTimeout(250);
+      const st1 = await page.evaluate(() => ({ c: GW.game.s.cogs, v: GW.game.s.stats.pressureVented || 0, b: GW.game.s.stats.pressureBlown || 0, stage: !!document.querySelector('.pz'), due: GW.game.s.pressure.due }));
+      if (st1.stage || (await dbg()).float) fail(`${name}: Vent It! left the words or opened the stage`);
+      if (st1.c < st0.c || st1.v !== st0.v || st1.b !== st0.b) fail(`${name}: Vent It! changed cogs or stats ${JSON.stringify(st0)} -> ${JSON.stringify(st1)}`);
+      if (!(st1.due >= 595)) fail(`${name}: after Vent It! the next spike is due in ${st1.due} s`);
+      // The timeout (float shortened to 2 s for the test): vents on its own, nothing lost.
+      await page.evaluate(() => { GW.CONFIG.pressure.floatSeconds = 2; });
+      await page.click('.debug-bar button:has-text("Pressure Spike")');
+      await page.waitForTimeout(2600);
+      const st2 = await page.evaluate(() => ({ c: GW.game.s.cogs, v: GW.game.s.stats.pressureVented || 0, b: GW.game.s.stats.pressureBlown || 0, toast: document.getElementById('toast').textContent }));
+      if ((await dbg()).float) fail(`${name}: the words still float after their time`);
+      if (st2.c < st1.c || st2.v !== st0.v || st2.b !== st0.b) fail(`${name}: the timeout changed cogs or stats`);
+      if (!/vented on its own/.test(st2.toast)) fail(`${name}: the timeout's toast reads "${st2.toast}"`);
+      await page.evaluate(() => { GW.CONFIG.pressure.floatSeconds = 15; });
+      // The Shipping view hides the words and holds their 15 seconds.
+      if (name === 'desktop') {
+        await page.click('.debug-bar button:has-text("Pressure Spike")');
+        await page.waitForTimeout(300);
+        const l0 = (await dbg()).float.left;
+        await page.click('[data-view="shipping"]');
+        await page.waitForTimeout(300);
+        const hid = await page.evaluate(() => document.querySelector('.pz-float').hidden);
+        await page.waitForTimeout(4000);
+        await page.click('[data-view="floor"]');
+        await page.waitForTimeout(300);
+        const f = await dbg();
+        if (!hid) fail(`${name}: the words show in the Shipping view`);
+        if (!f.float || Math.abs(f.float.left - l0) > 1) fail(`${name}: the Shipping view did not hold the float (${l0} s left before, ${f.float && f.float.left} after)`);
+        await tapSel('.pz-word-vent');
+        await page.waitForTimeout(200);
+      }
+      // Calm motion: the words never show; it vents on its own with a toast.
+      await page.evaluate(() => GW.motion.set(true));
+      await page.click('.debug-bar button:has-text("Pressure Spike")');
+      await page.waitForTimeout(300);
+      const calm = await page.evaluate(() => ({ f: GW.pressure.floating(), hid: !document.querySelector('.pz-float') || document.querySelector('.pz-float').hidden, toast: document.getElementById('toast').textContent }));
+      if (calm.f || !calm.hid) fail(`${name}: under Calm the words showed`);
+      if (calm.toast !== 'The boiler vented on its own.') fail(`${name}: under Calm the toast reads "${calm.toast}"`);
+      await page.evaluate(() => { GW.game.s.pressure.due = 0; });
+      await page.waitForTimeout(300);
+      if (await page.evaluate(() => GW.pressure.isActive())) fail(`${name}: a due spike showed under Calm`);
+      await page.evaluate(() => GW.motion.set(false));
+
+      // The words on The Machine, over his badge; then Pressure! opens the stage.
+      await page.click('[data-view="machine"]');
+      await page.waitForTimeout(300);
+      await page.click('.debug-bar button:has-text("Song: random")');   // song 1 for the perfect run
+      await page.click('.debug-bar button:has-text("Pressure Spike")');
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { const e = document.querySelector('.pz-float button'); e.scrollIntoView({ block: 'center' }); });
+      await page.waitForTimeout(200);
+      wordsOk(await wordsAt('machine'), 'The Machine');
+      if (name === 'desktop') await page.screenshot({ path: path.join(OUT, 'pressure-float-machine-desktop.png') });
+      const timers0 = await page.evaluate(() => ({ w: GW.wild.nextIn(), c: GW.clones.nextIn() }));
+      if (touch) await page.evaluate(() => { window.__ft = []; let l = performance.now(); (function f(t) { window.__ft.push(t - l); l = t; if (window.__ft.length < 4000) requestAnimationFrame(f); })(l); });
+      await tapSel('.pz-word-pressure');
+      await page.waitForFunction(() => { const d = GW.pressure.debug().run; return d && d.phase === 'play'; }, null, { timeout: 10000 });
+      let d = await dbg();
+      const wantClock = name === 'desktop' ? 'webaudio' : 'element';
+      if (d.run.clock !== wantClock) fail(`${name}: the song clock is ${d.run.clock}, wanted ${wantClock}`);
+      if (d.run.song !== 0) fail(`${name}: "Song: 1" played song ${d.run.song + 1}`);
+      const geo = await page.evaluate(() => {
+        const r = e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; };
+        return { box: r(document.querySelector('.pz-box')), lanes: [...document.querySelectorAll('.pz-lane')].map(r), targets: [...document.querySelectorAll('.pz-target')].map(r),
+          gauge: r(document.querySelector('.pz-gauge')), troupe: document.querySelector('.pz-troupe').src.split('/').pop(), howto: !document.querySelector('.pz-howto').hidden };
+      });
+      const ratio = geo.box.width / geo.box.height, wantRatio = name === 'desktop' ? 16 / 9 : 9 / 16;
+      if (Math.abs(ratio - wantRatio) > 0.01) fail(`${name}: the stage box is ${geo.box.width.toFixed(0)} x ${geo.box.height.toFixed(0)}`);
+      [['the stage box', geo.box], ['the gauge', geo.gauge]].concat(geo.lanes.map((l, i) => ['lane ' + i, l]), geo.targets.map((t, i) => ['target ' + i, t]))
+        .forEach(([k, r]) => { if (!inside(r, viewport.width, viewport.height)) fail(`${name}: ${k} is off the screen ${JSON.stringify(r)}`); });
+      if (geo.lanes.length !== 4 || geo.targets.length !== 4) fail(`${name}: ${geo.lanes.length} lanes and ${geo.targets.length} targets`);
+      if (geo.troupe !== 'troupe_1.webp') fail(`${name}: song 1 shows ${geo.troupe}`);
+      if (!geo.howto) fail(`${name}: no how-to during the count-in`);
+
+      // The perfect run: every note on its beat (keys on desktop; on the phone, lane taps with every finger of a jump at once).
+      const notes = d.run.notes, groups = [];
+      notes.forEach(n => { const g = groups.find(x => Math.abs(x.t - n.t) < 0.001); if (g) g.lanes.push(n.lane); else groups.push({ t: n.t, lanes: [n.lane] }); });
+      groups.sort((a, b) => a.t - b.t);
+      const keys = ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight', 'a', 's', 'w', 'd'];
+      const cdp = touch ? await ctx.newCDPSession(page) : null;
+      const laneAt = touch ? await page.evaluate(() => [...document.querySelectorAll('.pz-lane')].map(l => { const b = l.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height * 0.75 }; })) : null;
+      let shot = false, paused = false, worst = 0, k = 0;
+      for (const g of groups) {
+        for (;;) { const t = await page.evaluate(() => GW.pressure.debug().run.t); if (t >= g.t - 0.012) { worst = Math.max(worst, Math.abs(t - g.t)); break; } await page.waitForTimeout(Math.max(0, (g.t - t) * 1000 - 30)); }
+        if (touch) {
+          const pts = g.lanes.map((l, i) => ({ x: laneAt[l].x, y: laneAt[l].y, id: i + 1 }));
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        } else for (const l of g.lanes) await page.keyboard.press(keys[l + 4 * (k++ % 2)]);   // arrow keys and WASD in turn
+        if (!shot && g.t > 9) { shot = true; await page.screenshot({ path: path.join(OUT, `pressure-${name}.png`) }); }
+        if (name === 'desktop' && !paused && g.t > 6) {
+          // Pause freezes the song and the arrows together; unpausing picks up where it stopped.
+          paused = true;
+          await page.keyboard.press('p');
+          await page.waitForTimeout(150);
+          const a = await dbg(); await page.waitForTimeout(1000); const b = await dbg();
+          const card = await page.evaluate(() => !document.querySelector('.pz-paused').hidden);
+          if (Math.abs(b.run.raw - a.run.raw) > 0.02) fail(`${name}: paused, the song moved ${(b.run.raw - a.run.raw).toFixed(3)} s`);
+          if (!card) fail(`${name}: no Paused card on the stage`);
+          const t1 = await page.evaluate(() => ({ w: GW.wild.nextIn(), c: GW.clones.nextIn() }));
+          await page.keyboard.press('p');
+          await page.waitForTimeout(100);
+          if (await page.evaluate(() => !document.querySelector('.pz-paused').hidden)) fail(`${name}: the Paused card stayed after unpausing`);
+          if (Math.abs(t1.w - timers0.w) > 1 || Math.abs(t1.c - timers0.c) > 1) fail(`${name}: other event timers moved while the stage was open (${JSON.stringify(timers0)} -> ${JSON.stringify(t1)})`);
+        }
+      }
+      await page.waitForFunction(() => GW.pressure.debug().last, null, { timeout: 10000 });
+      d = await dbg();
+      const pay = await page.evaluate(() => { const s = GW.game.s; return Math.max(GW.econ.rates(s).total * 30, GW.econ.tapValue(s) * 60); });
+      if (d.last.result !== 'vented') fail(`${name}: the perfect run ${d.last.result} (${d.last.hits} hits, ${d.last.misses} misses, ${d.last.strays} strays)`);
+      if (d.last.hits !== notes.length || d.last.best !== notes.length) fail(`${name}: the perfect run hit ${d.last.hits} of ${notes.length}, best combo ${d.last.best}`);
+      if (Math.abs(d.last.amount / pay - 1) > 0.02) fail(`${name}: the vent paid ${d.last.amount}, wanted about ${pay}`);
+      if (!d.sounds.includes('vent')) fail(`${name}: the vent whistle was not asked for`);
+      await page.waitForTimeout(150);
+      const card = await page.evaluate(() => { const c = document.querySelector('.pz-card'); return c && !c.hidden ? c.textContent : null; });
+      if (!card || !/VENTED!/.test(card)) fail(`${name}: the end card reads ${card}`);
+      if (name === 'desktop') await page.screenshot({ path: path.join(OUT, 'pressure-vented-desktop.png') });
+      await page.waitForFunction(() => !GW.pressure.isActive() && !document.querySelector('.pz'), null, { timeout: 6000 }).catch(() => fail(`${name}: the stage did not close after the end card`));
+      const t2 = await page.evaluate(() => ({ w: GW.wild.nextIn(), c: GW.clones.nextIn() }));
+      if (Math.abs(t2.w - timers0.w) > 2 || Math.abs(t2.c - timers0.c) > 2) fail(`${name}: other event timers moved during the run (${JSON.stringify(timers0)} -> ${JSON.stringify(t2)})`);
+      let frames = '';
+      if (touch) {
+        const ft = await page.evaluate(() => window.__ft.slice(5));
+        const sorted = ft.slice().sort((a, b) => a - b);
+        frames = `, frames: worst ${Math.max(...ft).toFixed(1)} ms, 99th percentile ${sorted[Math.floor(sorted.length * 0.99)].toFixed(1)} ms over ${ft.length}`;
+      }
+      console.log(`pressure (${name}): perfect run ${d.last.hits}/${notes.length} on the ${d.last.clock} clock, polled within ${(worst * 1000).toFixed(0)} ms, vent paid ${d.last.amount}${frames}`);
+
+      // The run with no presses: it blows; cogs never go below zero; the blowout and the misses are asked for.
+      await page.evaluate(() => { GW.game.s.cogs = 10; });
+      await page.click('.debug-bar button:has-text("Pressure Spike")');
+      await page.waitForTimeout(300);
+      await tapSel('.pz-word-pressure');
+      await page.waitForFunction(() => { const d = GW.pressure.debug().run; return d && d.phase === 'play'; }, null, { timeout: 10000 });
+      let low = Infinity;
+      for (let i = 0; i < 200 && !(await dbg()).last; i++) { low = Math.min(low, await page.evaluate(() => GW.game.s.cogs)); await page.waitForTimeout(100); }
+      d = await dbg();
+      low = Math.min(low, await page.evaluate(() => GW.game.s.cogs));
+      if (!d.last || d.last.result !== 'blowout') fail(`${name}: no presses ended ${d.last && d.last.result}`);
+      if (low < 0) fail(`${name}: cogs went to ${low}`);
+      if (!d.sounds.includes('blowout')) fail(`${name}: the blowout sound was not asked for (${d.sounds.join(',')})`);
+      if (!d.sounds.includes('miss')) fail(`${name}: no miss sound was asked for`);
+      if (name === 'phone') { await page.waitForTimeout(150); await page.screenshot({ path: path.join(OUT, 'pressure-blowout-phone.png') }); }
+      await page.waitForFunction(() => !GW.pressure.isActive(), null, { timeout: 6000 });
+      console.log(`pressure (${name}): no presses blew at ${(d.last.pressure * 100).toFixed(1)}% after ${d.last.misses} misses, took ${-d.last.amount} cogs, lowest ${low}`);
+
+      // The shuffle bag, the Stats rows, and an old save.
+      const bag = await page.evaluate(() => ({ bag: GW.game.s.pressure.bag.slice(), last: GW.game.s.pressure.last }));
+      if (bag.bag.length !== 3 || bag.bag.includes(0) || bag.bag.includes(bag.last)) fail(`${name}: after songs 1 and ${bag.last + 1} the bag holds ${JSON.stringify(bag.bag)}`);
+      const rows = await page.evaluate(() => {
+        document.querySelector('[data-tab="stats"]').click();
+        const get = n => { const r = [...document.querySelectorAll('#stats tr')].find(x => x.cells[0] && x.cells[0].textContent === n); return r ? r.cells[1].textContent : null; };
+        const out = [get('Pressure Spikes vented'), get('Pressure Spikes blown'), get('Best Pressure Spike combo')];
+        document.querySelector('[data-tab="shop"]').click();
+        return out;
+      });
+      if (rows.join() !== `1,1,${notes.length}`) fail(`${name}: Stats rows read ${rows.join(', ')}`);
+      await page.evaluate(() => { const s = JSON.parse(JSON.stringify(GW.game.s)); delete s.pressure; delete s.stats.pressureVented; delete s.stats.pressureBlown; delete s.stats.pressureBestCombo; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(s)); });
+      const p2 = await ctx.newPage();
+      p2.on('pageerror', e => fail(`${name} old save page error: ${e.message}`));
+      await p2.goto(base);
+      await p2.waitForTimeout(500);
+      const old = await p2.evaluate(() => JSON.stringify(GW.game.s.pressure));
+      if (old !== '{"bag":[],"due":null,"last":-1}' && !/"due":\d/.test(old)) fail(`${name}: an old save loads with pressure ${old}`);
+      await p2.evaluate(() => localStorage.clear());
+      await ctx.close();
+    }
+  } finally { srv.close(); }
+  console.log('pressure: unlock at 10, presence, words over the Engineer (floor and machine), Vent It!, timeout, Shipping hold, Calm, stage inside the screen, perfect runs vent and pay, pause, timers held, no presses blow (cogs >= 0), bag, Stats, old save');
+}
+
 const GROUPS = [
   ['rest', 'pack', 'polish', 'leave', 'fake', 'elf', 'tutorial', 'region', 'regionOrder', 'fleet'],
   ['warn', 'gnohio', 'gnafrica', 'unlock'],
@@ -4257,6 +4508,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('tabs')) passes.push(['supplies tabs', tabsCheck]);
   if (want('lines')) passes.push(['producer lines', linesCheck]);
   if (want('engineer')) passes.push(['engineer', engineerCheck]);
+  if (want('pressure')) passes.push(['pressure spike', pressureCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

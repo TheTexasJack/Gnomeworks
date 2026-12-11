@@ -253,6 +253,7 @@ window.GW = window.GW || {};
       nextPopupAt += dt * 1000;
       GW.wild.shift(dt * 1000);
       GW.clones.shift(dt * 1000);
+      GW.pressure.shift(dt * 1000);
       if (!s.paused && dt <= 5) s.stats.playSeconds += dt;   // packing is still playing
     } else if (dt > 5) {
       // Tab was asleep.  Catch up quietly instead of dumping thousands of pops.
@@ -262,8 +263,10 @@ window.GW = window.GW || {};
       var ev = E.newEvents();
       E.tick(s, dt, ev);
       handleEvents(ev);
-      GW.wild.tick(now, s);
-      GW.clones.tick(now, dt, s);
+      // Pressure Spike (P3): while its words float or its stage is open, every other event waits (their timers shift).
+      GW.pressure.tick(now, dt, s);
+      if (GW.pressure.holds()) { GW.wild.shift(dt * 1000); GW.clones.shift(dt * 1000); }
+      else { GW.wild.tick(now, s); GW.clones.tick(now, dt, s); }
       GW.hunt.tick(Math.min(dt, 0.1));
     }
 
@@ -283,7 +286,8 @@ window.GW = window.GW || {};
         UI.floatText(m.x - 8, m.y - 14, '+' + U.fmt(extraItems) + ' items', 'items');
         extraItems = 0;
       }
-      updatePopups(now);
+      if (GW.pressure.holds() && !s.paused) { if (popup) popup.expires += dt * 1000; nextPopupAt += dt * 1000; }
+      else updatePopups(now);
     }
     UI.animateFloor(now, s);
     UI.updateHeader(s);
@@ -449,6 +453,7 @@ window.GW = window.GW || {};
         view: s.view, paused: !!s.paused,
         wildMagic: { active: GW.wild.isActive(), nextInSeconds: GW.wild.nextIn() },
         cloneAttack: { active: GW.clones.isActive(), nextInSeconds: GW.clones.nextIn() },
+        pressureSpike: { active: GW.pressure.isActive(), nextInSeconds: GW.pressure.nextIn() },
         shiny: { showing: !!popup, nextInSeconds: Math.round((nextPopupAt - performance.now()) / 1000) },
         antiClicker: { onStrike: robot, takingBreak: onBreak }
       },
@@ -557,6 +562,7 @@ window.GW = window.GW || {};
     SFX.pause(s.paused);
     GW.state.save(s);
   }
+  GW.game.togglePause = togglePause;   // the Pressure Spike stage has its own pause button
   pauseBtn.addEventListener('click', togglePause);
   document.getElementById('resumeBtn').addEventListener('click', function (e) { e.stopPropagation(); togglePause(); });
   document.getElementById('pauseOverlay').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
@@ -600,6 +606,18 @@ window.GW = window.GW || {};
     var cl = U.el('button', '', 'Clones');
     cl.addEventListener('click', function () { GW.clones.trigger(s); });
     bar.appendChild(cl);
+    // Pressure Spike (P3): the floating words now, and which song plays next.
+    var pz = U.el('button', '', 'Pressure Spike');
+    pz.addEventListener('click', function () { GW.pressure.debugStart(); });
+    bar.appendChild(pz);
+    var pzSong = U.el('button', 'debug-song', 'Song: random'), pzNext = null;
+    pzSong.addEventListener('click', function () {
+      pzNext = pzNext === null ? 0 : pzNext + 1 < C.pressure.songs.length ? pzNext + 1 : null;
+      GW.pressure.debugSong(pzNext);
+      pzSong.textContent = 'Song: ' + (pzNext === null ? 'random' : pzNext + 1);
+    });
+    bar.appendChild(pzSong);
+    setInterval(function () { pzNext = GW.pressure.debug().next; pzSong.textContent = 'Song: ' + (pzNext === null ? 'random' : pzNext + 1); }, 500);
     var hour = U.el('button', '', '+1 hour');
     hour.addEventListener('click', function () { E.offline(s, 3600); shelfDirty = true; });
     bar.appendChild(hour);

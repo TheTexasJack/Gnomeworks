@@ -585,7 +585,7 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 ## Pressure Spike: the Engineer's mini-game (designed 2026-12-11)
 
-**Designed with Nathan 2026-12-11; nothing built.**  **Moved up to now (Nathan, 2026-12-11):** "The players need a new "thing" and this is a new for the floor.  So I say we tackle this now.  You'll need to handle ElevenLabs as CC doesn't have that access.  but once we have the songs, we should be good."  (Claudia's earlier draft had it after the four producers.)  It replaces the valve turning in Jarrett's Gnome Engineer request (above).  "Pressure Spike" is a working name.
+**Designed with Nathan 2026-12-11.  Built in draft.121 (work order P3, Claude Code, 2026-12-11); how it plays as built is in [EVENTS.md](EVENTS.md), "Pressure Spike."**  **Moved up to now (Nathan, 2026-12-11):** "The players need a new "thing" and this is a new for the floor.  So I say we tackle this now.  You'll need to handle ElevenLabs as CC doesn't have that access.  but once we have the songs, we should be good."  (Claudia's earlier draft had it after the four producers.)  It replaces the valve turning in Jarrett's Gnome Engineer request (above).  "Pressure Spike" is a working name.
 
 **Nathan's words:**
 

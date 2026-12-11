@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.120';
+GW.VERSION = '0.2.0-draft.121';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -113,6 +113,75 @@ GW.CONFIG = {
     key: 'gnomeworks.calm',
     label: 'Calm motion (gentle animations, like a device set to reduce motion)',
     deviceNote: 'Your device is set to reduce motion, so the game uses gentle animations.'
+  },
+
+  // Pressure Spike (P3): the Engineer's 16 second arrow lane mini-game.  js/pressure.js; the charts are generated in
+  // js/pressure-charts.js.  Every number from work order P3 lives here for tuning with testers.
+  pressure: {
+    unlockEngineers: 10,                    // from this many Engineers owned
+    minSeconds: 600, maxSeconds: 720,       // about every 10 to 12 minutes of play (counts down only while the game runs)
+    presenceSeconds: 120,                   // "actively playing": a real tap or key in the game within this many seconds
+    floatSeconds: 15,                       // Pressure! and Vent It! float this long, then the boiler vents on its own
+    // Hit windows (seconds from the arrow's beat) and what each does to the gauge (shares of the dial, 0 to 1).
+    perfectWindow: 0.090, goodWindow: 0.160,
+    perfectDrop: 0.03, goodDrop: 0.02, missRise: 0.015, strayRise: 0.005,
+    // The gauge: starts at `start`, creeps up `creepPerSecond` while the arrows run, the painted red zone from `redLine`,
+    // blows at once at `max`.  At the song's last beat, under redLine vents, in the red blows.
+    start: 0.70, creepPerSecond: 0.015, redLine: 0.775, min: 0, max: 1,
+    // Payouts in seconds of production (a blowout never takes cogs below zero).
+    ventSeconds: 30, blowoutSeconds: 20,
+    travelSeconds: 2.0,                     // an arrow rises from the bottom of the stage to its target in this time
+    endCardSeconds: 2,                      // VENTED! or BLOWOUT! shows this long over the stage
+    shakeSeconds: 0.45,                     // the blowout's screen shake
+    loadWaitSeconds: 6,                     // a song still loading after this many seconds plays from an <audio> element
+    // Rhythm timing (Info tab): an audio delay for Bluetooth headphones, in ms, saved on this device.
+    delay: { key: 'gnomeworks.rhythmDelay', min: -150, max: 150, step: 10, label: 'Rhythm timing',
+      note: 'For Pressure Spike.  Using Bluetooth headphones and the arrows feel early?  Slide it toward +.' },
+    // Song N plays with troupe N.  chart = its key in GW.PRESSURE_CHARTS.
+    songs: [
+      { file: 'assets/sfx/pressure/song_1_flute.mp3', troupe: 'assets/pressure/troupe_1.webp', chart: 'song_1_flute' },
+      { file: 'assets/sfx/pressure/song_2_folk.mp3', troupe: 'assets/pressure/troupe_2.webp', chart: 'song_2_folk' },
+      { file: 'assets/sfx/pressure/song_3_disco.mp3', troupe: 'assets/pressure/troupe_3.webp', chart: 'song_3_disco' },
+      { file: 'assets/sfx/pressure/song_4_breakdance.mp3', troupe: 'assets/pressure/troupe_4.webp', chart: 'song_4_breakdance' },
+      { file: 'assets/sfx/pressure/song_5_conspiracy.mp3', troupe: 'assets/pressure/troupe_5.webp', chart: 'song_5_conspiracy' }
+    ],
+    sounds: { vent: 'assets/sfx/pressure/vent.mp3', blowout: 'assets/sfx/pressure/blowout.mp3',
+      miss: ['assets/sfx/pressure/miss_1.mp3', 'assets/sfx/pressure/miss_2.mp3', 'assets/sfx/pressure/miss_3.mp3', 'assets/sfx/pressure/miss_4.mp3'],
+      songVolume: 1, ventVolume: 1, blowoutVolume: 1, missVolume: 0.8 },
+    art: { stageWide: 'assets/pressure/stage_wide.webp', stageTall: 'assets/pressure/stage_tall.webp', gauge: 'assets/pressure/gauge.webp',
+      puff: 'assets/pressure/puff.webp', target: 'assets/pressure/target.svg' },
+    // The approved mock v0.2's layout, as shares of the stage box (x of its width, y of its height).  The stage box keeps
+    // its shape (wide 16:9 when the screen is wider than tall, else tall 9:16), as large as fits, centered.
+    layout: {
+      wide: { aspect: 16 / 9, troupeW: 0.5375, feetY: 0.906, lanesW: 0.375, lanesTop: 0.098, targetY: 0.167,
+        gauge: { x: 0.1175, y: 0.278, w: 0.125 }, plaque: { x: 0.505, y: 0.05, size: 0.021 } },
+      tall: { aspect: 9 / 16, troupeW: 0.978, feetY: 0.919, lanesW: 0.70, lanesTop: 0.172, targetY: 0.222,
+        gauge: { x: 0.50, y: 0.10, w: 0.211 }, plaque: null },
+      gap: 0.03,             // between lanes, a share of the lanes' total width
+      arrow: 0.82,           // arrow size, a share of a lane's width
+      laneRadius: 0.18,      // lane corner radius, a share of a lane's width
+      wordY: 0.72,           // the hit word's top, in arrow sizes below the target centers
+      wordSize: 0.42,        // the hit word's size, in arrow sizes
+      howtoY: 0.55           // the how-to's center during the count-in, a share of the stage height
+    },
+    colors: {
+      wall: '#16100b',       // the screen around the stage box (the stage's dark wall)
+      laneFill: 'rgba(12, 9, 7, 0.49)', laneBorder: 'rgba(214, 160, 46, 0.43)',
+      lanes: ['rgb(190, 90, 225)', 'rgb(60, 175, 230)', 'rgb(85, 200, 95)', 'rgb(235, 95, 50)'],   // left, down, up, right
+      plaque: '#46280e', word: '#ffe278', needle: '#342016', hubDark: '#603a12', hub: '#d6a02e',
+      pressure: '#ff3b2f', vent: '#ffd23f'
+    },
+    // The needle, in gauge.webp pixels (368 x 368): glass radius 150 of the 184 half width; 80% forward, 20% back.
+    needle: { image: 368, glass: 150, forward: 0.8, back: 0.2, halfWidth: 9, hubOuter: 21, hubInner: 16,
+      fromDeg: -100, spanDeg: 200 },      // angle = fromDeg + spanDeg x pressure; 0 is straight up, clockwise is up
+    hit: { flashSeconds: 0.12, puffSeconds: 0.5, wordSeconds: 0.4 },
+    words: { pressure: 'Pressure!', vent: 'Vent It!', minHeight: 44, gap: 6,
+      vented: 'VENTED!', blowout: 'BLOWOUT!', perfect: 'Steamy!', good: 'Hiss!', miss: 'Clank!',
+      howto: 'Tap the arrows when they reach the top!', howtoKeys: 'or use the arrow keys or WASD',
+      plaque: 'PRESSURE SPIKE', calmToast: 'The boiler vented on its own.', ignoredToast: 'The boiler vented on its own.  Nothing lost.',
+      skipToast: 'Vented!  The boiler is calm again.', loading: 'Firing up the boiler…', paused: 'Paused', resume: 'Resume',
+      ventCard: 'Vented the steam!  +{amt}', blowCard: 'The boiler blew!  −{amt}', blowCardNone: 'The boiler blew!  Nothing to lose.' },
+    keys: { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3, a: 0, s: 1, w: 2, d: 3, A: 0, S: 1, W: 2, D: 3 }
   },
 
   // The Packing Line's shipping room (layer 1a: the room and the door chain).  Hidden from players until

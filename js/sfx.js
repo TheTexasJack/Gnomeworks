@@ -305,7 +305,41 @@ GW.sfx = (function () {
     noise({ f: 500, q: 2, dur: 0.12, vol: 0.1 });
   }
 
+  // ---- Pressure Spike (P3): decoded files on this AudioContext, through fxBus so mute and volume apply ----
+  // loadBuffer(url) fetches and decodes a file once (a promise of its AudioBuffer); it refuses opened from disk or before
+  // the first real tap made the context.  play(buf, when, offset, vol) starts one on the context's clock and returns the
+  // source.  oneShot(url, vol) plays a short file: decoded if it is, else through an <audio> element at the game's
+  // volume.  level() is that volume (0 when muted), for <audio> elements.  clock() is the running context, or null.
+  var buffers = {};
+  function canFetch() { return !!(window.fetch && location.protocol !== 'file:'); }
+  function loadBuffer(url) {
+    if (!ctx || !canFetch()) return Promise.reject(new Error('no fetch'));
+    if (!buffers[url]) {
+      buffers[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + url); return r.arrayBuffer(); })
+        .then(function (buf) { return new Promise(function (ok, bad) { ctx.decodeAudioData(buf, ok, bad); }); });
+      buffers[url].then(function (b) { buffers[url].done = b; }, function () { delete buffers[url]; });
+    }
+    return buffers[url];
+  }
+  function decoded(url) { return buffers[url] && buffers[url].done || null; }
+  function play(buf, when, offset, vol) {
+    var src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; g.gain.value = vol === undefined ? 1 : vol;
+    src.connect(g); g.connect(fxBus); src.start(when, offset || 0);
+    return src;
+  }
+  function level() { return settings.muted ? 0 : settings.fx * 0.9; }
+  function oneShot(url, vol) {
+    var b = decoded(url);
+    if (b && ctx && ctx.state === 'running') { play(b, ctx.currentTime, 0, vol); return; }
+    if (!level()) return;
+    try { var a = new Audio(url); a.volume = Math.min(1, level() * (vol === undefined ? 1 : vol)); var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+    catch (e) { /* no audio element */ }
+  }
+
   return {
+    loadBuffer: loadBuffer, decoded: decoded, play: play, oneShot: oneShot, level: level, canFetch: canFetch,
+    clock: function () { return ctx && ctx.state === 'running' ? ctx : null; },
     yum: yum, burp: burp, twang: twang, ugh: ugh, thump: thump, pat: pat, bam: bam, rattle: rattle,
     hehe: hehe, sploop: sploop,
     load: load, unlock: unlock, settings: function () { return settings; },

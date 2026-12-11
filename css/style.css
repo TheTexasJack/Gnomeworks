@@ -1345,3 +1345,70 @@ body.paused .hunt { pointer-events: none; }
 #ship .ship-contents-supplies { flex: none; display: flex; justify-content: center; gap: 10px; padding: var(--c-foot-pad, 6px 4px 2px); border-top: 2px solid #f1cf9c; }
 #ship .ship-contents-supplies[hidden] { display: none; }
 #ship .contents-supply { height: var(--c-supply, 34px); width: auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+
+/* ---------- Pressure Spike (P3): the floating words and the stage ---------- */
+/* The words: no background, a thick dark outline and a soft glow, pulsing.  Placed by js/pressure.js above the Engineer. */
+.pz-float { position: absolute; z-index: 45; display: flex; flex-direction: column; align-items: center; gap: 0; pointer-events: none; }
+.pz-float[hidden] { display: none; }
+.pz-float button { pointer-events: auto; background: none; border: 0; padding: 2px 10px; margin: 0; cursor: pointer; font-family: var(--font);
+  font-weight: bold; line-height: 1; color: var(--pz-c); white-space: nowrap; display: flex; align-items: center; justify-content: center;
+  text-shadow: -3px -3px 0 #1a0d06, 3px -3px 0 #1a0d06, -3px 3px 0 #1a0d06, 3px 3px 0 #1a0d06, 0 -3px 0 #1a0d06, 0 3px 0 #1a0d06, -3px 0 0 #1a0d06, 3px 0 0 #1a0d06,
+    0 0 14px var(--pz-c), 0 0 26px rgba(0,0,0,.6);
+  animation: pz-pulse 0.9s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.pz-float .pz-word-pressure { font-size: 2.3rem; }
+.pz-float .pz-word-vent { font-size: 1.45rem; animation-delay: .45s; }
+.pz-float button:focus-visible { outline: 2px dashed #fff3c4; outline-offset: 2px; }
+@keyframes pz-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+html.calm .pz-float button { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pz-float button { animation: none; } }
+
+/* The stage: the whole screen in the stage's dark wall, the box keeping its shape in the middle. */
+.pz { position: fixed; inset: 0; z-index: 1500; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: opacity .25s; }
+.pz.closing { opacity: 0; }
+body.pz-open { overflow: hidden; }
+.pz-defs { position: absolute; width: 0; height: 0; }
+.pz-box { position: relative; flex: none; container-type: size; overflow: hidden; background-size: 100% 100%; background-repeat: no-repeat; font-family: var(--font); }
+.pz-troupe { position: absolute; left: 50%; transform: translateX(-50%); height: auto; pointer-events: none; }
+.pz-plaque { position: absolute; transform: translate(-50%, -50%); font-family: Georgia, 'DejaVu Serif', serif; font-weight: bold; white-space: nowrap;
+  pointer-events: none; }
+.pz-plaque[hidden] { display: none; }
+.pz-lane { position: absolute; bottom: 0; box-sizing: border-box; border: 2px solid; cursor: pointer; }
+.pz-target { position: absolute; pointer-events: none; z-index: 2; }
+.pz-target.flash { animation: pz-flash .12s ease-out; }
+@keyframes pz-flash { 0% { filter: brightness(2.4) drop-shadow(0 0 10px #ffe9a8); } 100% { filter: none; } }
+.pz-arrows { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.pz-arrow { position: absolute; top: 0; will-change: transform; }
+.pz-arrow svg { display: block; width: 100%; height: 100%; }
+.pz-arrow.pz-gone { opacity: 0; transition: opacity .2s; }
+.pz-puff { position: absolute; height: auto; pointer-events: none; z-index: 4; }
+.pz-puff.dark { filter: brightness(.35) saturate(.4); z-index: 6; }
+.pz-hitword { position: absolute; left: 50%; transform: translateX(-50%); z-index: 5; pointer-events: none; font-weight: bold; white-space: pre;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.65), 0 0 6px rgba(0,0,0,.6); }
+.pz-hitword[hidden] { display: none; }
+.pz-gauge { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; }
+.pz-gauge img, .pz-gauge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pz-howto, .pz-loading { position: absolute; left: 50%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; text-align: center;
+  padding: 1.2cqh 3cqw; border-radius: 1.4cqh; background: rgba(20, 10, 4, .78); border: 2px solid var(--brass); color: #fff3c4; width: max-content; max-width: 88%; }
+.pz-loading { top: 50%; font-size: max(.9rem, 2.6cqh); }
+.pz-howto b { display: block; font-size: max(.95rem, 3cqh); }
+.pz-howto span { display: block; font-size: max(.8rem, 2.2cqh); color: #ffd9a0; margin-top: .4cqh; }
+.pz-howto span:empty { display: none; }
+.pz-howto[hidden], .pz-loading[hidden] { display: none; }
+.pz-pause { position: absolute; right: 1.5%; top: 1.5%; z-index: 7; min-width: 44px; min-height: 44px; border-radius: 10px; cursor: pointer;
+  background: rgba(20, 10, 4, .7); border: 2px solid var(--brass); color: #fff3c4; font-weight: bold; font-size: 1rem; }
+.pz-paused { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+.pz-paused[hidden] { display: none; }
+.pz-paused-card { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 28px; border-radius: 12px;
+  background: rgba(30,15,4,.92); border: 3px solid var(--brass); color: #fff3c4; }
+.pz-paused-card b { font-size: 1.6rem; }
+.pz-card { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 8; text-align: center; pointer-events: none;
+  padding: 2cqh 5cqw; border-radius: 1.6cqh; background: rgba(30,15,4,.9); border: 3px solid var(--brass); color: #fff3c4; white-space: nowrap; }
+.pz-card[hidden] { display: none; }
+.pz-card b { display: block; font-size: max(1.6rem, 7cqh); line-height: 1.1; }
+.pz-card span { display: block; font-size: max(.95rem, 3.2cqh); margin-top: .6cqh; }
+.pz-card.vented b { color: #9ff07a; text-shadow: 0 0 14px rgba(159,240,122,.6); }
+.pz-card.blowout b { color: #ff6a4d; text-shadow: 0 0 14px rgba(255,106,77,.5); }
+.pz-box.pz-shake { animation: pz-shake .45s linear; }
+@keyframes pz-shake { 0%, 100% { transform: translate(0, 0); } 15% { transform: translate(-8px, 3px); } 30% { transform: translate(7px, -4px); }
+  45% { transform: translate(-6px, -2px); } 60% { transform: translate(5px, 3px); } 75% { transform: translate(-3px, 1px); } 90% { transform: translate(2px, -1px); } }

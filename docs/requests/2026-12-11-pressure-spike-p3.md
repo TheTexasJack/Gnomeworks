@@ -1,6 +1,6 @@
 # Work order: P3, Pressure Spike, the Engineer's rhythm mini-game (v0.2)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-11, from the Pressure Spike talks of 2026-12-11; v0.2 swaps the warning card for Nathan's floating words.  **Approved by:** Nathan, 2026-12-11 ("Approved.")
 **Model:** Opus 5.5 (Claudia's pick; Fable 5.2 if the song and arrow timing fights back)
 
@@ -108,3 +108,67 @@ All positions are shares of the stage box.  The mock that Nathan approved is `to
 - The full smoke test passes.
 
 ## Result (filled in by Claude Code)
+
+**Built by Claude Code on Beast, 2026-12-11, v0.2.0-draft.121.**  Build time: from the pull just after 12:05 CST to 12:28 CST, including one full smoke run (527 s) and three `ONLY=pressure` runs.  Nothing was installed; no file in `assets/pressure/`, `assets/sfx/pressure/`, `js/pressure-charts.js`, or `tools/mocks/` was changed or run.
+
+**What was built** (every step of "Do"):
+
+- `CONFIG.pressure` in `js/config.js`: every number in this order, the song list (file, troupe, chart key), the sounds, the layout table as shares of the stage box, the colors, the needle, and every word the player sees.
+- `js/pressure.js` (`GW.pressure`, the shape of `js/wild.js`): the timer (`s.pressure.due`, seconds of play, counted only while the game runs), `tick` and `shift`, the presence rule, the floating words, the stage on `document.body`, lanes, input, judging, the gauge, the end card, the payout, and the shuffle bag.  `index.html` loads `js/pressure-charts.js` and `js/pressure.js` before `main.js`; stamped.
+- The song clock: over http the song is fetched and decoded on `GW.sfx`'s AudioContext while the words float, played through `fxBus`, and judged on the context's output clock.  From disk, an `<audio>` element and its `currentTime`.  Small additions to `js/sfx.js` make this possible (`loadBuffer`, `decoded`, `play`, `oneShot`, `level`, `canFetch`, `clock`); nothing already in it changed.  Rhythm timing is in the Info tab under Sound, saved per device (`gnomeworks.rhythmDelay`).
+- `main.js`: `GW.pressure.tick` runs first in the normal branch.  While `GW.pressure.holds()`, Wild Magic, Clone Attack, and the shiny are shifted instead of ticked.  `GW.pressure.shift` runs in the paused and resting branch.  `GW.game.togglePause` is exposed for the stage's pause button.  The game report and the debug bar ("Pressure Spike," "Song: N") are wired in.  No other event's file changed.
+- Save and Stats: `s.pressure { bag, due, last }` (old saves get the default through `migrate`), and the three Stats rows after "Banana Monsters beaten."
+
+**Calls I made (please check):**
+
+1. **The arrow is drawn inline.**  An `<img>` of `arrow.svg` cannot take the lane color through `currentColor`, so `pressure.js` draws the same polygons inline, with the glow filter defined once on the stage.  `arrow.svg` itself is untouched.  `target.svg` loads as a file.
+2. **The stage's own pause button** (top right, 44 px).  On a phone the game's pause button is under the stage, and call 7 needs a way to pause.  It and P both use the game's own pause, and a "Paused" card with Resume shows on the stage.
+3. **A hidden tab pauses the game** during a song, so nobody blows a boiler they can't see (off-screen fairness).
+4. **"Last beat" is the chart's 32nd beat (17.5 s) plus the 160 ms window.**  The gauge creeps from beat 1 to then, and the vent or blow is decided then, so the last arrows can still be hit.
+5. **Payout uses Wild Magic's formula:** the larger of N seconds of gnome production and N seconds of 2 taps a second.  The same formula sets the blowout's loss, capped at the cogs on hand.
+6. **A song still decoding 6 s after the tap** (`loadWaitSeconds`) plays from an `<audio>` element.  If that cannot play either, a silent clock keeps the arrows going.
+7. **The words are held, not just hidden, while a hunt is open.**  This is the same as the Shipping view (presence keeps a hunt from being open when they first show).
+8. **Toasts:** Vent It! shows "Vented!  The boiler is calm again.", the 15 s timeout shows "The boiler vented on its own.  Nothing lost.", and Calm shows the order's "The boiler vented on its own."
+
+**For Nathan and Claudia to look at:**
+
+- **The words on The Machine on desktop** (`pressure-float-machine-desktop.png`): at 1400 x 900 the crew strip wraps to three rows and the Engineer's badge is alone on the third.  "Above his badge" puts Pressure! and Vent It! over the Cloner, Necromancer, and Matryoshka badges.  They read clearly through their outline and glow, and they are away from the gear, as the order wants.  If it looks too busy, one option is to place them above the whole crew strip, centered over his badge.  I left it as ordered.
+- **The gauge numbers, worked out** (unchanged, for tuning): the arrows lift the gauge from 70% to about 93.5% by creep alone.  To vent, a player needs about 14 of 30 hits if they are all Steamy!, or about 18 of 30 if they are all Hiss!.  So "about half" holds for timing that is mostly Steamy!.  Misses bunched at the start can also hit 100% early.  The no-press run blows after 14 misses.
+- **Frame time:** worst frame 16.8 ms in headless Chromium at 390 x 844 (99th percentile 16.8 ms, 1199 frames).  That is the headless 60 fps cap; a real phone needs Nathan's test.
+
+**Smoke test.**  `pressureCheck` (`ONLY=pressure`, its own pass) runs at 1400 x 900 over http (the Web Audio clock) and 390 x 844 on touch from disk (the `<audio>` clock).  It checks:
+- No missing files and no 4xx.
+- The unlock: nothing at 9 Engineers; at 10, a timer of 600 to 720 s.
+- Presence: a due spike waits for a recent real tap, then floats.
+- The words: above his station on the Shop Floor and above his badge on The Machine, Vent It! under Pressure!, on screen, and 44 px or taller on the phone.
+- Vent It! and the timeout cost nothing and reset the timer.
+- The Shipping view hides the words and holds their time (desktop).
+- Calm: no words, the toast, and a due spike under Calm shows nothing.
+- "Song: 1" plays song 1 with troupe 1.
+- The stage box is 16:9 or 9:16, and the box, all four lanes, the targets, and the gauge are inside the screen; the how-to shows during the count-in.
+- A perfect run vents, hit 30 of 30 with a best combo of 30 on both sizes, and pays 30 s of production.  On desktop it used the arrow keys and WASD in turn, with a pause in the middle (the song held still within 20 ms for 1 s, and the Paused card showed).  On the phone it used two-finger lane taps over CDP for the jumps.
+- Wild Magic's and Clone Attack's timers do not move while the stage is open.
+- A run with no presses blows, cogs never go below zero, and the miss and blowout sounds are asked for.
+- The shuffle bag, the Stats rows (1, 1, 30), and a save from before P3 loading.
+
+**Full run:** all clear, 527 s.
+
+**Screenshots** (in `tools/out/` on Beast): `pressure-desktop.png` and `pressure-phone.png` (mid-song), `pressure-float-floor-phone.png`, `pressure-float-machine-desktop.png`, `pressure-vented-desktop.png`, `pressure-blowout-phone.png`.
+
+**Release note** (`docs/releases/v0.2.0-draft.121.md`, 1376 characters):
+
+```
+**Gnomeworks v0.2.0-draft.121** (2026-12-11)
+A new mini-game for Engineer owners: Pressure Spike!
+
+**New**
+- Once you own 10 Gnome Engineers, his boiler builds up pressure every 10 to 12 minutes while you play.  A red **Pressure!** floats above the Engineer, with a yellow **Vent It!** under it.
+- Tap **Pressure!** and the boiler room takes over the screen.  A gnome band plays one of five songs, and arrows rise up four lanes.  Tap a lane when its arrow reaches the top.  On a computer the arrow keys and WASD work too.
+- Every hit lets off steam and drops the gauge.  Misses clank and push it up.  Keep the needle out of the red to the end and the boiler **VENTS** for a bonus of cogs.  Let it hit the top and it **BLOWS OUT**, costing a few cogs (never below zero).
+- Five songs, five bands: flute, folk, disco, breakdance, and a spooky conspiracy tune.  You hear all five before any repeats.
+- Not in the mood?  Tap **Vent It!**, or just leave it for 15 seconds.  Nothing is lost either way.
+- Other events wait while it plays, and your gnomes keep working.  Pause stops the song too.
+- With Calm motion on, the boiler vents on its own and you lose nothing.
+- New setting in the Info tab: **Rhythm timing**.  If the arrows feel off with Bluetooth headphones, slide it toward + until hits line up.
+- Stats now counts Pressure Spikes vented and blown, and your best combo.
+```

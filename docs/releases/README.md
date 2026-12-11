@@ -63,3 +63,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.118](v0.2.0-draft.118.md) (2026-12-10): housekeeping: the ELECTRONICS stamp name fits, a smaller map tag on phones, one setting per line in the Info tab (3f).
 - [v0.2.0-draft.119](v0.2.0-draft.119.md) (2026-12-10): twelve x2 upgrades for the Necromancer, Cloner, and Matryoshka (P1).
 - [v0.2.0-draft.120](v0.2.0-draft.120.md) (2026-12-11): the Gnome Engineer, his four upgrades, and Shop Floor plates that fit on phones (P2).
+- [v0.2.0-draft.121](v0.2.0-draft.121.md) (2026-12-11): Pressure Spike, the Engineer's rhythm mini-game, and the Rhythm timing setting (P3).

@@ -38,6 +38,7 @@ GW.state = (function () {
       regions: 1,           // regions unlocked (1r), in the unlock order of GW.DESTINATIONS.regions; 1 = Gnomerica only (CONFIG.shipping.regions)
       regionCard: 0,        // a region a good shift just opened (2e) whose unlock card has not shown yet; 0 = none
       lastShift: null,      // the last scored shift (1o): its report card rows and each shipped box's log, for the clipboards; null before the first
+      pressure: { bag: [], due: null, last: -1 },   // Pressure Spike (P3): the shuffle bag of songs left, seconds of play until it is due (null until 10 Engineers), the last song
       mega: { owned: false, food: 0, nextHunt: 0, hunts: 0, kills: 0, bossKills: 0, trophyPity: 0, eaten: 0 },
       stats: { taps: 0, playSeconds: 0, popupsSeen: 0, popupsClaimed: 0, pity: 0, legPity: 0, bestCps: 0, sprockets: 0 }
     };
