@@ -2,7 +2,7 @@
 
 A gnome-powered clicker game made for The Stoned Gnome.  Tap the little gear, the little gear turns the big gear, and every full turn of the big gear pops something out of the hatch in the wall.
 
-Current version: shown in the game's footer, with every change in [CHANGELOG.md](CHANGELOG.md) and each tester release note in [docs/releases/](docs/releases/README.md).  Now building Beta 1, the Packing Line (add `?ship=1` to the address to try it).
+Current version: shown in the game's footer, with every change in [CHANGELOG.md](CHANGELOG.md) and each tester release note in [docs/releases/](docs/releases/README.md).  The Packing Line (the Shipping view) is live for every player since draft.122; Beta 1, its build behind a test flag, is history.
 
 ## Play it
 

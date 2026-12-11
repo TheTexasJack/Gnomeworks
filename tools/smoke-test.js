@@ -31,7 +31,7 @@ async function toTab(page, sel) {
 const gnomeClicks = s => Object.keys(s.clicks).filter(k => k !== 'tap').reduce((n, k) => n + s.clicks[k], 0);
 async function restCheck(page, errors) {
   const fail = m => errors.push('resting: ' + m);
-  await page.goto(URL + '?debug=1&ship=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.click('.debug-bar button:has-text("Wild: spin")');
   await page.waitForTimeout(200);
@@ -106,7 +106,7 @@ async function packCheck(page, errors) {
   const hand = () => handToDriver(page);
   const bench = () => page.evaluate(() => !!document.querySelector('.ship-box:not(.is-stacked)'));
   const SHELF = 40;                                                   // an ordinary shelf: 40 of every junk item
-  await page.goto(URL + '?debug=1&ship=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.click('[data-view="shipping"]');
   await page.waitForTimeout(300);
@@ -596,7 +596,7 @@ async function fakeCheck(page, errors) {
     await page.keyboard.press('Escape');
     return card;
   };
-  await page.goto(URL + '?debug=1&ship=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.click('[data-view="shipping"]');
   await page.waitForTimeout(300);
@@ -698,7 +698,7 @@ async function elfCheck(page, errors, name) {
     await page.keyboard.press('Escape');
     return card;
   };
-  await page.goto(URL + '?ship=1');                 // no debug bar: on a phone it covers the conveyor
+  await page.goto(URL);                 // no debug bar: on a phone it covers the conveyor
   await page.waitForTimeout(400);
   await page.click('[data-view="shipping"]');
   await page.waitForTimeout(300);
@@ -839,7 +839,7 @@ async function tabsCheck(browser, errors) {
     const bench = () => page.evaluate(() => GW.ship.bench());
     const shot = f => page.screenshot({ path: path.join(OUT, `2i-${name}-${f}.png`) });
     const openSupplies = async () => { if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') await tap('.ship-computer'); };
-    await page.goto(URL + '?ship=1&debug=1');
+    await page.goto(URL + '?debug=1');
     await page.waitForTimeout(400);
     await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 10; s.shifts = 0;
       GW.CONFIG.shipping.fakes.elfChance = 0; GW.CONFIG.shipping.orders.count = 1;
@@ -950,7 +950,7 @@ async function leaveCheck(page, errors) {
   const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
   const open = async () => { const c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
     await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 8000 }); };
-  await page.goto(URL + '?debug=1&ship=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.click('[data-view="shipping"]');
   await page.waitForTimeout(300);
@@ -1020,7 +1020,7 @@ async function tutorialCheck(page, errors, name) {
     GW.state.save = () => false; localStorage.setItem(k, JSON.stringify(o)); }, edit.toString());
   // A fresh save.
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-  await page.goto(URL + '?ship=1');
+  await page.goto(URL);
   await page.waitForTimeout(500);
   if (await seen() !== '') fail('a fresh save has seen pages: ' + await seen());
   await page.evaluate(() => { const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; });
@@ -1200,7 +1200,7 @@ async function tutorialCheck(page, errors, name) {
   await page.reload(); await page.waitForTimeout(400);
   if (await page.evaluate(() => GW.tutorial.bookNew())) fail('a save with the book opened made it new again');
   // ?tutorial=reset brings them back.
-  await page.goto(URL + '?ship=1&tutorial=reset'); await page.waitForTimeout(400);
+  await page.goto(URL + '?tutorial=reset'); await page.waitForTimeout(400);
   if (await seen() !== '') fail('?tutorial=reset left ' + await seen());
   await page.click('[data-view="shipping"]'); await page.waitForTimeout(200);
   if (await cur() !== 'welcome') fail('after ?tutorial=reset the welcome page did not show');
@@ -1217,7 +1217,7 @@ async function calmCheck(browser, errors) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
   const page = await ctx.newPage();
   page.on('pageerror', e => fail('page error: ' + e.message));
-  await page.goto(URL + '?debug=1&ship=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.evaluate(() => {
     GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; });
@@ -1331,7 +1331,7 @@ async function regionCheck(page, errors, name, touch) {
   page.on('request', onReq);
   // A fresh save starts at 1; an old save with no regions does too.
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-  await page.goto(URL + '?ship=1&debug=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   if (await page.evaluate(() => GW.game.s.regions) !== 1) fail('a fresh save does not start at 1');
   await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); delete GW.game.s.regions;
@@ -1500,7 +1500,7 @@ async function regionOrderCheck(page, errors, name) {
   const stampTiles = async () => { const c = await mid('.ship-computer'); await page.mouse.click(c.x, c.y);
     const t = await page.$$eval('.ship-menu-supplies .supply-tile', ts => ts.map(x => x.dataset.supply).filter(k => k.startsWith('stamp:'))); return t; };
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-  await page.goto(URL + '?ship=1&debug=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.evaluate(() => { GW.CONFIG.shipping.pack.warn.from = 99; });   // this check packs at 2 regions without warning stamps (2f; warnCheck tries them)
   await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100;
@@ -1654,7 +1654,7 @@ async function fleetCheck(page, errors, name) {
   const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-  await page.goto(URL + '?ship=1&debug=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.evaluate(() => { GW.CONFIG.shipping.pack.warn.from = 99; });   // this check packs at 2 regions without warning stamps (2f; warnCheck tries them)
   const FL = await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100; s.shifts = 0;
@@ -1933,7 +1933,7 @@ async function warnCheck(page, errors, name) {
   };
 
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-  await page.goto(URL + '?ship=1&debug=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100;
     const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
@@ -2126,7 +2126,7 @@ async function unlockCheck(page, errors, name, touch) {
   // save from before 3e.
   const start = async (good, regions, since) => {
     await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-    await page.goto(URL + '?ship=1&debug=1');
+    await page.goto(URL + '?debug=1');
     await page.waitForTimeout(400);
     await page.evaluate(([g, n, u]) => { const s = GW.game.s, nx = (GW.CONFIG.shipping.regions.list[n] || {}).id;
       GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = !p.region || p.region !== nx; });
@@ -2369,7 +2369,7 @@ async function gnohioCheck(page, errors, name, touch) {
   // Machine view, so the Shipping view opens only when the check taps it.
   const keep = () => page.evaluate(() => { const o = JSON.parse(JSON.stringify(GW.game.s)); o.view = 'machine'; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(o)); });
   const load = async (q, edit) => {
-    await page.goto(URL + '?ship=1&debug=1' + (q || ''));
+    await page.goto(URL + '?debug=1' + (q || ''));
     await page.waitForTimeout(400);
     await page.evaluate(src => { GW.state.save = () => false; const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); if (src) eval(src)(GW.game.s); }, edit ? edit.toString() : null);
   };
@@ -2479,7 +2479,7 @@ async function gnohioCheck(page, errors, name, touch) {
 
   // ---- a save at 2 from before 2f, which saw the old safety sticker page and holds safety sticker words: it loads
   // cleanly, drops them, and gets the warning stamp page once, on entering (2f) ----
-  await page.goto(URL + '?ship=1&debug=1'); await page.waitForTimeout(300);
+  await page.goto(URL + '?debug=1'); await page.waitForTimeout(300);
   await page.evaluate(() => { const s = GW.game.s; s.regions = 2; s.tutorial.seen = {}; ['welcome', 'stamp', 'pack', 'hand', 'fakes', 'gnohio'].forEach(id => { s.tutorial.seen[id] = true; });
     const O = GW.CONFIG.shipping.pack.oldSafety;
     s.lastShift = { tnp: false, fleet: 'gnohio', sentAway: false, good: false, goodLine: null, change: -6, tnpChange: 0, unread: { card: false, log: false }, rows: [
@@ -2597,7 +2597,7 @@ async function gnafricaCheck(page, errors, name, touch) {
     return { page: await cur(), count: await page.$eval('.tut-view:not(.reg-view) .tut-count', e => e.textContent).catch(() => null) }; };
 
   // ---- 2 regions: no Gnafrica page anywhere ----
-  await page.goto(URL + '?ship=1&debug=1'); await page.waitForTimeout(400);
+  await page.goto(URL + '?debug=1'); await page.waitForTimeout(400);
   await page.evaluate(six => { GW.state.save = () => false; const s = GW.game.s, F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day');
     s.regions = 2; s.tutorial.seen = {}; six.forEach(id => { s.tutorial.seen[id] = true; }); }, SIX);
   await enter();
@@ -2728,7 +2728,7 @@ async function cueCheck(browser, errors) {
         if (s.anim !== 'cueBob') fail(`${what}: the chevron does not bob: ` + s.anim); }
     };
     const none = (s, what) => { if (s.more || s.on || /gradient/.test(s.mask)) fail(`${what}: a cue with ${s.left} px left: ` + JSON.stringify(s)); };
-    await page.goto(URL + '?ship=1&debug=1');
+    await page.goto(URL + '?debug=1');
     await page.waitForTimeout(400);
     await page.evaluate(() => { const s = GW.game.s; GW.state.save = () => false; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 3; s.shifts = 0;
       GW.CONFIG.shipping.fakes.chance = 0; GW.CONFIG.shipping.fakes.elfChance = 0; GW.CONFIG.shipping.orders.count = 1;
@@ -2897,7 +2897,7 @@ async function multiCheck(page, errors, name) {
   const itemEnd = sel => page.evaluate(q => [...document.querySelectorAll(q)].map(s => { const r = s.getBoundingClientRect(), w = s.querySelector('.slip-what').getBoundingClientRect(); return (w.bottom - r.top) / r.height * 100; }), sel);
 
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-  await page.goto(URL + '?ship=1&debug=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100;
     const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
@@ -3225,7 +3225,7 @@ async function boxesCheck(page, errors, name) {
   const tiles = () => page.$$eval('.ship-menu-supplies .ship-pane-packing .supply-tile', t => t.map(x => x.dataset.supply).join());
 
   await page.evaluate(() => { GW.state.save = () => false; localStorage.clear(); });
-  await page.goto(URL + '?ship=1&debug=1');
+  await page.goto(URL + '?debug=1');
   await page.waitForTimeout(400);
   await page.evaluate(() => { const s = GW.game.s; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = 1; s.stonks = 100; s.tnp = 50;
     const F = GW.CONFIG.shipping.fakes; F.chance = 0; F.elfChance = 0; GW.theme.set('day'); });
@@ -3499,7 +3499,7 @@ async function boxesCheck(page, errors, name) {
     if (!log.includes('Loaded onto the truck')) fail('the old save\'s log: ' + log); }
   { const raw = await page.evaluate(() => { const s = JSON.parse(JSON.stringify(GW.game.s)); s.lastShift.rows.push({ town: null, region: null, item: null, qty: 0, ok: true, why: [], note: 'TNP driver sent packing!', fake: false, log: null }); return JSON.stringify(s); });
     const p2 = await page.context().newPage();
-    await p2.goto(URL + '?ship=1');
+    await p2.goto(URL);
     await p2.evaluate(([k, v]) => { GW.state.save = () => false; localStorage.setItem(k, v); }, [await page.evaluate(() => GW.CONFIG.saveKey), raw]);   // no save on the way out
     await p2.reload(); await p2.waitForTimeout(400);
     const rows = await p2.evaluate(() => GW.game.s.lastShift.rows.map(r => r.box));
@@ -3511,7 +3511,7 @@ async function boxesCheck(page, errors, name) {
 }
 
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines engineer pressure) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// tabs sideways lines engineer pressure live) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
 // every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
 // basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -3530,7 +3530,7 @@ async function phoneCheck(browser, errors) {
     const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(`phone polish ${name} page error: ${e.message}`));
-    await page.goto(URL + '?ship=1');
+    await page.goto(URL);
     await page.waitForTimeout(500);
     await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); GW.state.save = () => true; });
     await page.click('[data-view="shipping"]');
@@ -3568,7 +3568,7 @@ async function phoneCheck(browser, errors) {
     const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(`phone polish ${name} page error: ${e.message}`));
-    await page.goto(URL + '?ship=1&debug=1');
+    await page.goto(URL + '?debug=1');
     await page.waitForTimeout(500);
     await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); GW.state.save = () => true; });
     await page.click('[data-view="shipping"]');
@@ -3710,7 +3710,7 @@ async function sidewaysCheck(browser, errors) {
   // 1. A first page by touch: the welcome page on a fresh save.
   {
     const ctx = await browser.newContext({ viewport: sideways, hasTouch: true, isMobile: true });
-    const page = await start(ctx, '?ship=1', null);
+    const page = await start(ctx, '', null);
     const cdp = await ctx.newCDPSession(page);
     if (await page.evaluate(() => GW.tutorial.current()) !== 'welcome') fail('the welcome page did not show at 915 x 412');
     else {
@@ -3745,7 +3745,7 @@ async function sidewaysCheck(browser, errors) {
   // 2. Gnohio's unlock card by touch, every step to its button.
   {
     const ctx = await browser.newContext({ viewport: sideways, hasTouch: true, isMobile: true });
-    const page = await start(ctx, '?ship=1&debug=1', 'shifts');
+    const page = await start(ctx, '?debug=1', 'shifts');
     const cdp = await ctx.newCDPSession(page);
     await page.evaluate(() => [...document.querySelectorAll('.debug-bar button')].find(b => b.textContent === GW.CONFIG.shipping.regions.debug.unlock).click());
     await page.waitForTimeout(500);
@@ -3778,7 +3778,7 @@ async function sidewaysCheck(browser, errors) {
   // 3. A mouse wheel scrolls a page (915 x 412, no touch).
   {
     const ctx = await browser.newContext({ viewport: sideways });
-    const page = await start(ctx, '?ship=1', null);
+    const page = await start(ctx, '', null);
     const a = await measure(page, TUT);
     if (a.room > 0) {
       await page.mouse.move(a.panel[0] + 40, (Math.max(a.inner[0], 0) + Math.min(a.inner[1], a.vh)) / 2);
@@ -3799,7 +3799,7 @@ async function sidewaysCheck(browser, errors) {
   // 4. Upright and desktop: nothing scrolls, every button inside its page, and the buttons work as before.
   for (const [name, viewport, touch] of [['412x915', { width: 412, height: 915 }, true], ['1280x800', { width: 1280, height: 800 }, false]]) {
     const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
-    const page = await start(ctx, '?ship=1&debug=1', 'all');
+    const page = await start(ctx, '?debug=1', 'all');
     const all = await everyPage(page);
     Object.keys(all).filter(id => all[id].room > 1 || !all[id].reach).forEach(id => fail(`book page ${id} at ${name} scrolls or hides its button: ` + JSON.stringify(all[id])));
     await page.evaluate(() => { delete GW.game.s.tutorial.seen['gnohio-warn']; });
@@ -4165,16 +4165,15 @@ async function pressureCheck(browser, errors) {
       page.on('console', m => { if (m.type() === 'error') fail(`${name} console: ${m.text()}`); });
       page.on('requestfailed', r => { const why = (r.failure() && r.failure().errorText) || '?'; if (why !== 'net::ERR_ABORTED') fail(`${name} missing file: ${r.url()} [${why}]`); });
       page.on('response', r => { if (r.status() >= 400) fail(`${name} ${r.status()}: ${r.url()}`); });
-      await page.goto(base + '?debug=1&ship=1');
+      await page.goto(base + '?debug=1');
       await page.waitForTimeout(500);
       await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); });
       const dbg = () => page.evaluate(() => GW.pressure.debug());
       const tapAt = async (x, y) => { if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
       const tapSel = async sel => { const b = await page.locator(sel).boundingBox(); await tapAt(b.x + b.width / 2, b.y + b.height / 2); };
-      const machine = await page.locator('#machine').boundingBox();
-      for (let i = 0; i < 5; i++) { await tapAt(machine.x + machine.width * 0.2, machine.y + machine.height * 0.45); await page.waitForTimeout(40); }   // real taps: the player is here
+      // No taps at all before the first spike (P3.1): it needs no activity.
 
-      // Unlock: 9 Engineers keep it off, 10 set its timer (10 to 12 minutes).
+      // Unlock: 9 Engineers keep it off, 10 set its timer (5 to 7 minutes, P3.1).
       const unlock = await page.evaluate(async () => {
         const s = GW.game.s; s.cogs = 1e12; s.cogsSeen = 1e12;
         GW.CONFIG.producers.forEach(p => { if (p.id !== 'engineer') for (let i = 0; i < 12; i++) GW.econ.buy(s, 'producer', p.id); });
@@ -4187,17 +4186,29 @@ async function pressureCheck(browser, errors) {
         return { at9, at10: s.pressure.due };
       });
       if (unlock.at9 !== null) fail(`${name}: due ${unlock.at9} with 9 Engineers`);
-      if (!(unlock.at10 >= 595 && unlock.at10 <= 720)) fail(`${name}: due in ${unlock.at10} s at 10 Engineers, wanted 600 to 720`);
+      if (!(unlock.at10 >= 295 && unlock.at10 <= 420)) fail(`${name}: due in ${unlock.at10} s at 10 Engineers, wanted 300 to 420`);
 
-      // Presence: a due spike waits for a real tap within the window, then floats.
-      await page.evaluate(() => { GW.CONFIG.pressure.presenceSeconds = 0.001; GW.game.s.pressure.due = 0; });
-      await page.waitForTimeout(500);
-      if ((await dbg()).float) fail(`${name}: the words floated with no recent tap`);
-      await page.evaluate(() => { GW.CONFIG.pressure.presenceSeconds = 120; });
-      await page.waitForTimeout(300);
-      if (!(await dbg()).float) fail(`${name}: a due spike did not float for a present player`);
+      // No activity needed (P3.1): with no tap at all on the page, a due spike floats, and the steam toot is asked for as
+      // the words appear.
+      await page.evaluate(() => { GW.game.s.pressure.due = 0; });
+      await page.waitForTimeout(400);
+      const noTap = await dbg();
+      if (!noTap.float) fail(`${name}: a due spike did not float with no taps`);
+      if (!noTap.sounds.includes('whistle')) fail(`${name}: the steam toot was not asked for when the words appeared (${noTap.sounds.join(',')})`);
+      if (await page.evaluate(() => GW.game.s.stats.taps || 0)) fail(`${name}: the no-tap check tapped`);
       await tapSel('.pz-word-vent');
       await page.waitForTimeout(200);
+      // A due spike waits while a tutorial page (the How to Ship book) is open, then floats once it closes.
+      await page.evaluate(() => { GW.tutorial.openBook(); GW.game.s.pressure.due = 0; });
+      await page.waitForTimeout(400);
+      const behind = await page.evaluate(() => GW.tutorial.isOpen() && GW.pressure.floating());
+      await page.locator('.tut-got').click();
+      await page.waitForTimeout(400);
+      const after = await page.evaluate(() => !GW.tutorial.isOpen() && GW.pressure.floating());
+      if (behind || !after) fail(`${name}: with a tutorial page open the words ${behind ? 'floated' : 'waited'}, after it closed they ${after ? 'floated' : 'did not float'}`);
+      await tapSel('.pz-word-vent');
+      await page.waitForTimeout(200);
+      console.log(`pressure (${name}): floated with no taps, toot asked for, waited behind a tutorial page`);
 
       // The words above the Engineer: his station on the Shop Floor, his badge on The Machine.
       const wordsAt = view => page.evaluate(v => {
@@ -4228,7 +4239,7 @@ async function pressureCheck(browser, errors) {
       const st1 = await page.evaluate(() => ({ c: GW.game.s.cogs, v: GW.game.s.stats.pressureVented || 0, b: GW.game.s.stats.pressureBlown || 0, stage: !!document.querySelector('.pz'), due: GW.game.s.pressure.due }));
       if (st1.stage || (await dbg()).float) fail(`${name}: Vent It! left the words or opened the stage`);
       if (st1.c < st0.c || st1.v !== st0.v || st1.b !== st0.b) fail(`${name}: Vent It! changed cogs or stats ${JSON.stringify(st0)} -> ${JSON.stringify(st1)}`);
-      if (!(st1.due >= 595)) fail(`${name}: after Vent It! the next spike is due in ${st1.due} s`);
+      if (!(st1.due >= 295 && st1.due <= 420)) fail(`${name}: after Vent It! the next spike is due in ${st1.due} s`);
       // The timeout (float shortened to 2 s for the test): vents on its own, nothing lost.
       await page.evaluate(() => { GW.CONFIG.pressure.floatSeconds = 2; });
       await page.click('.debug-bar button:has-text("Pressure Spike")');
@@ -4274,14 +4285,47 @@ async function pressureCheck(browser, errors) {
       await page.click('.debug-bar button:has-text("Pressure Spike")');
       await page.waitForTimeout(500);
       await page.evaluate(() => { const e = document.querySelector('.pz-float button'); e.scrollIntoView({ block: 'center' }); });
-      await page.waitForTimeout(200);
-      wordsOk(await wordsAt('machine'), 'The Machine');
-      if (name === 'desktop') await page.screenshot({ path: path.join(OUT, 'pressure-float-machine-desktop.png') });
+      await page.waitForTimeout(300);
+      // Option B (P3.1): centered above the whole crew strip, over no badge, the Engineer's badge glowing red.
+      const mw = await page.evaluate(() => {
+        const r = e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; };
+        const eng = document.querySelector('#crew .crew-engineer');
+        return { p: r(document.querySelector('.pz-word-pressure')), v: r(document.querySelector('.pz-word-vent')), crew: r(document.getElementById('crew')),
+          machine: r(document.getElementById('machine')), rail: document.querySelector('.machine-col').classList.contains('rails'),
+          badges: [...document.querySelectorAll('#crew .crew-group')].map(r), shown: !document.querySelector('.pz-float').hidden,
+          glow: getComputedStyle(eng).boxShadow, red: GW.CONFIG.pressure.colors.pressure, vw: document.documentElement.clientWidth };
+      });
+      const mOk = (() => {
+        if (!mw.shown) return 'the words are hidden';
+        if (mw.rail) return 'the crew is in a side rail at this size (not under the machine)';
+        const top = Math.min(mw.p.y, mw.v.y), bottom = Math.max(mw.p.y + mw.p.height, mw.v.y + mw.v.height);
+        const cx = (Math.min(mw.p.x, mw.v.x) + Math.max(mw.p.x + mw.p.width, mw.v.x + mw.v.width)) / 2, ccx = mw.crew.x + mw.crew.width / 2;
+        // At the bottom of the machine window (the Next item bar sits between it and the strip), above the strip.
+        const floor = Math.min(mw.crew.y, mw.machine.y + mw.machine.height);
+        if (bottom > mw.crew.y + 1 || bottom > floor + 1 || bottom < floor - 30) return `the words end at ${bottom.toFixed(0)}, the machine window's bottom is ${floor.toFixed(0)}, the crew strip's top ${mw.crew.y.toFixed(0)}`;
+        if (top < mw.machine.y) return 'the words run above the machine window';
+        if (Math.abs(cx - ccx) > 3) return `the words' center ${cx.toFixed(0)} is not the crew strip's ${ccx.toFixed(0)}`;
+        const over = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+        if (mw.badges.some(b => over(b, mw.p) || over(b, mw.v))) return 'the words overlap a crew badge';
+        if (mw.v.y + mw.v.height / 2 < mw.p.y + mw.p.height) return 'Vent It! is not under Pressure!';
+        if (touch && (mw.p.height < 44 || mw.v.height < 44)) return `words ${mw.p.height.toFixed(0)} and ${mw.v.height.toFixed(0)} px tall, wanted 44`;
+        if (!inside(mw.p, mw.vw, 1e6) || !inside(mw.v, mw.vw, 1e6)) return 'the words run off the screen\'s side';
+        const rgb = mw.red.match(/[0-9a-f]{2}/gi).map(h => parseInt(h, 16)).join(', ');
+        if (!mw.glow.includes(`rgb(${rgb})`)) return `the Engineer's badge does not glow red (${mw.glow})`;
+        return null;
+      })();
+      if (mOk) fail(`${name} The Machine: ${mOk}`);
+      if (!(await dbg()).glow) fail(`${name}: no glow class while the words float on The Machine`);
+      await page.evaluate(() => { document.getElementById('toast').className = ''; });   // the Calm toast above, out of the picture
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: path.join(OUT, `pressure-float-machine-${name}.png`) });
+      console.log(`pressure (${name}): The Machine words above the crew strip (bottom ${Math.round(Math.max(mw.p.y + mw.p.height, mw.v.y + mw.v.height))}, strip top ${Math.round(mw.crew.y)}), no badge covered, his badge glowing`);
       const timers0 = await page.evaluate(() => ({ w: GW.wild.nextIn(), c: GW.clones.nextIn() }));
       if (touch) await page.evaluate(() => { window.__ft = []; let l = performance.now(); (function f(t) { window.__ft.push(t - l); l = t; if (window.__ft.length < 4000) requestAnimationFrame(f); })(l); });
       await tapSel('.pz-word-pressure');
       await page.waitForFunction(() => { const d = GW.pressure.debug().run; return d && d.phase === 'play'; }, null, { timeout: 10000 });
       let d = await dbg();
+      if (d.glow) fail(`${name}: the Engineer's badge still glows after the words went`);
       const wantClock = name === 'desktop' ? 'webaudio' : 'element';
       if (d.run.clock !== wantClock) fail(`${name}: the song clock is ${d.run.clock}, wanted ${wantClock}`);
       if (d.run.song !== 0) fail(`${name}: "Song: 1" played song ${d.run.song + 1}`);
@@ -4358,6 +4402,24 @@ async function pressureCheck(browser, errors) {
       await page.waitForTimeout(300);
       await tapSel('.pz-word-pressure');
       await page.waitForFunction(() => { const d = GW.pressure.debug().run; return d && d.phase === 'play'; }, null, { timeout: 10000 });
+      // The Music volume (P3.1): the slider sets the song's level, the effects volume stays, mute silences both.
+      const vol = async () => { await page.waitForTimeout(250); return page.evaluate(() => ({ v: GW.pressure.debug().volume, g: { fx: GW.sfx.level() }, m: GW.sfx.musicLevel() })); };
+      const setSlider = (id, v) => page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input')); }, [id, v]);
+      const v60 = await vol();
+      await setSlider('musicVol', 20);
+      const v20 = await vol();
+      await page.evaluate(() => document.getElementById('muteBtn').click());
+      const vMute = await vol();
+      await page.evaluate(() => document.getElementById('muteBtn').click());
+      await setSlider('musicVol', 60);
+      const vBack = await vol();
+      const near = (a, b) => typeof a === 'number' && Math.abs(a - b) < 0.01;
+      if (!near(v60.v, 0.54)) fail(`${name}: the song plays at ${v60.v} at the default Music volume, wanted 0.54`);
+      if (!near(v20.v, 0.18)) fail(`${name}: Music volume 20 left the song at ${v20.v}`);
+      if (v20.g && !near(v20.g.fx, 0.54)) fail(`${name}: Music volume moved the effects volume to ${v20.g.fx}`);
+      if (!near(vMute.v, 0) || (vMute.g && !near(vMute.g.fx, 0))) fail(`${name}: mute left the song at ${vMute.v} (effects ${vMute.g && vMute.g.fx})`);
+      if (!near(vBack.v, 0.54)) fail(`${name}: back at 60 the song plays at ${vBack.v}`);
+      console.log(`pressure (${name}): Music volume on the song: 60 -> ${v60.v.toFixed(2)}, 20 -> ${v20.v.toFixed(2)}, muted -> ${vMute.v.toFixed(2)}, effects held at ${v20.g ? v20.g.fx.toFixed(2) : 'n/a'}`);
       let low = Infinity;
       for (let i = 0; i < 200 && !(await dbg()).last; i++) { low = Math.min(low, await page.evaluate(() => GW.game.s.cogs)); await page.waitForTimeout(100); }
       d = await dbg();
@@ -4387,12 +4449,73 @@ async function pressureCheck(browser, errors) {
       await p2.goto(base);
       await p2.waitForTimeout(500);
       const old = await p2.evaluate(() => JSON.stringify(GW.game.s.pressure));
+      const oldMusic = await p2.evaluate(() => [GW.sfx.settings().music, GW.CONFIG.audio.music]);
+      if (oldMusic[0] !== oldMusic[1]) fail(`${name}: an old save's Music volume is ${oldMusic}`);
       if (old !== '{"bag":[],"due":null,"last":-1}' && !/"due":\d/.test(old)) fail(`${name}: an old save loads with pressure ${old}`);
+      if (name === 'phone') {
+        // The Info tab's Music volume, under Effects volume (P3.1).
+        await page.click('[data-tab="info"]');
+        const order = await page.evaluate(() => { const a = document.getElementById('fxVol'), b = document.getElementById('musicVol'); b.scrollIntoView({ block: 'center' });
+          return { after: !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), min: b.min, max: b.max, step: b.step, value: b.value, label: b.parentNode.textContent.trim() }; });
+        if (!order.after || order.min !== '0' || order.max !== '100' || order.step !== '5' || order.label !== 'Music volume') fail(`${name}: the Music volume slider is ${JSON.stringify(order)}`);
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: path.join(OUT, 'info-music-phone.png') });
+        await page.click('[data-tab="shop"]');
+      }
       await p2.evaluate(() => localStorage.clear());
       await ctx.close();
     }
   } finally { srv.close(); }
-  console.log('pressure: unlock at 10, presence, words over the Engineer (floor and machine), Vent It!, timeout, Shipping hold, Calm, stage inside the screen, perfect runs vent and pay, pause, timers held, no presses blow (cogs >= 0), bag, Stats, old save');
+  console.log('pressure: unlock at 10 (5 to 7 minutes), no taps needed, the toot, words over the Engineer (floor), above the crew strip with his badge glowing (machine), Music volume and mute, Vent It!, timeout, Shipping hold, Calm, stage inside the screen, perfect runs vent and pay, pause, timers held, no presses blow (cogs >= 0), bag, Stats, old save');
+}
+
+// Shipping goes live (P3.1, draft.122): with no address flag the Shipping view and its button show on both layouts, a
+// new save gets the Packing Line's first tutorial page on entering, an old save that never shipped gets it too, and a
+// save with shipping progress keeps it (no page, its regions and good shifts as they were).
+async function liveCheck(browser, errors) {
+  const fail = m => errors.push('shipping live: ' + m);
+  for (const [name, viewport, touch] of [['desktop', { width: 1400, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
+    const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => fail(`${name} page error: ${e.message}`));
+    await page.goto(URL);
+    await page.waitForTimeout(500);
+    const btn = await page.evaluate(() => { const b = document.querySelector('[data-view="shipping"]'); const r = b.getBoundingClientRect();
+      return { on: GW.ship.enabled(), hidden: b.hidden, shown: !!b.offsetParent && r.width > 0, bar: !!document.querySelector('.debug-bar'), search: location.search }; });
+    if (!btn.on || btn.hidden || !btn.shown) fail(`${name}: the Shipping button does not show with no flag ${JSON.stringify(btn)}`);
+    if (btn.bar || btn.search) fail(`${name}: the page has a flag or a debug bar`);
+    await page.screenshot({ path: path.join(OUT, `shipping-live-${name}.png`) });
+    // A new save: the room opens, the welcome page shows at its moment.
+    await page.click('[data-view="shipping"]');
+    await page.waitForTimeout(600);
+    const fresh = await page.evaluate(() => ({ view: GW.game.s.view, room: !!document.getElementById('ship').offsetParent, page: GW.tutorial.current() }));
+    if (fresh.view !== 'shipping' || !fresh.room) fail(`${name}: the Shipping view did not open ${JSON.stringify(fresh)}`);
+    if (fresh.page !== 'welcome') fail(`${name}: a new save's first visit shows page ${fresh.page}, wanted welcome`);
+    // Old saves: one that never shipped (no tutorial field, as before 1q) and one with shipping progress.
+    const loadSave = async edit => {
+      const p2 = await ctx.newPage();
+      p2.on('pageerror', e => fail(`${name} old save page error: ${e.message}`));
+      await p2.goto(URL);
+      await p2.waitForTimeout(300);
+      await p2.evaluate(edit);
+      await p2.reload();
+      await p2.waitForTimeout(500);
+      if (await p2.evaluate(() => GW.game.s.view) !== 'shipping') { await p2.click('[data-view="shipping"]'); await p2.waitForTimeout(600); }
+      const out = await p2.evaluate(() => ({ page: GW.tutorial.current(), regions: GW.game.s.regions, good: GW.game.s.goodShifts, shifts: GW.game.s.shifts, view: GW.game.s.view }));
+      await p2.evaluate(() => { GW.state.save = () => true; localStorage.clear(); });
+      await p2.close();
+      return out;
+    };
+    const never = await loadSave(() => { const s = JSON.parse(JSON.stringify(GW.game.s)); delete s.tutorial; s.shifts = 0; s.goodShifts = 0; s.view = 'machine';
+      GW.state.save = () => true; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(s)); });
+    if (never.page !== 'welcome' || never.view !== 'shipping') fail(`${name}: an old save that never shipped shows ${never.page} in ${never.view}`);
+    const had = await loadSave(() => { const s = JSON.parse(JSON.stringify(GW.game.s)); delete s.tutorial; s.shifts = 12; s.goodShifts = 7; s.goodSinceUnlock = 2; s.regions = 2; s.view = 'shipping';
+      GW.state.save = () => true; localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(s)); });
+    if (had.regions !== 2 || had.good !== 7 || had.shifts !== 12) fail(`${name}: an old save with shipping progress loads at ${JSON.stringify(had)}`);
+    if (had.page && had.page !== 'gnohio-warn') fail(`${name}: an old save with shipping progress shows the ${had.page} page`);
+    console.log(`shipping live (${name}): the button shows with no flag; new save and never-shipped save get "${fresh.page}"; a save at 2 regions keeps them${had.page ? ' (its Gnohio page shows, as since 2f)' : ''}`);
+    await ctx.close();
+  }
 }
 
 const GROUPS = [
@@ -4509,6 +4632,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('lines')) passes.push(['producer lines', linesCheck]);
   if (want('engineer')) passes.push(['engineer', engineerCheck]);
   if (want('pressure')) passes.push(['pressure spike', pressureCheck]);
+  if (want('live')) passes.push(['shipping live', liveCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

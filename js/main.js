@@ -6,7 +6,7 @@ window.GW = window.GW || {};
   var loaded = GW.state.load();
   var s = loaded.state;
   GW.game = { s: s };
-  // The shipping view is hidden until enabled (or ?ship=1): a saved 'shipping' view falls back to the Machine.
+  // The shipping view shows only while CONFIG.shipping.enabled: a saved 'shipping' view falls back to the Machine.
   function viewOn(v) { return C.views.indexOf(v) >= 0 && (v !== 'shipping' || GW.ship.enabled()); }
   if (!viewOn(s.view)) s.view = 'machine';
   // The factory rests in the Shipping view (docs/EVENTS.md).  This is the one rule every producer, event,
@@ -501,19 +501,21 @@ window.GW = window.GW || {};
 
   // ---------- sound settings ----------
   var muteBtn = document.getElementById('muteBtn');
-  var fxSlider = document.getElementById('fxVol'), chatterBox = document.getElementById('chatterOn');
+  var fxSlider = document.getElementById('fxVol'), musicSlider = document.getElementById('musicVol'), chatterBox = document.getElementById('chatterOn');
   function applyAudioUI() {
     var a = SFX.settings();
     muteBtn.innerHTML = a.muted ? U.ICONS.mute : U.ICONS.sound;
     muteBtn.setAttribute('aria-label', a.muted ? 'Sound is off.  Turn sound on.' : 'Sound is on.  Turn sound off.');
     muteBtn.setAttribute('aria-pressed', a.muted ? 'true' : 'false');
     fxSlider.value = Math.round(a.fx * 100);
+    musicSlider.value = Math.round(a.music * 100);
     chatterBox.checked = a.chatter;
-    s.audio = { fx: a.fx, chatter: a.chatter, muted: a.muted };
+    s.audio = { fx: a.fx, music: a.music, chatter: a.chatter, muted: a.muted };
   }
   muteBtn.addEventListener('click', function () { SFX.set('muted', !SFX.settings().muted); applyAudioUI(); SFX.click(); });
   fxSlider.addEventListener('input', function () { SFX.set('fx', fxSlider.value / 100); applyAudioUI(); });
   fxSlider.addEventListener('change', function () { SFX.buy(); });
+  musicSlider.addEventListener('input', function () { SFX.set('music', musicSlider.value / 100); applyAudioUI(); });
   chatterBox.addEventListener('change', function () { SFX.set('chatter', chatterBox.checked); applyAudioUI(); });
   applyAudioUI();
 

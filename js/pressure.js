@@ -1,7 +1,7 @@
 /* Pressure Spike (P3): the Engineer's 16 second arrow lane mini-game.
-   About every 10 to 12 minutes of play, from 10 Engineers owned and only while the player is actively playing, a red
-   "Pressure!" and a smaller yellow "Vent It!" float above the Engineer (his station on the Shop Floor, his badge in the
-   crew strip on The Machine) for 15 seconds.  Pressure! opens the stage over the whole screen: a 2 second count-in, 16
+   Every 5 to 7 minutes of running game, from 10 Engineers owned, with no taps needed (P3.1), a steam whistle toots and a
+   red "Pressure!" and a smaller yellow "Vent It!" float for 15 seconds: above the Engineer's station on the Shop Floor;
+   on The Machine centered above the whole crew strip, with his crew badge glowing red (P3.1, option B).  Pressure! opens the stage over the whole screen: a 2 second count-in, 16
    seconds of arrows rising up four lanes over one of five bands, then VENTED! (a bonus) or BLOWOUT! (a small loss).
    Vent It!, or 15 seconds with neither tapped, vents it with nothing gained or lost; under Calm motion it always vents
    on its own.  Every other event waits while the words or the stage are up (main.js shifts their timers); production
@@ -17,8 +17,9 @@ GW.pressure = (function () {
   var C = GW.CONFIG, U = GW.util, E = GW.econ, P = C.pressure, K = P.layout, COL = P.colors, W = P.words;
   var float = null;        // the floating words while up: { ends, song, held }
   var run = null;          // the stage while open
-  var lastInput = -Infinity, debugSong = null, sounds = [];
+  var debugSong = null, sounds = [];
   var ROT = [-90, 180, 0, 90];   // left, down, up, right: the arrow and target pictures point up
+  document.documentElement.style.setProperty('--pz-red', COL.pressure);   // the Engineer's badge glow (css)
 
   // ---------- save ----------
   function save(s) {
@@ -49,17 +50,13 @@ GW.pressure = (function () {
     debugSong = null;
   }
 
-  // ---------- presence: a real tap or key in the game in the last 2 minutes ----------
-  ['pointerdown', 'keydown'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { if (e.isTrusted) lastInput = performance.now(); }, true);
-  });
+  // ---------- when a due spike may show: no taps needed (P3.1), only nothing else open ----------
   function othersBusy() {
     return GW.wild.isActive() || GW.clones.isActive() || GW.hunt.isOpen() ||
       (GW.tutorial && GW.tutorial.isOpen && GW.tutorial.isOpen()) || (GW.regions && GW.regions.isOpen && GW.regions.isOpen());
   }
-  function present(s, now) {
-    return now - lastInput <= P.presenceSeconds * 1000 && (s.view === 'machine' || s.view === 'floor') &&
-      !s.paused && !GW.game.resting() && !othersBusy() && !document.hidden;
+  function clear(s) {
+    return (s.view === 'machine' || s.view === 'floor') && !s.paused && !GW.game.resting() && !othersBusy() && !document.hidden;
   }
 
   // ---------- reward: seconds of production (like Wild Magic's) ----------
@@ -87,18 +84,24 @@ GW.pressure = (function () {
     words.appendChild(a); words.appendChild(b);
     document.body.appendChild(words);
   }
-  // The Engineer on screen: his station (slot 7) on the Shop Floor, his badge in the crew strip on The Machine.
+  // Where the words sit: over the Engineer's station (slot 7) on the Shop Floor; on The Machine, centered above the whole
+  // crew strip at the bottom of the machine window (P3.1, option B).  When the crew stands in a side rail (wide
+  // screens), the strip is not under the machine, so the words sit at the bottom of the machine window, centered on it.
   function anchor(s) {
-    var el = null;
-    if (s.view === 'floor') el = document.querySelectorAll('#floor .station')[C.floor.stations.engineer.slot];
-    else el = document.querySelector('#crew .crew-engineer');
-    var r = el && el.getBoundingClientRect();
-    if (!r || (!r.width && !r.height && s.view !== 'floor')) {
-      var m = document.getElementById('machine').getBoundingClientRect();
+    var m = document.getElementById('machine').getBoundingClientRect();
+    if (s.view === 'floor') {
+      var st = document.querySelectorAll('#floor .station')[C.floor.stations.engineer.slot];
+      var r = st && st.getBoundingClientRect();
+      if (r && (r.width || r.height)) return { x: r.left + r.width / 2, top: r.top };
       return { x: m.left + m.width / 2, top: m.top + m.height * 0.3 };
     }
-    return { x: r.left + r.width / 2, top: r.top };
+    var crew = document.getElementById('crew'), c = crew && crew.getBoundingClientRect();
+    var rail = crew && crew.parentNode.classList.contains('rails');
+    if (c && c.width && !rail) return { x: c.left + c.width / 2, top: Math.min(c.top, m.bottom) };
+    return { x: m.left + m.width / 2, top: m.bottom };
   }
+  // The Engineer's crew badge glows red while the words float on The Machine (css: body.pz-glow .crew-engineer).
+  function glow(on) { document.body.classList.toggle('pz-glow', !!on); }
   function placeWords(s) {
     var a = anchor(s), w = words.offsetWidth, h = words.offsetHeight;
     var edge = 4 + w * 0.06;   // room for the pulse (scale 1.1) at the screen's edges
@@ -115,9 +118,10 @@ GW.pressure = (function () {
     prefetch(song);
     words.hidden = false;
     placeWords(s);
-    GW.sfx.shiny(true);
+    glow(s.view === 'machine');
+    sound('whistle', P.sounds.whistle, P.sounds.whistleVolume);   // the steam toot (P3.1); a browser plays nothing before the first tap
   }
-  function hideFloat() { float = null; if (words) words.hidden = true; }
+  function hideFloat() { float = null; if (words) words.hidden = true; glow(false); }
   function ventQuiet(msg) {
     var s = GW.game.s;
     hideFloat();
@@ -263,7 +267,7 @@ GW.pressure = (function () {
       }
       return ctx.currentTime - (ctx.outputLatency || 0);
     }
-    function begin() { startCtx = ctx.currentTime + 0.05; src = GW.sfx.play(buf, startCtx, offset, P.sounds.songVolume); }
+    function begin() { startCtx = ctx.currentTime + 0.05; src = GW.sfx.play(buf, startCtx, offset, P.sounds.songVolume, true); }   // the Music volume
     begin();
     return { mode: 'webaudio',
       now: function () { return paused ? offset : offset + Math.max(0, ctxNow() - startCtx); },
@@ -274,7 +278,7 @@ GW.pressure = (function () {
   }
   function elementClock(url, onFail) {
     var a = new Audio(url), lastCt = 0, lastPerf = performance.now(), playing = true, failed = false;
-    a.volume = Math.min(1, GW.sfx.level() * P.sounds.songVolume);
+    a.volume = Math.min(1, GW.sfx.musicLevel() * P.sounds.songVolume);   // the Music volume (P3.1)
     var p = a.play();
     if (p && p.catch) p.catch(function () { failed = true; onFail(); });
     a.addEventListener('error', function () { if (!failed) { failed = true; onFail(); } });
@@ -287,7 +291,7 @@ GW.pressure = (function () {
       pause: function () { playing = false; a.pause(); },
       resume: function () { playing = true; lastPerf = performance.now(); var q = a.play(); if (q && q.catch) q.catch(function () {}); },
       stop: function () { playing = false; a.pause(); },
-      tick: function () { a.volume = Math.min(1, GW.sfx.level() * P.sounds.songVolume); },
+      tick: function () { a.volume = Math.min(1, GW.sfx.musicLevel() * P.sounds.songVolume); },
       paused: function () { return !playing; } };
   }
   function silentClock(from) {
@@ -498,6 +502,7 @@ GW.pressure = (function () {
       var hold = GW.hunt.isOpen() || (s.view !== 'machine' && s.view !== 'floor');
       float.held = hold;
       words.hidden = hold;
+      glow(!hold && s.view === 'machine');
       if (hold) { float.ends += dt * 1000; return; }
       placeWords(s);
       if (now >= float.ends) ventQuiet(W.ignoredToast);
@@ -506,14 +511,15 @@ GW.pressure = (function () {
     if (!unlocked(s)) { p.due = null; return; }
     if (p.due === null) { p.due = interval(); return; }
     if (p.due > 0) { p.due = Math.max(0, p.due - dt); return; }
-    // Due: it waits for the player; it never stacks.
-    if (!present(s, now)) return;
+    // Due: it shows with no taps needed (P3.1), waiting only while another event, the hunt, an unlock card, or a tutorial
+    // page is open; it never stacks.
+    if (!clear(s)) return;
     if (GW.calm()) { ventQuiet(W.calmToast); return; }
     showFloat(s, now);
   }
   // Called while paused or resting: nothing expires.
   function shift(ms) {
-    if (float) { float.ends += ms; if (words) words.hidden = true; float.held = true; }
+    if (float) { float.ends += ms; if (words) words.hidden = true; float.held = true; glow(false); }
     if (run) {
       if (run.phase === 'play' && run.clock && !run.clock.paused()) run.clock.pause();
       if (run.phase === 'end') run.endAt += ms;
@@ -541,12 +547,14 @@ GW.pressure = (function () {
     isActive: function () { return !!(float || run); },
     floating: function () { return !!float; }, stageOpen: function () { return !!run; },
     nextIn: function () { var p = save(GW.game.s); return p.due === null ? null : Math.round(p.due); },
-    // Debug (?debug=1): the words now, skipping the timer, the unlock, and presence.  song(i): the next song (null = bag).
+    // Debug (?debug=1): the words now, skipping the timer and the unlock.  song(i): the next song (null = bag).
     debugStart: function () { var s = GW.game.s; if (float || run || s.paused || GW.game.resting()) return; if (GW.calm()) { ventQuiet(W.calmToast); return; } showFloat(s, performance.now()); },
     debugSong: function (i) { debugSong = i === null || i === undefined ? null : i; return debugSong; },
     // For the smoke test.
     debug: function () {
       return { float: float ? { left: Math.round((float.ends - performance.now()) / 1000), song: float.song, held: float.held } : null,
+        glow: document.body.classList.contains('pz-glow'),
+        volume: run && run.clock ? (run.clock.mode === 'element' ? run.clock.audio.volume : (GW.sfx.gains() || {}).music) : null,
         run: run ? { phase: run.phase, t: run.clock ? songTime() : null, raw: run.clock ? run.clock.now() : null, clock: run.clock ? run.clock.mode : null,
           pressure: run.pressure, hits: run.hits, misses: run.misses, strays: run.strays, combo: run.combo, song: run.song, layout: run.layout,
           notes: run.arrows.map(function (a) { return { lane: a.lane, t: a.t }; }) } : null,

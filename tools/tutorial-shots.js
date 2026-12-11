@@ -35,7 +35,7 @@ if (ONLY && ONLY !== 'gnohio' && ONLY !== 'gnafrica') { console.log('Unknown pic
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(URL + '?ship=1');
+  await page.goto(URL);
   await page.waitForTimeout(500);
   const [W, H] = await page.evaluate(() => GW.CONFIG.shipping.tutorial.pic);
   // Every page seen, so none covers the room; no fakes or elves until the fakes shot; a full shelf.

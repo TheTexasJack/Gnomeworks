@@ -64,3 +64,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.119](v0.2.0-draft.119.md) (2026-12-10): twelve x2 upgrades for the Necromancer, Cloner, and Matryoshka (P1).
 - [v0.2.0-draft.120](v0.2.0-draft.120.md) (2026-12-11): the Gnome Engineer, his four upgrades, and Shop Floor plates that fit on phones (P2).
 - [v0.2.0-draft.121](v0.2.0-draft.121.md) (2026-12-11): Pressure Spike, the Engineer's rhythm mini-game, and the Rhythm timing setting (P3).
+- [v0.2.0-draft.122](v0.2.0-draft.122.md) (2026-12-11): the Shipping room opens for everyone (`?ship=1` retired, so How to update returns); Pressure Spike every 5 to 7 minutes with no taps, the whistle, the words above the crew, Music volume (P3.1).

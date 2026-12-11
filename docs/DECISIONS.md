@@ -2,6 +2,13 @@
 
 Why the game is the way it is.  Newest first within each day.
 
+## 2026-12-11
+
+| Decision | Why |
+| --- | --- |
+| The Shipping view (the Packing Line) is live for every player from draft.122, and the `?ship=1` test flag is retired for now; `CONFIG.shipping.enabled` stays as the switch.  A similar flag will come back for dev testing and release. | Nathan, 2026-12-11: "its time to move shipping out from under the ?=ship=1 tag.  it moves to normal.  /?ship=1 can be retired for now.  but in the future, we'll use something like this for dev testing and release." |
+| Pressure Spike comes every 5 to 7 minutes and needs no tapping or activity | Nathan, 2026-12-11 (P3.1): "Change it so it goes off every 5 to 7 minutes, and does not require any tapping or active use." |
+
 ## 2026-11-02
 
 | Decision | Why |

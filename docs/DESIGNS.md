@@ -65,6 +65,8 @@ The event clicker.  Discussed 2026-11-02.
 
 Nathan's sorting game, first mini-game in line.  Discussed 2026-11-02, reshaped 2026-11-03.
 
+**Live for every player from draft.122 (work order P3.1, Nathan 2026-12-11).**  "its time to move shipping out from under the ?=ship=1 tag.  it moves to normal.  /?ship=1 can be retired for now.  but in the future, we'll use something like this for dev testing and release."  Beta 1 (built behind `?ship=1`, draft.70 to draft.121) is history; `CONFIG.shipping.enabled` stays as the switch.
+
 An early Claude doc ("Gnomeworks Packing Line: Design and Asset Guide", v0.1) predates every decision below and is retired.  This file is the current design.
 
 The idea: the clicker is the farm, the shelf is the warehouse, the Packing Line is where the stock goes out.  Emptying the shelf is the point.  An empty shelf sends the player back to the gear to click more.  A shipping game grows out of the clicker.
@@ -586,6 +588,11 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 ## Pressure Spike: the Engineer's mini-game (designed 2026-12-11)
 
 **Designed with Nathan 2026-12-11.  Built in draft.121 (work order P3, Claude Code, 2026-12-11); how it plays as built is in [EVENTS.md](EVENTS.md), "Pressure Spike."**  **Moved up to now (Nathan, 2026-12-11):** "The players need a new "thing" and this is a new for the floor.  So I say we tackle this now.  You'll need to handle ElevenLabs as CC doesn't have that access.  but once we have the songs, we should be good."  (Claudia's earlier draft had it after the four producers.)  It replaces the valve turning in Jarrett's Gnome Engineer request (above).  "Pressure Spike" is a working name.
+
+**Changed in draft.122 (work order P3.1, Nathan 2026-12-11):** every 5 to 7 minutes of running game, no activity needed (the presence rule is gone), a steam toot when the words appear, the words on The Machine above the whole crew strip with the Engineer's badge glowing red (Claudia's option B mock, "Pressure words on The Machine A vs B v0.1"), and a Music volume setting.  How it plays now: [EVENTS.md](EVENTS.md), "Pressure Spike."  Nathan's words:
+
+- "A few things to fix.  The word pressure and vent it need to be up top.  Options B.  the bottom of the machine is fine.  On the shop floor, it's over the engineer.  Change it so it goes off every 5 to 7 minutes, and does not require any tapping or active use.  When it goes off, play a steam toot.  The same one that ends the rhythm session.  then, as it does now, it goes away in 15 seconds.  add a music volume control to the info settings."
+- The Music volume's default is 60, the same as the effects default (Claudia's draft in the approved order), so nothing sounds different until a player moves it.
 
 **Nathan's words:**
 

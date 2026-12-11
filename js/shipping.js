@@ -1,6 +1,6 @@
 /* The shipping room, the Packing Line's view (layers 1a to 1c-2): the room art, the door chain,
-   Gnomerica's truck and driver, and the work orders on the order board.  Hidden from players while CONFIG.shipping.enabled is false; ?ship=1 in
-   the address shows it for testing.  Nothing ships yet.  The door starts closed each time the view opens
+   Gnomerica's truck and driver, and the work orders on the order board.  Live for every player while CONFIG.shipping.enabled is true
+   (draft.122); false hides it.  The door starts closed each time the view opens
    and is not saved.
    A trip: pulling the chain opens the door, the truck backs through the doorway into the room and settles, then the driver
    walks in a short way and waits, grumpy.  Pulling again sends him out, the truck drives off, and the door
@@ -119,7 +119,7 @@ GW.ship = (function () {
   // pressed or dragged; handTag = the "Hand it to the driver!" tag
 
   function enabled() {
-    return !!P.enabled || new RegExp('[?&]' + P.testParam + '=1(&|$)').test(window.location.search);
+    return !!P.enabled;
   }
   function layout() { return P.layouts[tallQuery.matches ? 'tall' : 'wide']; }
   function img(cls, src) { var i = U.el('img', cls); i.alt = ''; i.draggable = false; if (src) i.src = src; return i; }

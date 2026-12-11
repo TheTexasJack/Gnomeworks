@@ -1359,8 +1359,13 @@ body.paused .hunt { pointer-events: none; }
 .pz-float .pz-word-vent { font-size: 1.45rem; animation-delay: .45s; }
 .pz-float button:focus-visible { outline: 2px dashed #fff3c4; outline-offset: 2px; }
 @keyframes pz-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-html.calm .pz-float button { animation: none; }
-@media (prefers-reduced-motion: reduce) { .pz-float button { animation: none; } }
+/* On The Machine the words sit above the whole crew strip (P3.1, option B), and the Engineer's badge glows red and pulses
+   gently while they float, pointing at him.  --pz-red is CONFIG.pressure.colors.pressure, set by js/pressure.js. */
+body.pz-glow .crew-engineer { border-color: var(--pz-red); box-shadow: 0 0 0 2px var(--pz-red), 0 0 14px 3px var(--pz-red);
+  animation: pz-glow 1.4s ease-in-out infinite; }
+@keyframes pz-glow { 0%, 100% { box-shadow: 0 0 0 2px var(--pz-red), 0 0 8px 1px var(--pz-red); } 50% { box-shadow: 0 0 0 2px var(--pz-red), 0 0 18px 5px var(--pz-red); } }
+html.calm .pz-float button, html.calm body.pz-glow .crew-engineer { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pz-float button, body.pz-glow .crew-engineer { animation: none; } }
 
 /* The stage: the whole screen in the stage's dark wall, the box keeping its shape in the middle. */
 .pz { position: fixed; inset: 0; z-index: 1500; display: flex; align-items: center; justify-content: center; overflow: hidden;

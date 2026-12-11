@@ -69,24 +69,25 @@ Everything that interrupts the normal tap-and-idle loop.  Built events are first
 | Sound | `assets/sfx/yum.mp3`, `burp.mp3` (Nathan); Alex's `ugh_high1/2/3`, `ugh_short`, `ugh_splat` (random kills), `ugh_low` (boss hit), `ugh_choke` (boss death), `ugh_disgust` (spare); the twang is code-made |
 | Save | `s.mega { owned, food, nextHunt, hunts, kills, bossKills, trophyPity, eaten }`; `stats.megaHelps`, `stats.huntShots` |
 
-### Pressure Spike (draft.121, P3)
+### Pressure Spike (draft.121, P3; changed in draft.122, P3.1)
 
 | | |
 | --- | --- |
 | Unlock | Owning 10 Gnome Engineers. |
-| What | The boiler's pressure rises.  A red **Pressure!** and a smaller yellow **Vent It!** float and pulse above the Engineer (his station on the Shop Floor, his badge in the crew strip on The Machine) for 15 seconds.  **Pressure!** opens the stage over the whole screen: a boiler room with one of five bands, four smoky glass lanes over them, and the gauge.  A 2 second count-in (with the how-to), then 16 seconds of arrows rising to the targets, tapped on the lanes (multi-touch for jumps) or with the arrow keys or WASD.  Within 90 ms **Steamy!** (gauge down 3%), within 160 ms **Hiss!** (down 2%), missed **Clank!** (up 1.5% and one of Nathan's small pan crashes); a tap with no arrow in reach lifts it 0.5%.  The gauge starts at 70% and creeps up 1.5% a second; at 100% it blows at once.  At the last beat, under the red line (77.5%) **VENTED!** pays 30 seconds of production; in the red **BLOWOUT!** (Nathan's massive pan crash, a shake) takes 20 seconds' worth, never below zero cogs. |
+| What | The boiler's pressure rises.  A steam whistle toots (`vent.mp3`, the whistle that ends a vented session, on the effects volume; a browser plays nothing before the player's first tap or key, and the words still show), and a red **Pressure!** and a smaller yellow **Vent It!** float and pulse for 15 seconds: above the Engineer's station on the Shop Floor; on The Machine centered above the whole crew strip, at the bottom of the machine window (over no badge), while his crew badge glows red and pulses gently until the words go (P3.1).  **Pressure!** opens the stage over the whole screen: a boiler room with one of five bands, four smoky glass lanes over them, and the gauge.  A 2 second count-in (with the how-to), then 16 seconds of arrows rising to the targets, tapped on the lanes (multi-touch for jumps) or with the arrow keys or WASD.  Within 90 ms **Steamy!** (gauge down 3%), within 160 ms **Hiss!** (down 2%), missed **Clank!** (up 1.5% and one of Nathan's small pan crashes); a tap with no arrow in reach lifts it 0.5%.  The gauge starts at 70% and creeps up 1.5% a second; at 100% it blows at once.  At the last beat, under the red line (77.5%) **VENTED!** pays 30 seconds of production; in the red **BLOWOUT!** (Nathan's massive pan crash, a shake) takes 20 seconds' worth, never below zero cogs. |
 | Skipping | **Vent It!**, or 15 seconds with neither tapped, vents it on its own: nothing gained, nothing lost. |
-| How often | About every 10 to 12 minutes of play (the timer counts only while the game runs), and only while the player is actively playing: a real tap in the last 2 minutes, on The Machine or the Shop Floor, not paused, and no other event, hunt, tutorial page, or unlock card open.  A spike that comes due while the player is away waits; it never stacks. |
+| How often | Every 5 to 7 minutes of running game (the timer counts only while the game runs: not paused, not resting in the Shipping view).  No taps or activity needed (P3.1, Nathan 2026-12-11): when it comes due it shows, unless another event, the hunt, an unlock card, or a tutorial page is open; then it waits for that to clear.  It never stacks. |
 | While it runs | Every other event waits (Wild Magic, Clone Attack, and the shiny are shifted); production keeps running.  The Shipping view (or an open hunt) hides the words and holds their 15 seconds.  Pause freezes the song and the arrows together (the stage has its own pause button; P works too); a hidden tab pauses the game. |
 | Calm motion | The words never show; the boiler vents on its own with a toast, nothing lost. |
 | Songs | Five songs, each with its band (song N, troupe N), from a saved shuffle bag: none repeats until all five have played. |
 | Rhythm timing | Info tab, -150 to +150 ms, saved on the device, for Bluetooth headphones: shifts the arrows and the judging. |
+| Music volume | Info tab, under Effects volume (0 to 100, step 5, default 60, saved with the sound settings; P3.1).  The songs play at it; the whistles, the blowout, the misses, and every other sound stay on the effects volume.  Mute silences both. |
 | Code | `js/pressure.js` (the song clock: ARCHITECTURE.md), hooked from `main.js` (`GW.pressure.tick`, `shift`, `holds`); `js/pressure-charts.js` (generated) |
 | Config | `pressure` |
 | Art | `assets/pressure/` |
 | Sound | `assets/sfx/pressure/` |
 | Save | `s.pressure { bag, due, last }`; `stats.pressureVented`, `pressureBlown`, `pressureBestCombo` |
-| Debug | "Pressure Spike" (the words now, skipping the timer, the unlock, and presence) and "Song: N" (the next song) |
+| Debug | "Pressure Spike" (the words now, skipping the timer and the unlock) and "Song: N" (the next song) |
 
 ## Planned (not built)
 

@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.121';
+GW.VERSION = '0.2.0-draft.122';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -100,8 +100,11 @@ GW.CONFIG = {
   // Secret game report: tap the bolt next to the version on the Info tab this many times.
   secretTaps: 10,
 
+  // Sound settings (Info tab): the volumes a new save starts with, 0 to 1.  music: the Pressure Spike songs (P3.1).
+  audio: { fx: 0.6, music: 0.6 },
+
   // Views in swipe order (phones: swipe left for the next view, right for the previous).
-  // 'shipping' counts only while shipping.enabled is true or the address has ?ship=1.
+  // 'shipping' counts only while shipping.enabled is true.
   views: ['machine', 'floor', 'shipping'],
   swipe: { minPixels: 60, maxMilliseconds: 600 },   // how far and how fast a swipe must be
 
@@ -119,8 +122,7 @@ GW.CONFIG = {
   // js/pressure-charts.js.  Every number from work order P3 lives here for tuning with testers.
   pressure: {
     unlockEngineers: 10,                    // from this many Engineers owned
-    minSeconds: 600, maxSeconds: 720,       // about every 10 to 12 minutes of play (counts down only while the game runs)
-    presenceSeconds: 120,                   // "actively playing": a real tap or key in the game within this many seconds
+    minSeconds: 300, maxSeconds: 420,       // every 5 to 7 minutes of running game (counts down only while the game runs; no taps needed, P3.1)
     floatSeconds: 15,                       // Pressure! and Vent It! float this long, then the boiler vents on its own
     // Hit windows (seconds from the arrow's beat) and what each does to the gauge (shares of the dial, 0 to 1).
     perfectWindow: 0.090, goodWindow: 0.160,
@@ -145,7 +147,8 @@ GW.CONFIG = {
       { file: 'assets/sfx/pressure/song_4_breakdance.mp3', troupe: 'assets/pressure/troupe_4.webp', chart: 'song_4_breakdance' },
       { file: 'assets/sfx/pressure/song_5_conspiracy.mp3', troupe: 'assets/pressure/troupe_5.webp', chart: 'song_5_conspiracy' }
     ],
-    sounds: { vent: 'assets/sfx/pressure/vent.mp3', blowout: 'assets/sfx/pressure/blowout.mp3',
+    // whistle: the steam toot when the words appear (P3.1), the same file as the vented session's whistle, on the effects volume.
+    sounds: { whistle: 'assets/sfx/pressure/vent.mp3', whistleVolume: 1, vent: 'assets/sfx/pressure/vent.mp3', blowout: 'assets/sfx/pressure/blowout.mp3',
       miss: ['assets/sfx/pressure/miss_1.mp3', 'assets/sfx/pressure/miss_2.mp3', 'assets/sfx/pressure/miss_3.mp3', 'assets/sfx/pressure/miss_4.mp3'],
       songVolume: 1, ventVolume: 1, blowoutVolume: 1, missVolume: 0.8 },
     art: { stageWide: 'assets/pressure/stage_wide.webp', stageTall: 'assets/pressure/stage_tall.webp', gauge: 'assets/pressure/gauge.webp',
@@ -169,7 +172,7 @@ GW.CONFIG = {
       laneFill: 'rgba(12, 9, 7, 0.49)', laneBorder: 'rgba(214, 160, 46, 0.43)',
       lanes: ['rgb(190, 90, 225)', 'rgb(60, 175, 230)', 'rgb(85, 200, 95)', 'rgb(235, 95, 50)'],   // left, down, up, right
       plaque: '#46280e', word: '#ffe278', needle: '#342016', hubDark: '#603a12', hub: '#d6a02e',
-      pressure: '#ff3b2f', vent: '#ffd23f'
+      pressure: '#ff3b2f', vent: '#ffd23f'   // pressure: also the Engineer's crew badge glow on The Machine while the words float (P3.1)
     },
     // The needle, in gauge.webp pixels (368 x 368): glass radius 150 of the 184 half width; 80% forward, 20% back.
     needle: { image: 368, glass: 150, forward: 0.8, back: 0.2, halfWidth: 9, hubOuter: 21, hubInner: 16,
@@ -184,8 +187,9 @@ GW.CONFIG = {
     keys: { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3, a: 0, s: 1, w: 2, d: 3, A: 0, S: 1, W: 2, D: 3 }
   },
 
-  // The Packing Line's shipping room (layer 1a: the room and the door chain).  Hidden from players until
-  // Nathan says otherwise: while enabled is false, the view exists only with ?ship=1 in the address.
+  // The Packing Line's shipping room (layer 1a: the room and the door chain).  enabled is the switch: live for every
+  // player since draft.122 (P3.1, Nathan 2026-12-11); false hides the view and its button.  The old ?ship=1 test flag
+  // is retired; a similar flag comes back later for dev testing and release (DECISIONS.md).
   // Each layout has the closed room, its open twin (same size, only the door differs), and the chain:
   // x = the chain's center (% of room width), top (% of room height), h = chain height (% of room height),
   // hitW = width of the invisible tap area around the thin chain (% of room width), so a finger can find it.
@@ -207,8 +211,7 @@ GW.CONFIG = {
   // Sizes on phones match the wide room's proportions: truck height / doorway height = 1.121 in both,
   // driver height / bench height = 2.01 in both (bench = front top edge to the foot of the legs).
   shipping: {
-    enabled: false,
-    testParam: 'ship',                      // ?ship=1 shows the view for testing
+    enabled: true,
     tallQuery: '(max-width: 720px)',        // same breakpoint as the Shop Floor
     layouts: {
       wide: {

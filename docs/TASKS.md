@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.121 (P3, Pressure Spike, built by Claude Code and reviewed by Claudia).  Gnafrica is live for testers behind `?ship=1`.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.122 (P3.1, built by Claude Code, waiting on Claudia's review).  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -41,7 +41,7 @@ Last updated 2026-12-11, at v0.2.0-draft.121 (P3, Pressure Spike, built by Claud
     - [x] Pressure Spike's art and sound (2026-12-11): the stage and five troupes (Mara, through Nathan), five songs (ElevenLabs), the count-in toot and vent whistle (ElevenLabs sound effects), Nathan's pan crashes; the layout (mock v0.2), the preview's timing, and the sound picks approved; everything baked and committed.
     - [x] Work order P3 v0.2, Pressure Spike (`docs/requests/2026-12-11-pressure-spike-p3.md`): approved by Nathan 2026-12-11 ("Approved."), built by Claude Code (draft.121, 2026-12-11).
     - [x] Claudia's review of P3 (2026-12-11): passes.
-    - [ ] Work order P3.1 (`docs/requests/2026-12-11-p3-1-pressure-tweaks-and-shipping-live.md`): Pressure Spike every 5 to 7 minutes with no activity needed, the whistle when it shows, the words above the crew strip on The Machine (option B, Nathan 2026-12-11), a Music volume setting; and the Shipping view live for everyone with `?ship=1` retired.  Approved by Nathan 2026-12-11 ("approved."); Claude Code builds it next.
+    - [x] Work order P3.1 (`docs/requests/2026-12-11-p3-1-pressure-tweaks-and-shipping-live.md`): Pressure Spike every 5 to 7 minutes with no activity needed, the whistle when it shows, the words above the crew strip on The Machine (option B, Nathan 2026-12-11), a Music volume setting; and the Shipping view live for everyone with `?ship=1` retired.  Approved by Nathan 2026-12-11 ("approved."); built by Claude Code (draft.122, 2026-12-11).  Waiting on Claudia's review.
     - [ ] A tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).  Venting takes 14 of 30 Steamy! hits or 18 of 30 Hiss! hits; `goodDrop` is the number to move if it feels stingy.
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
     - [ ] After 1.0: the sound band (Nathan, 2026-12-11: "slate a sound "band" fix for after 1").  Structured floor sounds in place of the random chatter budget; the Engineer's hiss is rarely heard until then (DESIGNS.md, "The sound band").
@@ -118,7 +118,7 @@ Nathan sent him the proposal ("Gnomeworks: Producers and Mini-Games Proposal v0.
     - [ ] Rune tracing that works with a finger on phones.
 3. ~~**Assets**~~ done 2026-11-22: all 45 packages closed in [art-style/PACKING-LINE-PRODUCTION-CHECKLIST.md](art-style/PACKING-LINE-PRODUCTION-CHECKLIST.md), cleared for integration.
 4. **Build:** layer 1 core, one work order per step (1a to 1g).
-    - [x] 1a: the Shipping view, the room art, and the door chain (draft.70, hidden behind `?ship=1`).
+    - [x] 1a: the Shipping view, the room art, and the door chain (draft.70, hidden behind `?ship=1` until draft.122).
     - [x] 1b: Gnomerica's truck backs into the doorway, the driver walks in and waits; closing sends them away (draft.71, hidden).
     - [x] 1b.1: truck rests on the doorway floor line, both twice as big on phones, the driver leans on the truck or the bench (`shipping.driverSpot`, Nathan to pick) (draft.72).
     - [x] 1b.2: the driver waits beside the bench with his elbow on it (Nathan's pick), and phone sizes match the wide room's proportions (draft.73).

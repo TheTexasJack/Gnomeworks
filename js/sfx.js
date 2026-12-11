@@ -5,8 +5,8 @@
 window.GW = window.GW || {};
 
 GW.sfx = (function () {
-  var ctx = null, master = null, fxBus = null, noiseBuf = null;
-  var settings = { fx: 0.6, chatter: true, muted: false };
+  var ctx = null, master = null, fxBus = null, musicBus = null, noiseBuf = null;
+  var settings = { fx: GW.CONFIG.audio.fx, music: GW.CONFIG.audio.music, chatter: true, muted: false };   // music: the Pressure Spike songs (P3.1)
   var last = {};            // per-sound timestamps for rate limits
   var combo = 0, lastTap = 0;
   var chatterBudget = 2, chatterRefill = 0;
@@ -16,6 +16,7 @@ GW.sfx = (function () {
   function load(saved) {
     if (saved && typeof saved === 'object') {
       if (typeof saved.fx === 'number') settings.fx = Math.max(0, Math.min(1, saved.fx));
+      if (typeof saved.music === 'number') settings.music = Math.max(0, Math.min(1, saved.music));
       if (typeof saved.chatter === 'boolean') settings.chatter = saved.chatter;
       if (typeof saved.muted === 'boolean') settings.muted = saved.muted;
     }
@@ -24,7 +25,8 @@ GW.sfx = (function () {
   }
 
   function apply() {
-    if (fxBus) fxBus.gain.setTargetAtTime(settings.muted ? 0 : settings.fx * 0.9, ctx.currentTime, 0.02);
+    if (fxBus) fxBus.gain.setTargetAtTime(level(), ctx.currentTime, 0.02);
+    if (musicBus) musicBus.gain.setTargetAtTime(musicLevel(), ctx.currentTime, 0.02);
   }
 
   // Call from a real user gesture.  Safe to call many times.
@@ -37,6 +39,7 @@ GW.sfx = (function () {
       master.threshold.value = -14; master.ratio.value = 6;
       master.connect(ctx.destination);
       fxBus = ctx.createGain(); fxBus.connect(master);
+      musicBus = ctx.createGain(); musicBus.connect(master);   // the songs (P3.1): the Music volume setting
       var len = ctx.sampleRate * 0.5;
       noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
       var d = noiseBuf.getChannelData(0);
@@ -308,7 +311,7 @@ GW.sfx = (function () {
   // ---- Pressure Spike (P3): decoded files on this AudioContext, through fxBus so mute and volume apply ----
   // loadBuffer(url) fetches and decodes a file once (a promise of its AudioBuffer); it refuses opened from disk or before
   // the first real tap made the context.  play(buf, when, offset, vol) starts one on the context's clock and returns the
-  // source.  oneShot(url, vol) plays a short file: decoded if it is, else through an <audio> element at the game's
+  // source; music = true plays it through musicBus (the Music volume) in place of fxBus.  oneShot(url, vol) plays a short file: decoded if it is, else through an <audio> element at the game's
   // volume.  level() is that volume (0 when muted), for <audio> elements.  clock() is the running context, or null.
   var buffers = {};
   function canFetch() { return !!(window.fetch && location.protocol !== 'file:'); }
@@ -322,13 +325,14 @@ GW.sfx = (function () {
     return buffers[url];
   }
   function decoded(url) { return buffers[url] && buffers[url].done || null; }
-  function play(buf, when, offset, vol) {
+  function play(buf, when, offset, vol, music) {
     var src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = buf; g.gain.value = vol === undefined ? 1 : vol;
-    src.connect(g); g.connect(fxBus); src.start(when, offset || 0);
+    src.connect(g); g.connect(music ? musicBus : fxBus); src.start(when, offset || 0);
     return src;
   }
   function level() { return settings.muted ? 0 : settings.fx * 0.9; }
+  function musicLevel() { return settings.muted ? 0 : settings.music * 0.9; }
   function oneShot(url, vol) {
     var b = decoded(url);
     if (b && ctx && ctx.state === 'running') { play(b, ctx.currentTime, 0, vol); return; }
@@ -338,7 +342,9 @@ GW.sfx = (function () {
   }
 
   return {
-    loadBuffer: loadBuffer, decoded: decoded, play: play, oneShot: oneShot, level: level, canFetch: canFetch,
+    loadBuffer: loadBuffer, decoded: decoded, play: play, oneShot: oneShot, level: level, musicLevel: musicLevel, canFetch: canFetch,
+    // For the smoke test: the two buses' gains right now (null before the first tap made the context).
+    gains: function () { return fxBus ? { fx: fxBus.gain.value, music: musicBus.gain.value } : null; },
     clock: function () { return ctx && ctx.state === 'running' ? ctx : null; },
     yum: yum, burp: burp, twang: twang, ugh: ugh, thump: thump, pat: pat, bam: bam, rattle: rattle,
     hehe: hehe, sploop: sploop,
