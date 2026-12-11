@@ -752,7 +752,9 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 - **Bortho:** body with the arms off, two jointed arms (a clockwork body suits the paper doll best of the four), the wind-up key, a cog to lift, the gear train, a spark, eye glow.
 - **Moonsmith:** body, near arm with the hammer, far arm with tongs, the anvil, the crescent ingot hot and cooled, a spark burst.  **From the parts bin:** the Engineer's steam puff for the quench.
 
-**Headgear:** each wears his own (the Bard a feathered cap, the Farmer a mushroom-cap hat, Bortho a brass dome, the Moonsmith goggles on a smith's cap), pending Nathan's call on seasonal hats (eval, "What changes" 6).
+**Hats (Nathan, 2026-12-11):** "If they have a normal hat, they get no other hat...like the engineer and the fat man.  so we'll leave them hatless in the art so they can have hats."  So all four are drawn hatless and wear the seasonal hats.  (Claudia's headgear drafts are dropped; the Moonsmith's goggles can still sit on his forehead.)
+
+**How a hat rides an animated loop (Claudia's draft, not approved):** an animated loop is one picture, so a hat laid over it in the game cannot follow the head.  The rig knows the head's place in every frame, so the bake makes one loop per hat (none, classic, valentine, clover, easter, witch, santa) with the hat drawn on, and the game loads only the current month's.  Players still download one loop (about 270 KB); the repo holds seven per producer.  The Engineer keeps his cap and no seasonal hat.
 
 ## Parked ideas for after 1.0 (Nathan, 2026-12-11)
 
