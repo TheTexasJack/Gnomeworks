@@ -1,7 +1,7 @@
 # Work order: Producers P2, the Gnome Engineer (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-11, from the Engineer talks (2026-12-10 and 11).  **Approved by:** waiting on Nathan.
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11, from the Engineer talks (2026-12-10 and 11).  **Approved by:** Nathan, 2026-12-11 ("Your changes approved.")
 **Model:** Opus 5.5
 
 ## Goal
@@ -34,7 +34,7 @@ Everything below is approved.  The design and the history are in [DESIGNS.md](..
 - **No seasonal hat** (Claudia's draft from the floor test, written into DESIGNS on 2026-12-11; his cap is his look, as the Wizard and the Megagnome skip it).  He has no hat spot, so the hat code already leaves him alone.
 - **Plates shrink to fit on a phone** (Claudia's draft from the same test): in the cloud's fonts "Matryoshka ×55" already clips on a 390 px phone today, and "Engineer ×100" would be close.
 - **Producers come from their regions in lore only** (Nathan, 2026-12-10): he unlocks and sells on his cog cost alone, with no tie to the Packing Line.
-- **The badge:** Mara's badge for him has not been reviewed, so this order uses Claudia's stand-in (below).  If Nathan approves Mara's later, it replaces the stand-in as the same file name and size, with no code change.
+- **The badge:** Claudia's stand-in (below).  Mara's badge for him is not used: Nathan, 2026-12-11, "Mara's engineer on her badge has his arm going under his overall to poke to dial and his body is at the same time, behind the boiler, like a cursed gnomish DALI.  you fix is clean."  On the stand-in's gear ring: "your Gear is ok, but it's slightly off from the others.  I think it's fine and no one will notice, but I'll get us a blank gear circle."  When his blank gear circle arrives, Claudia rebuilds the badge on it as the same file name and size, with no code change.
 
 ## The files (already in the repo; Claudia baked them in the cloud)
 

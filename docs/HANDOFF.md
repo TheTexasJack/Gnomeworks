@@ -103,17 +103,17 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
 
 ## Start here, new thread (Claudia, 2026-12-10)
 
-### Tomorrow (written 2026-12-11, after P1's review; steps 1 to 3 done and P2 drafted 2026-12-11)
+### Tomorrow (written 2026-12-11, after P1's review; steps 1 to 3 done and P2 approved 2026-12-11)
 
 Everything is pushed and draft.119 is live.  Nothing is half done.  The next steps, in order, are **Claudia's draft**; each one stops for Nathan's approval:
 
 1. ~~**The Engineer at game size.**~~  **Done (Nathan, 2026-12-11: "yes, it looks right." and "the placement is good.").**  Slot 7, height 17 (8.5 on a phone), the crew's height.  Floor test v0.1 (`docs/art-style/references/engineer-floor-test-v0.1-*`, desktop and phone, a still sheet and a clip each); DESIGNS.md, "At game size on the Shop Floor," has what reads at that size and Claudia's drafts for the work order (no seasonal hat, plates shrink to fit on a phone).
 2. ~~**His words.**~~  **Done (Nathan, 2026-12-11: "approved.").**  Shop line "Taps the gauge, turns the wheel, wipes his brow."; the x2 line Fresh Gaskets, Clean Glass, Lucky Rag, Steam Whistle (DESIGNS.md, "His words").
 3. ~~**How the puppet plays in the game.**~~  **Done (Nathan, 2026-12-11: "approved.").**  One animated WebP (168 px, 10 fps, no breath, 269 KB), Calm swaps two stills, paused holds the rest still, rests with the Shipping view, a fixed 5 second loop, a code-made hiss (DESIGNS.md, "How he plays in the game").  The four game files are baked by `tools/mocks/engineer_rig/bake_game.py` and committed, the badge a stand-in until Mara's is reviewed.
-4. **Work order P2, the Gnome Engineer:** `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`, **Draft, waiting on Nathan.**  Producer, line, station, loop, hiss, Stats, plates that shrink to fit on a phone, a speed check, and `node tools/pacing.js` before and after.
+4. **Work order P2, the Gnome Engineer:** `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`, **approved by Nathan 2026-12-11 ("Your changes approved.") and handed to Claude Code.**  Then Claudia reviews it, and then the eval of the Engineer pilot Nathan asked for ("we will do an eval after the push").  Mara's badge is not used (DESIGNS.md, "The badge"); Nathan is sending a blank gear circle for every new producer's badge, and the Engineer's stand-in is rebuilt on it.  Producer, line, station, loop, hiss, Stats, plates that shrink to fit on a phone, a speed check, and `node tools/pacing.js` before and after.
 5. Then the other four producers (which four is Nathan's call).
 
-Still parked and not for tomorrow unless Nathan says so: Mara's badge icon, Mara's own fix of the animation, the hat lip fix, the phone tests.
+Still parked and not for tomorrow unless Nathan says so: Mara's own fix of the animation, the hat lip fix, the phone tests.
 
 **Paste the opener from the top of this file** (it carries the GitHub permission).  The 2026-12-09 thread built all of Gnafrica behind the debug bar in one day (3a to 3d.1), and Nathan closed it to open a fresh one.  He keeps Gnomeworks in the classic project chat on purpose (Nathan, 2026-12-09): "switching to a threaded project turns you into a coordinator, and you skip a few things."
 

@@ -35,8 +35,10 @@ Last updated 2026-12-11, at v0.2.0-draft.119 (P1, reviewed).  Gnafrica is live f
     - [x] The Engineer's name and numbers (Nathan, 2026-12-10): Gnome Engineer, 20M, 7,500 clicks per second, unlock at 12.5M cogs seen, x2 line at 250M, 2.5B, 30B, 375B.
     - [x] The Engineer's description line and his four upgrade names and lines (Nathan, 2026-12-11: "approved.").  DESIGNS.md, "His words."  His slot is 7 (approved 2026-12-11).
     - [x] How the puppet plays in the game: one 10 fps animated WebP, no breath, about 270 KB; Calm swaps two stills; paused holds the rest still; rests with the Shipping view; fixed 5 second loop; a code-made hiss (Nathan, 2026-12-11: "approved.").  The four game files are baked and committed.
-    - [ ] Work order P2, the Gnome Engineer (`docs/requests/2026-12-11-producers-p2-gnome-engineer.md`): Draft, waiting on Nathan.
-    - [ ] Mara's badge icon for him (not reviewed yet); her own fix of the animation, if it comes back.
+    - [ ] Work order P2, the Gnome Engineer (`docs/requests/2026-12-11-producers-p2-gnome-engineer.md`): approved by Nathan 2026-12-11 ("Your changes approved."), handed to Claude Code.
+    - [ ] The eval of the Engineer pilot after P2 (Nathan, 2026-12-11: "we will do an eval after the push.").
+    - [ ] Nathan: a blank gear circle for every new producer's badge; then Claudia rebuilds the Engineer's badge on it.
+    - [x] Mara's badge icon for him: not used (Nathan, 2026-12-11, "like a cursed gnomish DALI"); P2 ships Claudia's stand-in.  Her own fix of the animation, if it comes back, is still open.
     - [ ] Which other four producers (candidates in the Proposal backlog), and whether the first seven get fuller animation too.
 - [ ] Present it to Jarrett.
 

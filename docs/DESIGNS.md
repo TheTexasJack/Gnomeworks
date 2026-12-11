@@ -569,9 +569,14 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 The game files are baked by `tools/mocks/engineer_rig/bake_game.py` (cloud only): `assets/crew/engineer_loop.webp`, `engineer_static.webp`, `engineer_action.webp`, and the stand-in badge `assets/icons/icon_engineer.webp` (his rest pose inside the crew's gear frame, until Mara's badge is reviewed).  Work order P2: `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`.
 
+**The badge (Nathan, 2026-12-11):** Mara's badge is not used ("his arm going under his overall to poke to dial and his body is at the same time, behind the boiler, like a cursed gnomish DALI.  you fix is clean.").  P2 ships Claudia's stand-in, `assets/icons/icon_engineer.webp`.  Its gear ring "is ok, but it's slightly off from the others.  I think it's fine and no one will notice, but I'll get us a blank gear circle.  and we can just use that going forward."  So every new producer's badge goes in Nathan's blank gear circle, and the Engineer's is rebuilt on it when it arrives (same file, no code change).
+
+**Rules for Mara's animation art from here on (Nathan, 2026-12-11):** "Astra can generate animation frames, but we need bits."  Finished frames alone are not enough: every new animated producer comes as separate parts (body, each arm, props) that a rig like `tools/mocks/engineer_rig/` can put together, and every hand gets checked up close before anything is built on it.  Nathan: "Astra gave us to right arms, and a DALI icon."
+
+**An eval after P2 (Nathan, 2026-12-11):** "This one was a test of the new animations and a big step  we will do an eval after the push."  Once P2 is built and reviewed, look back at the Engineer pilot (Mara's frames, the puppet, the bakes, the time it took) before the next producer.
+
 **Still open (waiting on Nathan):**
 
-- Mara's badge icon (not reviewed yet).
 - The boiler growing with more Engineers (Claudia's draft: an extra pipe at 10, a second gauge at 25; no art).
 - Whether the first seven stations get fuller animation too, so the floor does not show two styles.
 - Mara is also working on a fix of her own (Nathan, 2026-12-10: "I'll also have Mara work on it.").
