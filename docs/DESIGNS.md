@@ -618,7 +618,7 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 **The art list v0.1 (Claudia, 2026-12-11, sent to Nathan):**
 
-- **New from Mara, the dance floor:** Nathan, 2026-12-11: "I said we could use the panel, but I can get a new floor created."  A painted boiler room stage in the Shop Floor's style, wide 1600 x 900 and tall 900 x 1600; a darker, low-detail lane area down the middle (about 70% of the width on the tall one, about 40% on the wide one), a clear band across the top of the lanes for the arrow targets, one side clear for the gauge and the Engineer; pipes, a big boiler behind, steam vents, brass, lamps; no text, no gnomes, no gauges.  Day only unless Nathan wants a night one.
+- **New from Mara, the dance floor:** Nathan, 2026-12-11: "I said we could use the panel, but I can get a new floor created."  A painted boiler room stage in the Shop Floor's style, wide 1600 x 900 and tall 900 x 1600; a darker, low-detail lane area down the middle (about 70% of the width on the tall one, about 40% on the wide one), a clear band across the top of the lanes for the arrow targets, one side clear for the gauge and the Engineer; pipes, a big boiler behind, steam vents, brass, lamps; no text, no gnomes, no gauges.  **One version for Day and Night (Nathan, 2026-12-11: "on the day or night.  I say we make it agnostic to them.").**
 - **Covered by existing art:** the gauge (Mara's, cut from the boiler sheet, about 380 px across, no needle painted in; the needle in code), the hit puffs (her steam puff), and the Engineer beside the gauge (from his rig, rendered bigger, squinting when the needle is in the red).
 - **Claudia, vector:** the 4 brass arrows, the targets, the lane lines, the hit flashes, the "Pressure rising!" sign text.
 - **Maybe later:** a soot cloud for the blowout (a darkened steam puff first).
@@ -627,6 +627,10 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 - **License, checked 2026-12-11 against ElevenLabs' Music Terms (last updated 09 October 2026):** Nathan's Creator plan allows "All online and offline commercial use permitted, except film, TV, radio, and Studio Games," with no attribution required.  A Studio Game is a public, monetized game that is not an Indie Game; an Indie Game has under $500,000 in total revenue.  The plan is marked "For Individual Use Only."  Model `eleven_music_v2_5` makes 3 to 600 seconds, so no trim to length is needed.
 - **The ElevenLabs flow** is "Gnomeworks Pressure Spike jingles" (flow `58mPsV8kbyjftZYNbaG9`; an empty flow with the same name, `7WBuCAGtbRh11brTdewi`, was made by mistake and can be deleted).  Each take costs about 139 credits.
+
+**Nathan's pan crashes (received 2026-12-11):** masters in `art-masters/sfx/pressure-spike/` (its README maps every crash).  Cuts v0.1, Claudia's draft sent to Nathan: four 0.43 s miss sounds rotated, and the 3.46 s blowout from the last, massive crash.
+
+**Getting the jingles into the repo:** this cloud session's network settings block ElevenLabs' file host (`elevenlabsusercontent.com`), so Claudia cannot download a take.  Either Nathan downloads the takes he picks and uploads them in the chat, or he allows that host in claude.ai (Settings, Capabilities); a new chat picks the setting up.
 
 **Open (drafts, not decided):**
 
