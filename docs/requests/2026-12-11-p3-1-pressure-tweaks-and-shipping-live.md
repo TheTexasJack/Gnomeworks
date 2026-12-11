@@ -1,7 +1,7 @@
 # Work order: P3.1, Pressure Spike tweaks, and Shipping goes live (v0.1)
 
-**Status:** Draft
-**Written by:** Claudia, 2026-12-11, from Nathan's notes after P3's review.  **Approved by:** waiting on Nathan.
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11, from Nathan's notes after P3's review.  **Approved by:** Nathan, 2026-12-11 ("approved.").
 **Model:** Opus 5.5
 
 ## Goal
