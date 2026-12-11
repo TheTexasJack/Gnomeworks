@@ -31,7 +31,9 @@ Last updated 2026-12-10, at v0.2.0-draft.118 (3f, reviewed).  Gnafrica is live f
     - [x] Producers unlock and sell on a cog cost like the first six; the region tie is lore only (Nathan, 2026-12-10).
     - [x] The pilot, the Gnome Engineer: his station's key poses and 5 second loop accepted as a cut-out puppet preview (Nathan, 2026-12-10: "This one is good." and "that looks acceptable.").  DESIGNS.md, "The Engineer on the Shop Floor"; `tools/mocks/engineer_rig/`.  Nothing is in the game yet.
     - [ ] The Engineer at game size on the real Shop Floor, beside the first seven.
-    - [ ] The Engineer's shop entry: name, price, rate, unlock, upgrades, his line, slot (Nathan's calls).
+    - [ ] Work order P1: x2 upgrade lines for the Necromancer, Cloner, and Matryoshka, so the Wizard stops overwhelming them (plan and prices approved by Nathan, 2026-12-10; the twelve names are drafts).  `docs/requests/2026-12-10-producers-p1-upgrade-lines.md`.
+    - [x] The Engineer's name and numbers (Nathan, 2026-12-10): Gnome Engineer, 20M, 7,500 clicks per second, unlock at 12.5M cogs seen, x2 line at 250M, 2.5B, 30B, 375B.
+    - [ ] The Engineer's description line, his four upgrade names, and his slot.
     - [ ] How the puppet plays in the game, with its Calm motion version and the Shipping view rest; then the work order.
     - [ ] Mara's badge icon for him (not reviewed yet); her own fix of the animation, if it comes back.
     - [ ] Which other four producers (candidates in the Proposal backlog), and whether the first seven get fuller animation too.

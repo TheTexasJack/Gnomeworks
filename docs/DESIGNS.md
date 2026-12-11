@@ -530,9 +530,17 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 **Where it lives:** the preview tool, the five parts it uses, and the timeline are in `tools/mocks/engineer_rig/` (its README has the lessons).  The accepted pictures are `docs/art-style/references/engineer-station-test-v0.5.png` and `docs/art-style/references/engineer-loop-v0.1.webp`.  The parts move to `art-masters/` when Nathan approves them as masters.
 
+**His shop entry (Nathan, 2026-12-10):**
+
+- **Name:** "Name: Gnome Engineer, like Gnome Wizard, with Engineer on the plaque."  The preview tool's pictures still say "Gnomish Engineer" (Mara's file name); the game uses Gnome Engineer.
+- **Numbers, Claudia's drafts on the existing curve, approved ("Drafts approved."):** price 20M, 7,500 clicks per second each, unlocks at 12.5M cogs seen, and a four-step x2 upgrade line at 250M, 2.5B, 30B, and 375B (at 5, 15, 30, and 50 owned, the same as the other lines).
+- **Why he needs the line on day one:** without it he costs about 2,667 cogs per click per second against a fully upgraded Wizard's 71.  The same goes for every producer after him.
+- **The balance talk behind this** (the Wizard overwhelming the middle gnomes, and the fix): work order `docs/requests/2026-12-10-producers-p1-upgrade-lines.md`.
+
 **Still open (waiting on Nathan):**
 
-- His shop entry: the name ("Gnome Engineer" is Jarrett's; Mara's files and the preview headers say "Gnomish Engineer"), the price (20M on the proposal list), rate, unlock, upgrades, his description line, and the station slot (7 is the first empty one).
+- His description line, and his station slot (7 is the first empty one; Claudia's draft).
+- The names and lines of his four upgrades.
 - How the puppet plays in the game, its Calm motion version (Claudia's draft: only the needle moves), and resting while the player is in the Shipping view.
 - A look at game size on the real Shop Floor beside the first seven.
 - Mara's badge icon (not reviewed yet).
