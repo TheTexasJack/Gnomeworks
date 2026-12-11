@@ -8,8 +8,9 @@ A cloud-only preview tool.  It builds the Engineer's Shop Floor station from Mar
 | --- | --- | --- |
 | `docs/art-style/references/engineer-station-test-v0.5.png` | `make_sheet.py` | v0.4: "This one is good."  v0.5 adds the squint he asked for. |
 | `docs/art-style/references/engineer-loop-v0.1.webp` | `make_loop.py` | "that looks acceptable." |
+| `docs/art-style/references/engineer-floor-test-v0.1-desktop.png` and `-phone.png`, with a 10 second `.mp4` clip each | `bake_floor.py`, `floor_test.js`, `make_floor_sheet.py` | 2026-12-11: "yes, it looks right." and "the placement is good."  Slot 7, height 17 (8.5 on a phone). |
 
-Both scripts rebuild those two files exactly (checked byte for byte on 2026-12-10).
+The station test and the loop scripts rebuild those two files exactly (checked byte for byte on 2026-12-10).  The floor test rebuilds its pictures with the same Engineer, but the crew, the Wizard's spin, and the belt are live, so they differ a little from run to run.
 
 ## Run it
 
@@ -18,13 +19,18 @@ From the repo root, in Claudia's cloud session (needs Python 3, Pillow, numpy, a
     python3 tools/mocks/engineer_rig/make_sheet.py        # the five key poses and the hand check
     python3 tools/mocks/engineer_rig/make_loop.py         # the 5 second loop, about a minute
 
-Both write to `tools/out/` unless given a path.  Bump `VERSION` in the script on every change to a picture.
+    python3 tools/mocks/engineer_rig/bake_floor.py        # the floor test: bake the loop small, about a minute
+    NODE_PATH=$(npm root -g) node tools/mocks/engineer_rig/floor_test.js   # stills and clips on the real Shop Floor (needs ffmpeg)
+    python3 tools/mocks/engineer_rig/make_floor_sheet.py  # the two review sheets
+
+They write to `tools/out/` unless given a path (the floor test to `tools/out/engineer-floor/`).  Bump `VERSION` in the script on every change to a picture.
 
 ## Files
 
 - `rig.py`: the puppet.  Loads the parts, cuts each arm at the elbow and wrist, and draws one frame from a pose (lean, squash, each arm's angles or the point its hand holds, needle, wheel, steam, rag in the pocket, squint).
 - `anim.py`: the loop's timeline, 100 frames at 20 a second, on Mara's markers (first tap 25, second tap 32, turn valve 45, regrip 55, steam and pressure drop 69, lift rag 75, wipe brow 81, rag back 96).
 - `make_sheet.py`, `make_loop.py`: the two pictures.
+- `bake_floor.py`, `floor_test.js`, `make_floor_sheet.py`: the floor test.  The bake crops all 100 frames to the box every frame fits in (his cap is its top edge, so height 17 makes him as tall as the Warrior and Wizard) and writes a 180 px animated WebP (about 1.1 MB, a test bake only; the game's copy is settled in step 3).  The test loads the game with every gnome type and the Megagnome, puts him in slot 7, and shoots desktop (1400 x 900 at 1x) and a 390 px phone (at 3x).  The phone clip is soft: the browser's screencast only gives CSS pixels.
 - `parts/`: the five of Mara's pictures the rig uses, exactly as Nathan sent them on 2026-12-10, renamed.  They move to `art-masters/` when Nathan approves them as masters.
 
 | File | Mara's file name | Used for |

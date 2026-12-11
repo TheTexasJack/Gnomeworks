@@ -537,12 +537,18 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - **Why he needs the line on day one:** without it he costs about 2,667 cogs per click per second against a fully upgraded Wizard's 71.  The same goes for every producer after him.
 - **The balance talk behind this** (the Wizard overwhelming the middle gnomes, and the fix): work order `docs/requests/2026-12-10-producers-p1-upgrade-lines.md`.
 
+**At game size on the Shop Floor (floor test v0.1, approved by Nathan 2026-12-11):** "yes, it looks right." and "the placement is good."
+
+- **Slot 7, height 17** (8.5 on a phone, the tall layout's 0.5 scale), the same height as the Warrior and Wizard.  The picture is cropped to the box every loop frame fits in, and his cap is its top edge.  The boiler stays inside his bay on both layouts.
+- **What reads at game size:** on a phone every pose reads.  On desktop he is about 65 px tall, so the taps and the wheel turn are small wiggles and the squint and needle are hard to see; the brow wipe and the steam puff are the beats players notice.
+- The pictures: `docs/art-style/references/engineer-floor-test-v0.1-desktop.png` and `-phone.png`, with a 10 second `.mp4` clip each.  Made by `tools/mocks/engineer_rig/` (`bake_floor.py`, `floor_test.js`, `make_floor_sheet.py`).
+- **Claudia's drafts from the test, for the work order:** no seasonal hat (his cap is his look, as the Wizard and the Megagnome skip it); the floor plates shrink to fit on a phone (in the cloud's fonts "Matryoshka ×55" already clips there today, and "Engineer ×100" would be close).  The test bake was about 1.1 MB, far too heavy for a phone, so the game's copy is settled in step 3.
+
 **Still open (waiting on Nathan):**
 
-- His description line, and his station slot (7 is the first empty one; Claudia's draft).
+- His description line.
 - The names and lines of his four upgrades.
 - How the puppet plays in the game, its Calm motion version (Claudia's draft: only the needle moves), and resting while the player is in the Shipping view.
-- A look at game size on the real Shop Floor beside the first seven.
 - Mara's badge icon (not reviewed yet).
 - The boiler growing with more Engineers (Claudia's draft: an extra pipe at 10, a second gauge at 25; no art).
 - Whether the first seven stations get fuller animation too, so the floor does not show two styles.
