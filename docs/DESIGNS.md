@@ -585,7 +585,7 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 ## Pressure Spike: the Engineer's mini-game (designed 2026-12-11)
 
-**Designed with Nathan 2026-12-11; nothing built.**  Build it after the four other 1.0 producers, as the last piece before presenting the game to Jarrett (Claudia's draft; Nathan, 2026-12-11: "your drafts are fine").  It replaces the valve turning in Jarrett's Gnome Engineer request (above).  "Pressure Spike" is a working name.
+**Designed with Nathan 2026-12-11; nothing built.**  **Moved up to now (Nathan, 2026-12-11):** "The players need a new "thing" and this is a new for the floor.  So I say we tackle this now.  You'll need to handle ElevenLabs as CC doesn't have that access.  but once we have the songs, we should be good."  (Claudia's earlier draft had it after the four producers.)  It replaces the valve turning in Jarrett's Gnome Engineer request (above).  "Pressure Spike" is a working name.
 
 **Nathan's words:**
 
@@ -615,6 +615,18 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - **Nathan's pan crash recordings:** the small ones for misses, the massive one for a blowout.  Waiting on Nathan to send them.
 - **Lanes and arrows:** simple shapes Claudia draws as vector art.
 - **The gauge:** Mara's gauge from the Engineer's boiler sheet (`tools/mocks/engineer_rig/parts/boiler_wheel_steam.png`), with the needle drawn in code, the way the rig draws it.
+
+**The art list v0.1 (Claudia, 2026-12-11, sent to Nathan):**
+
+- **New from Mara, the dance floor:** Nathan, 2026-12-11: "I said we could use the panel, but I can get a new floor created."  A painted boiler room stage in the Shop Floor's style, wide 1600 x 900 and tall 900 x 1600; a darker, low-detail lane area down the middle (about 70% of the width on the tall one, about 40% on the wide one), a clear band across the top of the lanes for the arrow targets, one side clear for the gauge and the Engineer; pipes, a big boiler behind, steam vents, brass, lamps; no text, no gnomes, no gauges.  Day only unless Nathan wants a night one.
+- **Covered by existing art:** the gauge (Mara's, cut from the boiler sheet, about 380 px across, no needle painted in; the needle in code), the hit puffs (her steam puff), and the Engineer beside the gauge (from his rig, rendered bigger, squinting when the needle is in the red).
+- **Claudia, vector:** the 4 brass arrows, the targets, the lane lines, the hit flashes, the "Pressure rising!" sign text.
+- **Maybe later:** a soot cloud for the blowout (a darkened steam puff first).
+
+**The jingles on ElevenLabs (Claudia, 2026-12-11):**
+
+- **License, checked 2026-12-11 against ElevenLabs' Music Terms (last updated 09 October 2026):** Nathan's Creator plan allows "All online and offline commercial use permitted, except film, TV, radio, and Studio Games," with no attribution required.  A Studio Game is a public, monetized game that is not an Indie Game; an Indie Game has under $500,000 in total revenue.  The plan is marked "For Individual Use Only."  Model `eleven_music_v2_5` makes 3 to 600 seconds, so no trim to length is needed.
+- **The ElevenLabs flow** is "Gnomeworks Pressure Spike jingles" (flow `58mPsV8kbyjftZYNbaG9`; an empty flow with the same name, `7WBuCAGtbRh11brTdewi`, was made by mistake and can be deleted).  Each take costs about 139 credits.
 
 **Open (drafts, not decided):**
 
