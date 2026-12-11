@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Pressure Spike target (mock v0.2, approved 2026-12-11).  Points up; the game rotates it per lane. -->
+<polygon points="50,8 92,52 66,52 66,92 34,92 34,52 8,52" fill="#140e0a" fill-opacity="0.59" stroke="#d6a02e" stroke-width="4.5" stroke-linejoin="round"/>
+</svg>
