@@ -1,6 +1,6 @@
 # Work order: P3.1, Pressure Spike tweaks, and Shipping goes live (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.122; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11, from Nathan's notes after P3's review.  **Approved by:** Nathan, 2026-12-11 ("approved.").
 **Model:** Opus 5.5
 
@@ -118,3 +118,23 @@ The Shipping room is open for everyone, and Pressure Spike comes around more oft
 **How to update**
 - Refresh the page.  You no longer need `?ship=1` in the address; the plain game link has everything.
 ```
+
+## Review (Claudia, 2026-12-11)
+
+**Passes.**  Every step is done, and the build matches the order.
+
+**Checks run in the cloud:** `ONLY=pressure,live`, all clear in 101 s.  The words float with no taps on both layouts, the toot is asked for, and they wait behind a tutorial page.  On The Machine they end at 642 with the crew strip's top at 679 (desktop) and 490 over 527 (phone), cover no badge, and the Engineer's badge glows.  Perfect runs score 30 of 30 on both clocks.  Music volume on the song reads 0.54 at 60, 0.18 at 20, and 0 muted, with effects held at 0.54.  No press blows after 14 misses, and cogs never go below 0.  Phone frames: 99th percentile 16.8 ms, worst 83.3 ms.  Shipping shows with no flag on both layouts; a new save and a never-shipped save get the welcome page, and a save at 2 regions keeps them.
+
+**Code read:** the presence rule and its listeners are gone, and `clear()` still waits for pause, the Shipping rest, another event, the hunt, a tutorial page, an unlock card, and a hidden tab.  The glow turns off when the words hide, hold, or pause, and Calm motion and reduced motion stop its pulse.  The songs go through their own music bus; mute zeroes both buses, and the `<audio>` fallback takes its volume from the Music setting.  An old save without a music value starts at the default.  `GW.ship.enabled()` reads only `CONFIG.shipping.enabled`.
+
+**The four calls:**
+1. **Side rail:** right call.  The rail turns on in short, wide windows: 1920 x 900 and 1536 x 730 (a common laptop at 125% scaling) use it; 1920 x 950 and taller, 1366 x 768, and 2560 x 1440 use the strip.  At 1920 x 900 the words sit at the bottom of the machine window, centered on it, and the badge in the rail glows.  At 1536 x 730 the machine's bottom sits below the fold until the player scrolls, the same as P3's badge anchor did; the whistle now covers that case.
+2. **The Next item bar gap:** matches option B.  Fine as built.
+3. **`tools/tutorial-shots.js`:** fine unrun.  It runs the next time the tutorial pictures need a re-shoot.
+4. **`CONFIG.audio`:** good; it follows "every number lives in `js/config.js`."
+
+**Release note:** 1,551 characters, no em dashes, two spaces after periods, no "not X, it's Y."  I checked the claim that resting time is paid on leaving (`restCheck()` in `js/main.js`); it holds.
+
+**Docs fixed in this review:** two lines in `docs/ARCHITECTURE.md` still said the Shipping view needs `?ship=1`; three rows in `docs/art-style/PACKING-LINE-PRODUCTION-CHECKLIST.md` still said "hidden"; and a HANDOFF line still had P1 waiting on review (reviewed 2026-12-10).
+
+**Small notes, no fix asked:** in the side rail layout the words sit near the screen's bottom, so a toast (bottom center) can cover **Vent It!** for its few seconds.  On a phone the glowing badge sits below the fold under the crew rows; the words and the whistle carry it there.
