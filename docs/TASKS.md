@@ -50,7 +50,10 @@ Last updated 2026-12-11, at v0.2.0-draft.124 (the hat lip fix; before it draft.1
     - [ ] Optional, only if anyone minds: wider phone plates so long names like "Matryoshka ×55" keep full size (P2 review).
     - [ ] Nathan: a blank gear circle for every new producer's badge; then Claudia rebuilds the Engineer's badge on it.
     - [x] Mara's badge icon for him: not used (Nathan, 2026-12-11, "like a cursed gnomish DALI"); P2 ships Claudia's stand-in.  Her own fix of the animation, if it comes back, is still open.
-    - [ ] Which other four producers (candidates in the Proposal backlog), and whether the first seven get fuller animation too.
+    - [x] The other four producers (Nathan, 2026-12-11: "They are approved."): Bortho, the Gnome Bard, the Shroom Farmer, and the Moonsmith.  Beat sheets v0.1 in DESIGNS.md, "The four 1.0 producers."
+    - [ ] Whether the first seven get fuller animation too (after 1.0).
+    - [ ] The beat sheets (Nathan approves), then the four Mara requests, then the shop entries and `node tools/pacing.js`.
+    - [ ] The eval's drafts (`docs/EVAL-ENGINEER-PILOT.md`, "What changes"), waiting on Nathan.
 - [ ] Present it to Jarrett.
 
 - [ ] **After release (Nathan, 2026-12-11): a better map.**  "Our current map is hard to read with some of the letters.  That'll come after release."  The map viewer's stylized Brasswood v18; the plain v0.29 stays the lore master.

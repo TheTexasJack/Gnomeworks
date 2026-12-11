@@ -730,6 +730,30 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - **Open question for then:** do the gnomes bounce on the beat (the floor dances), or keep bouncing faster as they earn more?  They cannot do both.
 - **With music:** a beat under a Steammetal track clashes in tempo and key unless the two are designed together.
 
+## The four 1.0 producers (approved 2026-12-11)
+
+**Which four (Nathan, 2026-12-11):** "Bortho is a must, that's a request.  Gnome Bard might be good ... Shroom farmer might be interesting ... And Moonsmith is a must."  Then: "They are approved."  The Golem Pilot sits out of 1.0 (Expeditions stays future).  For 1.0 each is a plain producer with a station loop; their mini-games are parked below.  Each goes down CommandCenter's Animation Parts Pipeline (paper doll only), and the eval of the Engineer pilot is `docs/EVAL-ENGINEER-PILOT.md`.
+
+### Beat sheets v0.1 (Claudia's drafts, none approved)
+
+Slots by price, cheapest first, from the proposal's draft prices (pacing comes later).  Every beat must read at 65 px tall.  Each faces screen-right, so his near arm is his right.
+
+| Slot | Producer | Draft price | Loop | Beat 1 | Beat 2 | Beat 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8 | Gnome Bard | 260M | 3.5 s | A big strum: the near arm sweeps across the lute, two music notes pop out | A foot stomp and head bob on the beat, his cap feather bouncing | A flourish: the lute swings up, one more note, back to rest |
+| 9 | Shroom Farmer | 3.6B | 3.5 s | Tips a watering can over a mushroom bed, droplets fall | A mushroom pops up big with a squash and stretch | He plucks it and tosses it into a basket at his feet |
+| 10 | Bortho, the Clockwork Gnome | 750B (the Chrononaut's slot) | 3 s | The wind-up key in his back turns a full turn | He lifts a cog over his head and sets it onto a gear train | The train spins and a spark pops; his eyes flash |
+| 11 | Moonsmith | 11T | 4 s | Raises his hammer high | Strikes a glowing crescent ingot on the anvil: a silver-blue spark burst and an anvil flash | Lifts the piece in tongs and it cools in a puff of steam |
+
+**Parts each needs (for the Mara requests):**
+
+- **Bard:** body (arms off), near arm with a strumming hand, far arm with a hand on the lute's neck, the lute, 2 or 3 music notes, a cap feather as its own piece.
+- **Shroom Farmer:** body, near arm holding the watering can, far arm with an open hand and a plucking hand, the can, droplets, a mushroom in three sizes (sprout, popped, picked), the basket.
+- **Bortho:** body with the arms off, two jointed arms (a clockwork body suits the paper doll best of the four), the wind-up key, a cog to lift, the gear train, a spark, eye glow.
+- **Moonsmith:** body, near arm with the hammer, far arm with tongs, the anvil, the crescent ingot hot and cooled, a spark burst.  **From the parts bin:** the Engineer's steam puff for the quench.
+
+**Headgear:** each wears his own (the Bard a feathered cap, the Farmer a mushroom-cap hat, Bortho a brass dome, the Moonsmith goggles on a smith's cap), pending Nathan's call on seasonal hats (eval, "What changes" 6).
+
 ## Parked ideas for after 1.0 (Nathan, 2026-12-11)
 
 Logged so they are not lost.  None is in the 1.0 line (the shipping lane, the four producers, then Jarrett), and each waits on Jarrett's say.
