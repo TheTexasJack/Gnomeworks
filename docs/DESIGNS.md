@@ -745,6 +745,32 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 | 10 | Bortho, the Clockwork Gnome | 750B (the Chrononaut's slot) | 3 s | The wind-up key in his back turns a full turn | He lifts a cog over his head and sets it onto a gear train | The train spins and a spark pops; his eyes flash |
 | 11 | Moonsmith | 11T | 4 s | Raises his hammer high | Strikes a glowing crescent ingot on the anvil: a silver-blue spark burst and an anvil flash | Lifts the piece in tongs and it cools in a puff of steam |
 
+### Bortho: first of the four (2026-12-11)
+
+**Order:** Claudia's pick, Bortho first (Nathan's must, the cleanest paper doll, and his Mara request starts the queue).
+
+**Nathan's calls (2026-12-11):**
+
+- **Full mechanical:** "I say full mechanical."  A gnome built of clockwork: brass face, riveted beard.
+- **A cabinet behind him, no floor props:** "let me offer and adjustment because we can diagon alley this.  We only need to have standing prop behind him.  When clicked, it'll lead to the train part.  Why this?  IF we start to try to fit train bits on the floor, it's going to not fit, go over people or we try to make a window, instead.  We make a clickable prop, then we are off."
+- **The 1.0 tap:** "we can put a temp message that says "it's working ok!" so they know in the future, it won't be."
+
+**Claudia's drafts from those (not approved):**
+
+- **The cabinet:** a tall clockwork cabinet standing behind him in his station.  In his loop he slots the cog into it, and its gears whirl and spark; no gear train on the floor.
+- **The 1.0 tap on the cabinet:** a rattle, a small puff, and floating words "It's working ok!" in the Pressure words' style (outline, glow, no background).  Real taps only.
+- **After 1.0:** the cabinet becomes the door to his cog match, and possibly the third secret (a tap order that opens it, Diagon Alley style).
+
+**Beat sheet v0.2 (draft), 3 s, facing screen-right, slot 10:**
+
+| Time | Beat | What reads at 65 px |
+| --- | --- | --- |
+| 0.0 to 0.8 s | The big wind-up key in his back makes one full turn; a small shudder | The oversized key behind him |
+| 0.8 to 2.0 s | He lifts a cog over his head with both arms and slots it into the cabinet | A big bright brass cog, a clear up and down |
+| 2.0 to 3.0 s | The cabinet's gears whirl, a spark pops, his eye lenses flash; back to rest | The spark and the eye flash |
+
+**Parts for his Mara request:** the body with no arms (full mechanical, hatless head so seasonal hats fit), each arm in two pieces with round caps (near is his right, far is his left), open and gripping hands for each, the wind-up key, the cog, the cabinet (closed, with a front of gears that can be its own layer), a spark, the eye lenses lit and unlit.
+
 **Parts each needs (for the Mara requests):**
 
 - **Bard:** body (arms off), near arm with a strumming hand, far arm with a hand on the lute's neck, the lute, 2 or 3 music notes, a cap feather as its own piece.
