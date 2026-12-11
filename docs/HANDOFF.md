@@ -103,14 +103,14 @@ Nathan: "we are already well past what he wants so what we need is a finished pr
 
 ## Start here, new thread (Claudia, 2026-12-10)
 
-### Tomorrow (written 2026-12-11, after P1's review; steps 1 and 2 done 2026-12-11)
+### Tomorrow (written 2026-12-11, after P1's review; steps 1 to 3 done and P2 drafted 2026-12-11)
 
 Everything is pushed and draft.119 is live.  Nothing is half done.  The next steps, in order, are **Claudia's draft**; each one stops for Nathan's approval:
 
 1. ~~**The Engineer at game size.**~~  **Done (Nathan, 2026-12-11: "yes, it looks right." and "the placement is good.").**  Slot 7, height 17 (8.5 on a phone), the crew's height.  Floor test v0.1 (`docs/art-style/references/engineer-floor-test-v0.1-*`, desktop and phone, a still sheet and a clip each); DESIGNS.md, "At game size on the Shop Floor," has what reads at that size and Claudia's drafts for the work order (no seasonal hat, plates shrink to fit on a phone).
 2. ~~**His words.**~~  **Done (Nathan, 2026-12-11: "approved.").**  Shop line "Taps the gauge, turns the wheel, wipes his brow."; the x2 line Fresh Gaskets, Clean Glass, Lucky Rag, Steam Whistle (DESIGNS.md, "His words").
-3. **How the puppet plays in the game.**  Claudia's draft: the cloud tool bakes the loop into small frames (a sprite sheet, or an animated WebP) and the game plays them, so the game never runs the puppet math.  Also to settle: file size on a phone, the Calm motion version (draft: only the needle moves), and resting while the player is in the Shipping view.
-4. **Work order P2, the Gnome Engineer.**  Producer, station, loop, and his line, with `node tools/pacing.js` run before and after.
+3. ~~**How the puppet plays in the game.**~~  **Done (Nathan, 2026-12-11: "approved.").**  One animated WebP (168 px, 10 fps, no breath, 269 KB), Calm swaps two stills, paused holds the rest still, rests with the Shipping view, a fixed 5 second loop, a code-made hiss (DESIGNS.md, "How he plays in the game").  The four game files are baked by `tools/mocks/engineer_rig/bake_game.py` and committed, the badge a stand-in until Mara's is reviewed.
+4. **Work order P2, the Gnome Engineer:** `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`, **Draft, waiting on Nathan.**  Producer, line, station, loop, hiss, Stats, plates that shrink to fit on a phone, a speed check, and `node tools/pacing.js` before and after.
 5. Then the other four producers (which four is Nathan's call).
 
 Still parked and not for tomorrow unless Nathan says so: Mara's badge icon, Mara's own fix of the animation, the hat lip fix, the phone tests.

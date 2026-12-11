@@ -558,9 +558,19 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 - Names that promise something new on screen (a second boiler) were left out on purpose: kids would look for it.
 
+**How he plays in the game (approved by Nathan 2026-12-11: "approved.", Claudia's six drafts):**
+
+1. **One animated WebP,** 168 px tall, 10 frames a second, no breath: about 270 KB (the accepted 20 fps loop with the breath came to 1.1 MB, since the breath changes every pixel of him in every frame; at game size it is under 1 px).  The game only shows the picture.  Bake test v0.1 compared the two at phone and desktop size.
+2. **Calm motion:** he swaps between two stills, rest and turning the wheel, on the crew's slow Calm beat.  This replaces Claudia's earlier draft (only the needle moves), so he follows the crew's rule and needs no separate needle layer.
+3. **Paused:** he holds the rest still, as the crew freeze.
+4. **Shipping view:** he rests with the floor, and the loop starts over when the player comes back.
+5. **Speed:** his loop stays 5 seconds at any count; he does not bounce faster with his count like the crew.
+6. **Sound:** a soft steam hiss at the puff, made in code like the crew's chatter, sharing their chatter budget.
+
+The game files are baked by `tools/mocks/engineer_rig/bake_game.py` (cloud only): `assets/crew/engineer_loop.webp`, `engineer_static.webp`, `engineer_action.webp`, and the stand-in badge `assets/icons/icon_engineer.webp` (his rest pose inside the crew's gear frame, until Mara's badge is reviewed).  Work order P2: `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`.
+
 **Still open (waiting on Nathan):**
 
-- How the puppet plays in the game, its Calm motion version (Claudia's draft: only the needle moves), and resting while the player is in the Shipping view.
 - Mara's badge icon (not reviewed yet).
 - The boiler growing with more Engineers (Claudia's draft: an extra pipe at 10, a second gauge at 25; no art).
 - Whether the first seven stations get fuller animation too, so the floor does not show two styles.
