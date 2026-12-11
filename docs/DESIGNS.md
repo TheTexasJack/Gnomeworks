@@ -640,6 +640,16 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 | v0.4 | The calliope tune first, from the fourth count-in toot, no intro | Take A "went full EDM."  **Take B kept as an option:** "good beat, flute.  not industrial, but a good option." |
 | v0.5 | Gnomish folk reel: fiddle, wooden flute, mouth harp, washboard, foot-drum kick, workshop touches; cowbell count-in | Nathan's direction: "Flute might not be a bad instrument here.  It's fae, violin, flute, mouth harp, washboard.  its possible ElevenLabs doesn't have good instustrial trained yet so, we can try folk." |
 
+**v0.5 verdict (Nathan):** "The first one cuts off abruptly but both work."  **Kept: folk take B** ("Lets keep Folk song b.").
+
+**Six songs, a mix of styles (Nathan, 2026-12-11):** "lets give a mix of styles."  Then: "Lets keep Folk song b ... Create A powermetal song, a 70s disco, 80s breakdancing, and modern dubstep. that should be about 6 songs."  Claudia's reading: the six are folk (v0.5 take B), the flute groove (v0.4 take B), power metal, 70s disco, 80s breakdance electro, and modern dubstep; her jug band, sea shanty, and clockwork march drafts drop out.  The four new ones are instrumental, 18.5 s, no intro, with light workshop touches (anvil clanks, steam hisses); 120 BPM except dubstep at 140 with a half-time feel (the genre), whose chart follows its own beat.  The design's "5 jingles" is now about 6.
+
+**A troupe for each song (Nathan, 2026-12-11):** "he can sit in the back as the song plays over top ... we COULD animate him, the down side is getting the style right.  so I say, while funny, we avoid the challenge and just put the model there.  the DDR lanes can just cover them over top.  in fact, I'll make a troop for each and we'll just plant them in the middle and just DDR lane over them."  A still band picture per song, in the middle of the stage, under the lanes.  Nathan: "I'm fine with that" for Claudia's drafts that follow from it:
+
+- **Smoky glass lanes** (code): each lane gets a dark, see-through strip so the arrows read over the band; the gaps between lanes stay clear.
+- **Art list v0.2 for Mara:** (1) the dance floor, one for Day and Night, wide 1600 x 900 and tall 900 x 1600, with the middle as open stage floor for a troupe, and a clear spot for the gauge (one side of the wide one; a strip across the bottom, about 15%, of the tall one); pipes, the boiler, vents, and lamps around the edges; no text, characters, or gauges.  (2) **One troupe per song:** a transparent PNG of the band playing that song's instruments, feet on one floor line, about as wide as tall so one picture fits both layouts, the Shop Floor's painted style, real transparency.  Claudia checks every hand on every instrument up close (the Engineer's lesson).
+- The Engineer is not on the stage (the gauge and the troupe are enough, and the phone has no room).
+
 **Getting the jingles into the repo:** this cloud session's network settings block ElevenLabs' file host (`elevenlabsusercontent.com`), so Claudia cannot download a take.  Either Nathan downloads the takes he picks and uploads them in the chat, or he allows that host in claude.ai (Settings, Capabilities); a new chat picks the setting up.
 
 **Open (drafts, not decided):**
