@@ -38,7 +38,7 @@ Claude Code's build time was 22 to 34 minutes an order; everything else was desi
 
 ## What the other four keep
 
-1. **Parts, never an animation run.**  Every request to Mara opens with "don't animate it, just create the frames" (Nathan, 2026-12-11), the pipeline's spec: separate parts with space around them, real transparency, arms in two pieces with round caps, handedness named, props separate.  Nathan: "Astra can generate animation frames, but we need bits."
+1. **Parts, never an animation run.**  Every request to Mara opens with "don't animate it, just create the frames" (Nathan, 2026-12-11), followed by the pipeline's spec: separate parts with space around them, real transparency, arms in two pieces with round caps, handedness named, props separate.  Nathan: "Astra can generate animation frames, but we need bits."
 2. **The intake checklist before any pose,** with every hand checked up close before Nathan sees a picture.
 3. **The floor test in the real game** at game size before the bake.
 4. **One work order per producer,** like P2: shop entry and x2 line, station and loop, Stats, the pacing table from `node tools/pacing.js`, and the speed check.
