@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.124 (the hat lip fix; before it draft.123, P3.2, the boiler taps, built by Claude Code and reviewed by Claudia; next: the pilot's eval).  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.124 (the hat lip fix; before it draft.123, P3.2, the boiler taps, built by Claude Code and reviewed by Claudia).  Next: the four producers' beat sheets (HANDOFF, "Tomorrow").  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -36,7 +36,7 @@ Last updated 2026-12-11, at v0.2.0-draft.124 (the hat lip fix; before it draft.1
     - [x] The Engineer's description line and his four upgrade names and lines (Nathan, 2026-12-11: "approved.").  DESIGNS.md, "His words."  His slot is 7 (approved 2026-12-11).
     - [x] How the puppet plays in the game: one 10 fps animated WebP, no breath, about 270 KB; Calm swaps two stills; paused holds the rest still; rests with the Shipping view; fixed 5 second loop; a code-made hiss (Nathan, 2026-12-11: "approved.").  The four game files are baked and committed.
     - [x] Work order P2, the Gnome Engineer (draft.120, `docs/requests/2026-12-11-producers-p2-gnome-engineer.md`): approved by Nathan 2026-12-11 ("Your changes approved."); built by Claude Code 2026-12-11 (his shop entry and x2 line, slot 7 with the loop part, the hiss, Stats, plates that shrink to fit, `engineerCheck`, the pacing table and speed check in its Result).  Reviewed by Claudia 2026-12-11.  Waiting on Nathan: a listen to the hiss and a look on his phone.
-    - [ ] The eval of the Engineer pilot after P2 (Nathan, 2026-12-11: "we will do an eval after the push.").
+    - [x] The eval of the Engineer pilot after P2 (Nathan, 2026-12-11: "we will do an eval after the push."): drafted, `docs/EVAL-ENGINEER-PILOT.md` v0.2 (2026-12-11); its "What changes" drafts wait on Nathan.
     - [x] Pressure Spike designed (Nathan, 2026-12-11): the Engineer's 16 second arrow lane mini-game, about every 10 to 12 minutes from 10 Engineers.  DESIGNS.md, "Pressure Spike."
     - [x] Pressure Spike's art and sound (2026-12-11): the stage and five troupes (Mara, through Nathan), five songs (ElevenLabs), the count-in toot and vent whistle (ElevenLabs sound effects), Nathan's pan crashes; the layout (mock v0.2), the preview's timing, and the sound picks approved; everything baked and committed.
     - [x] Work order P3 v0.2, Pressure Spike (`docs/requests/2026-12-11-pressure-spike-p3.md`): approved by Nathan 2026-12-11 ("Approved."), built by Claude Code (draft.121, 2026-12-11).
