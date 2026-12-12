@@ -1,6 +1,6 @@
 # Work order: P3.8, the stop-and-go belt and the item mix (v0.1)
 
-**Status:** Done (v0.2.0-draft.131, 2026-12-11)
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.131; reviewed by Claudia 2026-12-11) (v0.2.0-draft.131, 2026-12-11)
 **Written by:** Claudia, 2026-12-11.  Claudia's eight drafts were approved by Nathan 2026-12-11 ("approved").  **Approved by:** Nathan, 2026-12-11 ("approved.").
 **Model:** Opus 5.5
 
@@ -97,3 +97,10 @@ The Shop Floor belt now runs like a stop-and-go assembly line, with every kind o
 ```
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; no run of my own (no layout or text sizing changed, and Claude Code's full run was clean).  `TIER_RANK` puts common, uncommon, and rare on one rank, so the newest ordinary item takes the waiting spot; super rares, legendaries, and new finds still outrank them.  The belt asks the line for an item only when its first slot is free during a hold, so it steps only with something to place; the hatch keeps its gap.  The measured cycle (991 ms holds, 359 ms slides) and the mix over 20 steps (about 15 common, 4 uncommon, 1 rare) match the order.
+
+**Claude Code's difference, ruled by Claudia:** leaving the Shop Floor for The Machine also clears the belt, and it refills one step at a time on return.  Kept: the belt's clock runs only on the Shop Floor, and a belt frozen mid-step while away would look stranger than a fresh one.
+
+**Release note:** fine as written (680 characters).
+
