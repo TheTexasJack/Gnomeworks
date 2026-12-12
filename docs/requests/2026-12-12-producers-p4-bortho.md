@@ -1,7 +1,7 @@
 # Work order: P4, Bortho, the Clockwork Gnome (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-12, from Nathan's approvals of 2026-12-11 and 12 (DESIGNS.md, "The four 1.0 producers" and "Bortho: first of the four").  **Approved by:** (not yet)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-12, from Nathan's approvals of 2026-12-11 and 12 (DESIGNS.md, "The four 1.0 producers" and "Bortho: first of the four").  **Approved by:** Nathan, 2026-12-12 ("approved.").
 **Model:** Opus 5.5
 
 ## Goal
