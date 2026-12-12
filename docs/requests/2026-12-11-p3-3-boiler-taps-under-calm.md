@@ -1,7 +1,7 @@
 # Work order: P3.3, the boiler taps work under Calm motion (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-11, from Nathan's phone test.  **Approved by:** (not yet)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11, from Nathan's phone test.  **Approved by:** Nathan, 2026-12-11 ("That's fine. Approved").
 **Model:** Opus 5.5
 
 ## Goal
