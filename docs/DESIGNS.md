@@ -800,6 +800,24 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 
 **How a hat rides an animated loop (Claudia's draft, not approved):** an animated loop is one picture, so a hat laid over it in the game cannot follow the head.  The rig knows the head's place in every frame, so the bake makes one loop per hat (none, classic, valentine, clover, easter, witch, santa) with the hat drawn on, and the game loads only the current month's.  Players still download one loop (about 270 KB); the repo holds seven per producer.  The Engineer keeps his cap and no seasonal hat.
 
+## White Pages (built 2026-12-11, P3.7, draft.130)
+
+A phone book in the Shipping room's computer, from tester feedback about the map: players could not tell which region a town on an order is in.
+
+**Nathan's words (2026-12-11):** "we have a tester feedback.  The Map.  We already talked about it.  So, I've decided we should make a white pages.  something that simply lists all the towns, where they are and some fake phone numbers.  after that we can start padding it with various gnomes we have named or make up a bunch of the various monsters, creatures and stuff and give them phone numbers.  We can put it in the computer as another tab, just call it White Pages."  And: "For now, fill out every town and place.  We don't want to have to worry about unlocks with this list.  It just lists what's out there.  This isn't the LORE tab.  it's a list of phone numbers of place.  So for the towns, we can call it Locations and then after that People."
+
+**What is built:**
+
+- **The tab:** the supplies menu's fifth tab, White Pages, after Stamps.  Locations lists every place on the map but the region headings (117 at map v0.29), alphabetical, with a letter header at each new first letter; each line has the name, the region's stamp and name, and the number.  Then People, with only "Coming soon."  Shown for every player from the first visit, whatever regions are open.  Read only.  No lore and nothing about what a place buys: it is a phone book.
+- **The numbers:** 555-0100 to 555-0199, the range set aside for fiction, behind a gnomish area code per region (`CONFIG.shipping.whitePages.areaCodes`): Gnomerica GMR, Gnohio GHO, Gnafrica GAF, Slanic SLN, Gno Dao Cradle GDC, Gni GNI, Slaanilok SLK, Shen Shin SHN, Gnufoundland GNF, Gnonmoon GNM, and Gnomadica (the whole chart, Gnuma Gnuma) GDA.  Written like (GMR) 555-0147.  **A number never changes once given:** `tools/whitepages.js` keeps every number already given, and a place that leaves the map keeps its number in the file's `retired` list.
+- **Places the map has not named yet** (14 at v0.29, "Gnomerica 1 (name open)" and the like) show as "Unnamed town (Gnomerica)" (Nathan, 2026-12-11, picked over leaving them out or listing the map's placeholder).  Each keeps its number when it is named, as long as its id in the locations file stays the same.
+- **The tab row:** five tabs share the row equally, each at least as wide as its longest word, so "White Pages" wraps to two lines.  On a phone held sideways the labels may go down to 8 px (the floor was 8.8 px) so all five fit.
+
+**Parked, later content passes (not built):**
+
+- **People (Nathan):** "start padding it with various gnomes we have named or make up a bunch of the various monsters, creatures and stuff and give them phone numbers."
+- **Made-up businesses (Nathan, 2026-12-11):** "also note that we should come up with a bunch of fake locations too. Hotels, restaurants, tour guides, lawn service, etc."
+
 ## Parked ideas for after 1.0 (Nathan, 2026-12-11)
 
 Logged so they are not lost.  None is in the 1.0 line (the shipping lane, the four producers, then Jarrett), and each waits on Jarrett's say.

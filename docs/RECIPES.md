@@ -2,6 +2,15 @@
 
 Every recipe ends the same way: bump `GW.VERSION` in `js/config.js`, run `node tools/stamp.js`, add a line to `CHANGELOG.md`, run `node tools/smoke-test.js`, commit, push.
 
+## Update the White Pages after a map update
+
+The White Pages tab (`js/whitepages.js`) is generated from the map's locations file, like `js/destinations.js`.
+
+1. After the locations file changes (a new place, a name filled in, a place moved or removed), run `node tools/whitepages.js` from the repo root.  If the file's name changed (a new map version), change `SRC` at the top of the tool first.
+2. Read its report: places per area code with the numbers left in each, the new numbers, and any retired ones.  Every number already given stays the same.  A place that moved region gets a new number in its new region (its old one is retired); a place that left the map keeps its number under `retired`.
+3. A new region needs its area code in `CONFIG.shipping.whitePages.areaCodes` first; the tool stops and says so.
+4. Commit `js/whitepages.js` with the change.  Never edit it by hand: a number changed by hand would stick, since the tool keeps whatever it finds.
+
 ## Add a junk item
 
 1. Pick an emoji and find its Twemoji file: lowercase hex codepoints joined by `-`, with `fe0f` dropped (for example 🧦 is `1f9e6.svg`).

@@ -173,8 +173,8 @@ async function packCheck(page, errors) {
       // A stamp dropped on the open, empty box does nothing.
       c = await mid('.ship-computer'); await page.mouse.click(c.x, c.y);
       if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') { fail('the computer did not open the supplies menu'); return; }
-      // The tabs (2i): Rules, Packing, Stickers, Stamps; a fresh browser opens on Rules, its page alone showing.
-      if (await page.$$eval('.ship-menu-supplies .ship-tab', h => h.map(x => x.textContent).join()) !== 'Rules,Packing,Stickers,Stamps') fail('the supplies menu tabs are not Rules, Packing, Stickers, Stamps');
+      // The tabs (2i): Rules, Packing, Stickers, Stamps, White Pages (P3.7); a fresh browser opens on Rules, its page alone showing.
+      if (await page.$$eval('.ship-menu-supplies .ship-tab', h => h.map(x => x.textContent).join()) !== 'Rules,Packing,Stickers,Stamps,White Pages') fail('the supplies menu tabs are not Rules, Packing, Stickers, Stamps, White Pages');
       if (await page.evaluate(() => GW.ship.supplyTab()) !== 'rules') fail('a fresh browser did not open the supplies menu on Rules');
       if (await page.$$eval('.ship-menu-supplies .ship-pane', p => p.filter(x => !x.hidden).map(x => x.dataset.tab).join()) !== 'rules') fail('more than the Rules page shows');
       if (await page.$$eval('.ship-menu-supplies .ship-rules .ship-rule', r => r.length) !== 4) fail('the Packing rules chart does not show 4 rules');
@@ -850,7 +850,7 @@ async function tabsCheck(browser, errors) {
     // First opening: Rules, the tabs in order, one page at a time.
     await tap('.ship-computer');
     if (await tab() !== 'rules') fail('a fresh browser opened on ' + await tab());
-    if (await page.$$eval('.ship-menu-supplies .ship-tab', t => t.map(x => x.textContent).join()) !== 'Rules,Packing,Stickers,Stamps') fail('the tabs are not Rules, Packing, Stickers, Stamps');
+    if (await page.$$eval('.ship-menu-supplies .ship-tab', t => t.map(x => x.textContent).join()) !== 'Rules,Packing,Stickers,Stamps,White Pages') fail('the tabs are not Rules, Packing, Stickers, Stamps, White Pages');
     if (await panes() !== 'rules') fail('pages showing: ' + await panes());
     await page.evaluate(() => document.documentElement.classList.add('no-hints'));
     if (await panes() !== 'rules' || await page.$$eval('.ship-pane-rules .ship-rule', r => r.length) !== 6) fail('the Rules tab does not show its 6 rules with instructions off');   // 3c: the cooler's line
@@ -898,7 +898,7 @@ async function tabsCheck(browser, errors) {
     await page.keyboard.press('Escape');
     await page.evaluate(() => { const K = GW.CONFIG.shipping.pack; window._st = [K.stickers.list, K.warn.list]; K.stickers.list = []; K.warn.list = []; });
     await tap('.ship-computer');
-    if (await page.$$eval('.ship-menu-supplies .ship-tab', t => t.map(x => x.dataset.tab).join()) !== 'rules,packing,stamps') fail('an empty Stickers section kept its tab');
+    if (await page.$$eval('.ship-menu-supplies .ship-tab', t => t.map(x => x.dataset.tab).join()) !== 'rules,packing,stamps,pages') fail('an empty Stickers section kept its tab');
     await page.keyboard.press('Escape');
     await page.evaluate(() => { const K = GW.CONFIG.shipping.pack; K.stickers.list = window._st[0]; K.warn.list = window._st[1]; });
     // No box: Packing.  A tapped tab stays while the menu is open.
@@ -3811,8 +3811,99 @@ async function factoryCheck(browser, errors) {
     + `a forced legendary came next (${legBelt} ms belt, ${legHatch} ms hatch)${fresh ? ', a new find too' : ''}; one flash per burst; numbers right after drops, a group opening (${opened && opened.group}), a buy, a view and tab switch; the phone's Shelf tab right as it opens (${tab.found} found)`);
 }
 
+// The White Pages (P3.7).  Rerunning tools/whitepages.js changes no number (the file comes out the same).  Then at
+// 360 x 740, 390 x 844, and 915 x 412 (touch) and 1400 x 900, with 1 region and with 10: the supplies menu still opens
+// on Rules the first time, the White Pages tab is last; its page lists every place in the map's locations file but the
+// region headings, alphabetical, with a letter header at each new first letter; every number is (AAA) 555-01NN with
+// its region's area code and no two places share one; People reads "Coming soon."; no line overflows its row or splits a word (at
+// every size); the tab row fits with no label cut off; the scroll cue shows and goes at the end; and a drag from a
+// line picks nothing up.  Screenshots of the tab.
+async function pagesCheck(browser, errors) {
+  const { execFileSync } = require('child_process');
+  const file = path.join(ROOT, 'js/whitepages.js'), before = fs.readFileSync(file, 'utf8');
+  try { execFileSync(process.execPath, [path.join(ROOT, 'tools/whitepages.js')], { cwd: ROOT, stdio: 'pipe' }); }
+  catch (e) { errors.push('white pages: tools/whitepages.js failed: ' + (e.stderr || e.message)); }
+  if (fs.readFileSync(file, 'utf8') !== before) { errors.push('white pages: rerunning tools/whitepages.js changed js/whitepages.js'); fs.writeFileSync(file, before); }
+  const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lore/map/gnomadica-locations-v0.29.json'), 'utf8'));
+  const expect = src.locations.concat(src.added_places || []).filter(l => l.type !== 'region').map(l => l.id).sort().join();
+  for (const [name, viewport, touch, lines] of [['360x740', { width: 360, height: 740 }, true, true], ['390x844', { width: 390, height: 844 }, true, true],
+    ['915x412', { width: 915, height: 412 }, true, true], ['1400x900', { width: 1400, height: 900 }, false, true]]) {
+    for (const regions of [1, 10]) {
+      const fail = m => errors.push(`white pages (${name}, ${regions} region${regions > 1 ? 's' : ''}): ` + m);
+      const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      page.on('pageerror', e => fail('page error: ' + e.message));
+      const tap = async sel => { const b = await page.locator(sel).first().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(100); };
+      await page.goto(URL + '?debug=1');
+      await page.waitForTimeout(400);
+      await page.evaluate(r => { const s = GW.game.s; GW.state.save = () => false; GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; }); s.regions = r; }, regions);
+      await page.click('[data-view="shipping"]'); await page.waitForTimeout(400);
+      await page.addStyleTag({ content: '.debug-bar, .sideways-sign { display: none !important; }' });
+      await tap('.ship-computer');
+      if (await page.evaluate(() => GW.ship.supplyTab()) !== 'rules') fail('the first opening is not on Rules');
+      const bar = await page.evaluate(() => { const b = document.querySelector('.ship-menu-supplies .ship-tabs'), t = [...b.children];
+        return { names: t.map(x => x.textContent).join(), over: b.scrollWidth > b.clientWidth + 0.5, cut: t.filter(x => x.scrollWidth > x.clientWidth + 0.5 || x.scrollHeight > x.clientHeight + 0.5).map(x => x.textContent),
+          out: t.filter(x => x.getBoundingClientRect().right > b.getBoundingClientRect().right + 0.5).map(x => x.textContent) }; });
+      if (!/,White Pages$/.test(bar.names)) fail('the White Pages tab is not last: ' + bar.names);
+      if (bar.over || bar.cut.length || bar.out.length) fail('the tab row does not fit: ' + JSON.stringify(bar));
+      await tap('.ship-tab[data-tab="pages"]');
+      if (await page.evaluate(() => GW.ship.supplyTab()) !== 'pages') { fail('a tap on White Pages did not show it'); await ctx.close(); continue; }
+      const pg = await page.evaluate(() => {
+        const W = GW.CONFIG.shipping.whitePages, pane = document.querySelector('.ship-pane-pages'), ls = [...pane.querySelectorAll('.ship-page-line')];
+        const rows = ls.map(l => ({ id: l.dataset.place, name: l.querySelector('.ship-page-name').textContent, phone: l.querySelector('.ship-page-phone').textContent,
+          region: (GW.WHITE_PAGES.places.find(p => p.id === l.dataset.place) || {}).region,
+          broken: [...l.querySelectorAll('.ship-page-name, .ship-page-rname, .ship-page-phone')].some(e => { const r = document.createRange(); r.selectNodeContents(e);   // a word split across lines
+            return new Set([...r.getClientRects()].map(a => Math.round(a.top))).size > e.textContent.split(' ').length; }),
+          over: l.scrollWidth > l.clientWidth + 0.5 || [...l.querySelectorAll('*')].some(c => { const a = c.getBoundingClientRect(), b = l.getBoundingClientRect(); return a.width && (a.left < b.left - 0.5 || a.right > b.right + 0.5); }) }));
+        let letters = true, cur = null;
+        [...pane.querySelectorAll('.ship-pages-letter, .ship-page-line')].forEach(e => {
+          if (e.classList.contains('ship-pages-letter')) { cur = e.textContent; return; }
+          const f = e.querySelector('.ship-page-name').textContent.charAt(0).toUpperCase();
+          if (cur !== (/[A-Z]/.test(f) ? f : '#')) letters = false; });
+        const titles = [...pane.querySelectorAll('.ship-pages-title')].map(t => t.textContent);
+        return { rows, letters, heads: pane.querySelectorAll('.ship-pages-letter').length, titles, soon: (pane.querySelector('.ship-page-soon') || {}).textContent,
+          tiles: pane.querySelectorAll('.ship-tile, [data-supply]').length, codes: W.areaCodes };
+      });
+      if (pg.rows.map(r => r.id).sort().join() !== expect) fail(`the list (${pg.rows.length}) is not every non-region place in the locations file`);
+      const sorted = pg.rows.map(r => r.name).slice().sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+      if (pg.rows.map(r => r.name).join('|') !== sorted.join('|')) fail('the list is not alphabetical');
+      if (!pg.letters) fail('a letter header does not match the names under it');
+      const bad = pg.rows.filter(r => !/^\([A-Z]{3}\) 555-01\d\d$/.test(r.phone) || r.phone.slice(1, 4) !== pg.codes[r.region]);
+      if (bad.length) fail('numbers not (AAA) 555-01NN with their region\'s code: ' + bad.slice(0, 5).map(r => r.name + ' ' + r.phone).join(', '));
+      const dup = pg.rows.filter((r, i) => pg.rows.findIndex(x => x.phone === r.phone) !== i);
+      if (dup.length) fail('shared numbers: ' + dup.map(r => r.phone).join(', '));
+      if (pg.titles.join() !== 'Locations,People' || pg.soon !== 'Coming soon.') fail('the sections are not Locations, then People with "Coming soon.": ' + JSON.stringify([pg.titles, pg.soon]));
+      if (pg.tiles) fail(`the page has ${pg.tiles} draggable tiles`);
+      const over = pg.rows.filter(r => r.over).map(r => r.name);
+      if (lines && over.length) fail('lines overflow their row: ' + over.slice(0, 5).join(', '));
+      const broken = pg.rows.filter(r => r.broken).map(r => r.name);
+      if (broken.length) fail('words split across lines: ' + broken.slice(0, 5).join(', '));
+      // The scroll cue: there on a long page, gone at its end.
+      const cue = () => page.evaluate(() => { const l = document.querySelector('.ship-menu-supplies .ship-menu-list'), c = document.querySelector('.ship-menu-supplies .ship-scroll-cue');
+        return l.classList.contains('has-more') && getComputedStyle(c).display !== 'none'; });
+      await page.waitForTimeout(100);
+      if (!await cue()) fail('no scroll cue on the White Pages');
+      if (regions === 1) await page.screenshot({ path: path.join(OUT, `p3-7-${name}-pages.png`) });
+      // A drag from a line picks nothing up.
+      { const a = await page.locator('.ship-page-line').first().boundingBox(), b = await page.locator('.ship-bench, .ship-room').first().boundingBox();
+        await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+        for (let i = 1; i <= 8; i++) await page.mouse.move(a.x + a.width / 2 + (b.x + b.width / 2 - a.x - a.width / 2) * i / 8, a.y + a.height / 2 + (b.y + b.height / 2 - a.y - a.height / 2) * i / 8);
+        const ghost = await page.$('.ship-ghost'); await page.mouse.up(); await page.waitForTimeout(150);
+        if (ghost) fail('a drag from a line picked something up'); }
+      if (await page.evaluate(() => GW.ship.menuKind()) !== 'supplies') await tap('.ship-computer');
+      if (await page.evaluate(() => GW.ship.supplyTab()) !== 'pages') await tap('.ship-tab[data-tab="pages"]');
+      await page.$eval('.ship-menu-supplies .ship-menu-list', l => { l.scrollTop = l.scrollHeight; l.dispatchEvent(new Event('scroll')); });
+      await page.waitForTimeout(100);
+      if (await cue()) fail('the scroll cue stayed at the end of the White Pages');
+      if (regions === 1) await page.screenshot({ path: path.join(OUT, `p3-7-${name}-pages-end.png`) });
+      await ctx.close();
+    }
+  }
+  console.log(`white pages: the generator keeps every number; ${expect.split(',').length} places, alphabetical, numbers (AAA) 555-01NN and unique, People "Coming soon.", lines and tab row fit, scroll cue, read only; at 360, 390, 915 sideways, and 1400, with 1 region and 10`);
+}
+
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines engineer pressure boiler live perf factory) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// tabs sideways lines engineer pressure boiler live perf factory pages) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
 // every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
 // basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -5120,6 +5211,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('live')) passes.push(['shipping live', liveCheck]);
   if (want('perf')) passes.push(['perf recorder', perfCheck]);
   if (want('factory')) passes.push(['factory line', factoryCheck]);
+  if (want('pages')) passes.push(['white pages', pagesCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

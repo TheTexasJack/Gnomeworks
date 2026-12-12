@@ -70,3 +70,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.127](v0.2.0-draft.127.md) (2026-12-11): a smoother Shop Floor: the belt and dragged clones (P3.5).
 - [v0.2.0-draft.128](v0.2.0-draft.128.md) (2026-12-11): tidier supply tile labels in the Shipping room.
 - [v0.2.0-draft.129](v0.2.0-draft.129.md) (2026-12-11): the belt runs like a factory line, rares first, and the game runs lighter (P3.6).
+- [v0.2.0-draft.130](v0.2.0-draft.130.md) (2026-12-11): the White Pages tab in the computer, every place on the map with its region and a phone number (P3.7, from tester feedback).

@@ -594,6 +594,10 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 220, 170, .25); }
 #ship .ship-tab.is-on { background: #f1cf9c; color: #4a2a10; border-color: rgba(110, 60, 20, .55); box-shadow: none; position: relative; z-index: 1; }
 #ship .ship-tab:focus-visible { outline: 2px solid #ffd34d; outline-offset: -3px; }
+/* five tabs share the row since the White Pages (P3.7): equal shares, each at least as wide as its longest word, so
+   "White Pages" (the only two-word label) wraps to a second line instead of anything being cut off */
+#ship .ship-tabs { gap: 3px; }
+#ship .ship-tab { flex: 1 1 0; min-width: min-content; padding-left: 1px; padding-right: 1px; font-size: clamp(.5rem, 4.6cqi, .85rem); white-space: normal; text-overflow: clip; overflow-wrap: normal; }
 #ship .ship-menu-supplies .ship-menu-list { padding-top: 6px; }
 #ship .ship-pane[hidden] { display: none; }
 /* the box row (3c): the box type tiles above the inside supplies, set off by a thin rule */
@@ -608,6 +612,22 @@ body {
 #ship .ship-rules-title { font-weight: bold; font-size: .95rem; color: #4a2a10; padding: 8px 0 4px; }
 #ship .ship-rule { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: .85rem; line-height: 1.2; }
 #ship .ship-rule-icon { width: 30px; height: 26px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+/* the White Pages (P3.7), the last tab's page: a phone book card like the Rules chart.  Each line is the name (bold,
+   wrapping when long), then the region's stamp and name with the number at the right, or on its own line under them
+   when both do not fit (a phone held sideways).  A letter header
+   starts each new first letter. */
+#ship .ship-pages { margin: 0 2px 8px; padding: 0 8px 8px; border-radius: 6px; background: rgba(255, 248, 228, .72);
+  border: 1px solid rgba(110, 60, 20, .45); font-family: var(--font); color: #3a2414; }
+#ship .ship-pages-title { font-weight: bold; font-size: .95rem; color: #4a2a10; padding: 8px 0 2px; }
+#ship .ship-pages-people { margin-top: 8px; border-top: 1px solid rgba(110, 60, 20, .45); }
+#ship .ship-pages-letter { font-weight: bold; font-size: .8rem; color: #8a5a1c; padding: 6px 0 1px; border-bottom: 1px solid rgba(110, 60, 20, .35); }
+#ship .ship-page-line { padding: 3px 0 4px; border-bottom: 1px dotted rgba(110, 60, 20, .3); }
+#ship .ship-page-name { font-weight: bold; font-size: .85rem; line-height: 1.15; overflow-wrap: break-word; }
+#ship .ship-page-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding-top: 1px; }
+#ship .ship-page-region { display: flex; align-items: center; gap: 4px; min-width: min-content; font-size: .72rem; color: #6a4626; }
+#ship .ship-page-stamp { width: 16px; height: 16px; flex: none; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+#ship .ship-page-phone { margin-left: auto; font-size: .8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#ship .ship-page-soon { font-size: .85rem; font-style: italic; padding: 3px 0 2px; }
 /* the warning stamp rule (2f): both stamps side by side in one line's icon space */
 #ship .ship-rule-pair { display: flex; align-items: center; justify-content: center; gap: 2px; width: auto; }
 #ship .ship-rule-pair img { height: 24px; width: auto; max-width: 26px; object-fit: contain; }
