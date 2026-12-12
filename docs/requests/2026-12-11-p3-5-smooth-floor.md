@@ -1,7 +1,7 @@
 # Work order: P3.5, a smoother Shop Floor (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-11, from Nathan's three perf recordings.  **Approved by:** (not yet)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11, from Nathan's three perf recordings.  **Approved by:** Nathan, 2026-12-11 ("approve").
 **Model:** Opus 5.5
 
 ## Goal
