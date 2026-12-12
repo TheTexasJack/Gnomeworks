@@ -745,6 +745,8 @@ Each step about 13 times the cost, 6 times the rate, and 2.3 times the payback, 
 | 10 | Bortho | 51B | 1.7M | 32B | 640B, 6.4T, 77T, 960T |
 | 11 | Moonsmith | 750B | 11M | 470B | drafted when built |
 
+**Bortho's words (approved by Nathan, 2026-12-12):** shop name **Bortho** (plaque "Bortho ×N"); description, in Nathan's words: **"Wind him up and he's Wackelwerk."**  His x2 line, Claudia's drafts approved ("the rest are approved."): **Fresh Oil** (5, 640B) "A drop on every gear.  He squeaks less.  Bortho x2."; **Tighter Spring** (15, 6.4T) "Wound one more click.  He insists it's fine.  Bortho x2."; **Spare Cogs** (30, 77T) "A pocket full, just in case.  Bortho x2."; **Perpetual Key** (50, 960T) "The key turns itself now.  Nobody asked how.  Bortho x2."
+
 **Bortho's numbers approved (Nathan, 2026-12-11):** "his cog numbers are approved."  The other three stay drafts until each is built.  Bortho ships before the Bard and the Farmer, so his work order runs `node tools/pacing.js` with him in and reports the gap from the Engineer (20M) to him (51B).
 
 ### Beat sheets v0.1 (Claudia's drafts, none approved)
