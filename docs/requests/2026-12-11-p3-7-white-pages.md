@@ -1,6 +1,6 @@
 # Work order: P3.7, the White Pages (v0.1)
 
-**Status:** Done (built by Claude Code 2026-12-11, v0.2.0-draft.130)
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.130; reviewed by Claudia 2026-12-11) (built by Claude Code 2026-12-11, v0.2.0-draft.130)
 **Written by:** Claudia, 2026-12-11.  Claudia's six drafts were approved by Nathan 2026-12-11 ("Approved").  **Approved by:** Nathan, 2026-12-11 ("approved.").
 **Model:** Opus 5.5
 
@@ -80,3 +80,10 @@ Thanks to our testers for the feedback about the map.
 ```
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; `ONLY=pages` run in the cloud: all clear.  117 places, every number `(AAA) 555-01NN`, the retired list and the moved-region rule (Claude Code's additions) keep numbers from ever being reused, which follows Nathan's "fixed forever."  Looked at the phone screenshot (390 x 844): five tabs fit with "White Pages" on two lines, letter headers and lines read cleanly.
+
+**Note for later (Claudia, not a fix):** on a phone the menu shows only about two listings at a time, so 117 places is a lot of scrolling.  If testers mind, a letter jump row or a search box is the next step.
+
+**Release note:** fine as written (518 characters).
+
