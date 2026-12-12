@@ -1,6 +1,6 @@
 # Work order: P3.3, the boiler taps work under Calm motion (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.125; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11, from Nathan's phone test.  **Approved by:** Nathan, 2026-12-11 ("That's fine. Approved").
 **Model:** Opus 5.5
 
@@ -55,3 +55,6 @@ His phone test of draft.124: "Clicking the broiler over and over does make the h
 - Not checked on a real phone; Nathan's Android with reduced motion is the test that matters.
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; no run of my own (no layout or text changed, and Claude Code's full run was clean).  The Calm early return is gone from `boilerTap`; the puff is skipped under Calm and the hiss still plays; `openStage` has no Calm check of its own, so the stage opens; the shake is skipped under Calm and nothing else was touched.  Timed spikes and `debugStart` keep their Calm venting.  The smoke check's Calm-off shake case makes the Calm result meaningful.  Nathan's Android test is the one left.  Release note: nothing to post.
+
