@@ -157,20 +157,41 @@ window.GW = window.GW || {};
   machine.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   // ---------- item events ----------
-  var popQueue = [], popBudget = C.machine.maxVisualItemsPerSecond, extraItems = 0, shelfDirty = false;
+  // The factory line (P3.6): one icon enters the belt (or pops from the hatch) at most every gap seconds.  One item
+  // waits for the next spot; a newer one takes its place unless the waiting one is rarer.  Super rares, legendaries,
+  // and new shelf finds outrank ordinary items, so they take the next spot.  Items not drawn still count (they were
+  // added in the economy already); they only join the "+N items" float.  Nothing here touches the math.
+  var line = { waiting: null, rank: -1, nextAt: 0 }, extraItems = 0, shelfDirty = false;
+  var TIER_RANK = { common: 0, uncommon: 1, rare: 2, superrare: 3, legendary: 4 };
+
+  function lineRank(it, isNew) {
+    var r = TIER_RANK[it.tier] || 0;
+    return isNew ? Math.max(r, 3) + 0.5 : r;   // a new find jumps ordinary items and ties go its way
+  }
+  function lineOffer(it, isNew) {
+    var r = lineRank(it, isNew);
+    if (line.waiting && r < line.rank) { extraItems += 1; return; }   // a rarer one waiting is never replaced
+    if (line.waiting) extraItems += 1;
+    line.waiting = it; line.rank = r;
+  }
 
   function handleEvents(ev) {
     if (!ev.itemsMade) return;
     shelfDirty = true;
-    ev.visualItems.forEach(function (it) { popQueue.push(it); });
+    var fresh = {};
+    ev.newItems.forEach(function (it) { fresh[it.id] = true; });
+    ev.visualItems.forEach(function (it) { lineOffer(it, fresh[it.id]); if (fresh[it.id]) fresh[it.id] = 'shown'; });
+    ev.newItems.forEach(function (it) { if (fresh[it.id] === true) { lineOffer(it, true); extraItems -= 1; } });   // a find the sample missed: shown, not counted twice
     extraItems += Math.max(0, ev.itemsMade - ev.visualItems.length);
     ev.newItems.forEach(function (it) { UI.toast('New item for the shelf: ' + it.name + '!', 'new'); });
   }
 
-  function drainPops(dt) {
-    popBudget = Math.min(C.machine.maxVisualItemsPerSecond, popBudget + dt * C.machine.maxVisualItemsPerSecond);
-    while (popQueue.length && popBudget >= 1) { var it = popQueue.shift(); UI.popItem(it); SFX.drop(it.tier, s.view === 'floor'); popBudget -= 1; }
-    if (popQueue.length > 6) { extraItems += popQueue.length - 6; popQueue.length = 6; }
+  function drainPops(now) {
+    if (!line.waiting || now < line.nextAt) return;
+    var it = line.waiting;
+    line.waiting = null; line.rank = -1;
+    line.nextAt = now + (s.view === 'floor' ? C.floor.beltGapSeconds : C.machine.popGapSeconds) * 1000;
+    UI.popItem(it); SFX.drop(it.tier, s.view === 'floor');
   }
 
   // ---------- rare popups ----------
@@ -276,11 +297,11 @@ window.GW = window.GW || {};
     if (pending > 720) pending = 360 + (pending % 360);
     var step = Math.min(pending, Math.max(pending * Math.min(1, dt * 14), 0), C.machine.maxVisualDegPerSec * Math.min(dt, 0.1));
     pending -= step; display = (display + step) % 360;
-    G.update(display);
+    if (s.view !== 'floor') G.update(display);   // the gears are out of sight on the Shop Floor; the first frame back draws them (P3.6)
 
-    if (resting()) { popQueue.length = 0; extraItems = 0; }   // pops left over from before the room are dropped (the items are already on the shelf)
+    if (resting()) { line.waiting = null; line.rank = -1; extraItems = 0; }   // pops left over from before the room are dropped (the items are already on the shelf)
     else {
-      drainPops(Math.min(dt, 1));
+      drainPops(now);
       if (extraItems >= 1 && Math.random() < dt * 2) {
         var m = s.view === 'floor' ? { x: 92, y: 104 } : G.hatchMouth();
         UI.floatText(m.x - 8, m.y - 14, '+' + U.fmt(extraItems) + ' items', 'items');

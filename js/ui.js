@@ -7,6 +7,17 @@ GW.ui = (function () {
   var shopRows = [];   // { kind, def, row, costEl, ownedEl }
   var onBuy = null;
 
+  // ---------- write only on change (P3.6) ----------
+  // Every per-frame or per-quarter-second update goes through these.  Each element keeps the last value written
+  // beside it (an expando, _gw), and the page is touched only when the new value differs, so an unchanged number
+  // costs no style or layout work.  Code that writes these elements another way must not, or must clear _gw.
+  function memo(e) { return e._gw || (e._gw = {}); }
+  function setText(e, v) { var m = memo(e); if (m.text !== v) { m.text = v; e.textContent = v; } }
+  function setHidden(e, v) { var m = memo(e); if (m.hidden !== v) { m.hidden = v; e.hidden = v; } }
+  function setStyle(e, prop, v) { var m = memo(e), k = 's:' + prop; if (m[k] !== v) { m[k] = v; if (prop.charAt(0) === '-') e.style.setProperty(prop, v); else e.style[prop] = v; } }
+  function setProp(e, prop, v) { var m = memo(e), k = 'p:' + prop; if (m[k] !== v) { m[k] = v; e[prop] = v; } }
+  // classList.toggle with a force already leaves the page alone when nothing changes, so classes need no memo.
+
   // ---------- hats ----------
   function currentHat() {
     var q = /[?&]hat=([a-z_]+)/.exec(window.location.search);
@@ -60,8 +71,11 @@ GW.ui = (function () {
   }
 
   // ---------- shop ----------
+  var shopHeads = [], shopBox = null;
   function buildShop(container) {
+    shopBox = container;
     container.innerHTML = '';
+    shopHeads = [];
     var sections = [
       { title: 'Gnomes', kind: 'producer', list: C.producers },
       { title: 'Upgrades', kind: 'leveled', list: C.leveled },
@@ -69,7 +83,7 @@ GW.ui = (function () {
     ];
     sections.forEach(function (sec) {
       var h = el('h3', 'shop-head', sec.title);
-      container.appendChild(h);
+      container.appendChild(h); shopHeads.push(h);
       sec.list.forEach(function (def) {
         var row = el('button', 'shop-row');
         row.type = 'button';
@@ -94,6 +108,7 @@ GW.ui = (function () {
   }
 
   function updateShop(s) {
+    if (shopBox && shopBox.closest('[hidden]')) return;   // a closed tab waits; the tab's click brings it up to date (P3.6)
     var headsVisible = {};
     shopRows.forEach(function (r) {
       var vis = E.isVisible(s, r.kind, r.def), cost, owned = '', done = false;
@@ -103,18 +118,18 @@ GW.ui = (function () {
         cost = E.leveledCost(s, r.def.id); owned = 'Lv ' + s.leveled[r.def.id] + (done ? ' (max)' : '');
       } else { done = !!s.oneTime[r.def.id]; cost = r.def.cost; owned = done ? 'Owned' : ''; }
       if (r.kind === 'oneTime' && done) vis = false; // owned inventions leave the shop
-      r.row.hidden = !vis;
+      setHidden(r.row, !vis);
       if (vis) headsVisible[r.head.textContent] = r.head;
-      r.costEl.textContent = done ? '✔' : C.currency.icon + ' ' + fmt(cost);
-      r.ownedEl.textContent = owned;
+      setText(r.costEl, done ? '✔' : C.currency.icon + ' ' + fmt(cost));
+      setText(r.ownedEl, owned);
       r.row.classList.toggle('done', done);
       var cant = !done && s.cogs < cost;
       r.row.classList.toggle('cant', cant);
       r.row.classList.toggle('ready', !done && !cant);
-      r.fill.style.width = (done ? 100 : Math.min(100, s.cogs / cost * 100)).toFixed(1) + '%';
-      r.row.disabled = done;
+      setStyle(r.fill, 'width', (done ? 100 : Math.min(100, s.cogs / cost * 100)).toFixed(1) + '%');
+      setProp(r.row, 'disabled', done);
     });
-    $all('.shop-head').forEach(function (h) { h.hidden = !headsVisible[h.textContent]; });
+    shopHeads.forEach(function (h) { setHidden(h, !headsVisible[h.textContent]); });
   }
 
   // ---------- shelf ----------
@@ -172,7 +187,9 @@ GW.ui = (function () {
         sh.tiles[item.id] = { tile: tile, icon: icon, name: nm, count: ct, known: false, item: item };
       });
       det.appendChild(grid);
+      sum.addEventListener('click', function () { shelves.forEach(function (o) { if (o.groups[g.id]) groupCounts(o, g.id, GW.game.s); }); });
       det.addEventListener('toggle', function () {
+        if (det.open) shelves.forEach(function (o) { if (o.groups[g.id]) groupCounts(o, g.id, GW.game.s); });
         openGroups[g.id] = det.open;
         shelves.forEach(function (o) { var d = o.groups[g.id]; if (d && d.det !== det && d.det.open !== det.open) d.det.open = det.open; });
         if (det.open) setTimeout(function () { markSeen(g.id); }, 2500);
@@ -191,12 +208,24 @@ GW.ui = (function () {
     if (changed) updateShelf(s);
   }
 
+  // A shelf in a closed tab, and the counts inside a closed group, wait until they show (P3.6): the Shelf tab's click,
+  // and a group's summary click (before it opens), bring them up to date.
+  function groupCounts(sh, gid, s) {
+    sh.groups[gid].items.forEach(function (item) {
+      var n = s.items[item.id] || 0;
+      if (n) setText(sh.tiles[item.id].count, '\u00D7' + fmt(n));
+    });
+  }
+
   function updateShelf(s) {
     s.seen = s.seen || {};
     shelves.forEach(function (sh) {
+      if (sh.box.closest('[hidden]')) return;
       var found = 0;
       Object.keys(sh.groups).forEach(function (gid) {
         var g = sh.groups[gid], have = 0, fresh = false;
+        if (openGroups[gid] !== undefined && g.det.open !== openGroups[gid]) g.det.open = openGroups[gid];
+        var open = g.det.open;
         g.items.forEach(function (item) {
           var n = s.items[item.id] || 0, t = sh.tiles[item.id];
           if (n) {
@@ -208,19 +237,18 @@ GW.ui = (function () {
               var ic = itemIcon(item); t.tile.replaceChild(ic, t.icon); t.icon = ic;
               t.name.textContent = item.name;
             }
-            t.count.textContent = '\u00D7' + fmt(n);
+            if (open) setText(t.count, '\u00D7' + fmt(n));
             var isNew = !s.seen[item.id];
             t.tile.classList.toggle('is-new', isNew);
             if (isNew) fresh = true;
           }
         });
         found += have;
-        g.count.textContent = have + ' / ' + g.items.length;
-        g.newPill.hidden = !fresh;
+        setText(g.count, have + ' / ' + g.items.length);
+        setHidden(g.newPill, !fresh);
         g.det.classList.toggle('complete', have === g.items.length);
-        if (openGroups[gid] !== undefined && g.det.open !== openGroups[gid]) g.det.open = openGroups[gid];
       });
-      sh.foot.textContent = 'Found ' + found + ' of ' + C.items.length;
+      setText(sh.foot, 'Found ' + found + ' of ' + C.items.length);
     });
   }
 
@@ -229,9 +257,15 @@ GW.ui = (function () {
     updateShelf(s);
   }
 
+  // Each row flashes at most once per CONFIG.floor.shelfFlashSeconds, however many of that item land (P3.6).
+  var lastFlash = {};
   function flashShelf(itemId) {
-    $all('[data-item="' + itemId + '"]').forEach(function (t) {
-      t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+    var now = performance.now();
+    if (now - (lastFlash[itemId] || -1e9) < C.floor.shelfFlashSeconds * 1000) return;
+    lastFlash[itemId] = now;
+    shelves.forEach(function (sh) {
+      var t = sh.tiles[itemId] && sh.tiles[itemId].tile;
+      if (t) { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }
     });
   }
 
@@ -283,14 +317,26 @@ GW.ui = (function () {
       ['Warrior weapon', w.name + ' (' + w.value + (w.stick ? ' +1' : '') + ')'],
       ['Time played', U.fmtTime(s.stats.playSeconds)]
     ];
-    var html = '<table class="stats-table">';
-    rows.forEach(function (row) {
-      if (row[1] === null) { html += '<tr class="stats-sec"><th colspan="2">' + row[0] + '</th></tr>'; return; }
-      var v = typeof row[1] === 'number' ? fmt(row[1]) : row[1];
-      html += '<tr><td>' + row[0] + '</td><td>' + v + '</td></tr>';
+    // The table is built once (the rows never change in number or order); after that only changed cells are written (P3.6).
+    if (!statCells || statCells.box !== box || statCells.cells.length !== rows.length) {
+      var table = el('table', 'stats-table'), cells = [];
+      rows.forEach(function (row) {
+        var tr = el('tr');
+        if (row[1] === null) { tr.className = 'stats-sec'; var th = el('th'); th.colSpan = 2; tr.appendChild(th); cells.push([th, null]); }
+        else { var a = el('td'), b = el('td'); tr.appendChild(a); tr.appendChild(b); cells.push([a, b]); }
+        table.appendChild(tr);
+      });
+      box.innerHTML = '';
+      box.appendChild(table);
+      statCells = { box: box, cells: cells };
+    }
+    rows.forEach(function (row, i) {
+      var c = statCells.cells[i];
+      setText(c[0], row[0]);
+      if (c[1]) setText(c[1], typeof row[1] === 'number' ? fmt(row[1]) : String(row[1]));
     });
-    box.innerHTML = html + '</table>';
   }
+  var statCells = null;
 
   // ---------- crew strip under the machine + the Shop Floor ----------
   var F = C.floor;
@@ -696,15 +742,17 @@ GW.ui = (function () {
 
   // ---------- header ----------
   function updateHeader(s) {
-    $('#cogs').textContent = fmt(s.cogs);
-    $('#cps').textContent = fmt(E.rates(s).total);
+    if (!head) head = { cogs: $('#cogs'), cps: $('#cps'), bar: $('#nextBar'), made: $('#itemsMade') };
+    setText(head.cogs, fmt(s.cogs));
+    setText(head.cps, fmt(E.rates(s).total));
     // Next-item bar: a real fill while items come slowly; once they come faster than the eye can
     // follow, it becomes a steady ticker (a CSS animation, no per-frame work).
-    var bar = $('#nextBar'), fast = E.rates(s).total / E.clicksPerItem(s) > C.machine.tickerItemsPerSec;
+    var bar = head.bar, fast = E.rates(s).total / E.clicksPerItem(s) > C.machine.tickerItemsPerSec;
     if (fast !== tickerOn) { tickerOn = fast; bar.parentNode.classList.toggle('ticker', fast); }
-    if (!fast) bar.style.setProperty('--p', (s.bigAngle / 360 * 100).toFixed(1) + '%');
-    $('#itemsMade').textContent = fmt(s.itemsMade);
+    if (!fast) setStyle(bar, '--p', (s.bigAngle / 360 * 100).toFixed(1) + '%');
+    setText(head.made, fmt(s.itemsMade));
   }
+  var head = null;
 
   // ---------- tabs ----------
   function initTabs() {
@@ -713,6 +761,8 @@ GW.ui = (function () {
         $all('.tabs button').forEach(function (x) { x.classList.toggle('active', x === b); });
         $all('[data-tabpanel]').forEach(function (p) { p.hidden = p.dataset.tabpanel !== b.dataset.tab; });
         if (b.dataset.tab === 'stats') updateStats(GW.game.s);
+        if (b.dataset.tab === 'shop') { updateShop(GW.game.s); GW.mega.update(GW.game.s); }
+        if (b.dataset.tab === 'shelf') updateShelf(GW.game.s);
         GW.sfx.click();
       });
     });
@@ -745,6 +795,6 @@ GW.ui = (function () {
     init: init, updateShop: updateShop, updateFloor: updateFloor, animateFloor: animateFloor, updateStats: updateStats, updateCrew: updateCrew, updateHeader: updateHeader,
     floorLayout: layout,
     rebuildFloor: function () { buildFloor(); updateFloor(GW.game.s); },
-    buildShelf: buildShelf, flashItem: flashShelf, floatText: floatText, popItem: popItem, toast: toast, itemIcon: itemIcon
+    buildShelf: buildShelf, flashItem: flashShelf, setText: setText, setHidden: setHidden, setStyle: setStyle, floatText: floatText, popItem: popItem, toast: toast, itemIcon: itemIcon
   };
 })();

@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.128';
+GW.VERSION = '0.2.0-draft.129';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -26,7 +26,9 @@ GW.CONFIG = {
     tickerItemsPerSec: 2,      // past this many items a second the next-item bar becomes a steady ticker
     baseClicksPerItem: 20,      // clicks for one full turn of the big gear (one item)
     minClicksPerItem: 3,
-    maxVisualItemsPerSecond: 3, // extra items still count, they just skip the pop animation
+    // The hatch's factory line (P3.6): one item pops at most every popGapSeconds on The Machine view.  Items made in
+    // between still count; they just skip the pop.  Super rares, legendaries, and new shelf finds take the next spot.
+    popGapSeconds: 0.9,
     maxVisualDegPerSec: 540     // keeps the big gear readable at huge speeds
   },
 
@@ -1550,6 +1552,10 @@ GW.CONFIG = {
   // The Shop Floor: where each gnome type works.  slot = station number (0 to 11, bottom row first).
   // parts are drawn left to right, h = height as a percent of the floor.
   floor: {
+    // The belt's factory line (P3.6): a new icon enters the belt at most every beltGapSeconds; items made in between
+    // still count and are not drawn.  Each shelf row flashes at most once per shelfFlashSeconds.
+    beltGapSeconds: 0.9,
+    shelfFlashSeconds: 0.5,
     // Two backgrounds: wide for desktop, tall for phones.  slots are [x %, feet line %].
     layouts: {
       wide: {

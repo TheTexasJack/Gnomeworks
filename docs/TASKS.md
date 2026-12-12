@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.127 (P3.5, a smoother Shop Floor; before it draft.126, P3.4, the perf recorder, debug only, and draft.125, P3.3, the boiler taps under Calm motion, and draft.124, the hat lip fix).  Next: the four producers' beat sheets (HANDOFF, "Tomorrow").  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.129 (P3.6, calmer drawing: the factory line and text only when it changes; before it draft.128, the shipping label cleanup, and draft.127, P3.5, a smoother Shop Floor; before it draft.126, P3.4, the perf recorder, debug only, and draft.125, P3.3, the boiler taps under Calm motion, and draft.124, the hat lip fix).  Next: the four producers' beat sheets (HANDOFF, "Tomorrow").  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -52,9 +52,12 @@ Last updated 2026-12-11, at v0.2.0-draft.127 (P3.5, a smoother Shop Floor; befor
     - [ ] Watch: `boxes` failed in a parallel full run during P3.4 and again during P3.5 ("an old save's rows load with box types ["plain"]"), passing alone both times (a timing flake in the check that reloads a second page after 400 ms).  Worth a housekeeping fix.
     - [x] Nathan records on his desktop browser with `?debug=1` (the Shop Floor, a full crew, dragging a clone) and sends the file to Claudia.  Then P3.5, the fix, from his numbers.  Three recordings, 2026-12-11, in `docs/perf/`.
     - [x] Work order P3.5 (`docs/requests/2026-12-11-p3-5-smooth-floor.md`): the belt items, the belt texture, a dragged clone, and the clone glows move on transform and opacity; the toast above the debug bar.  Approved by Nathan 2026-12-11 ("approve").  Built by Claude Code (draft.127, 2026-12-11).
-    - [ ] Claudia's review of P3.5.
+    - [x] Claudia's review of P3.5 (passes, 2026-12-11).
     - [ ] Nathan records again on his Firefox (`?debug=1`, the Shop Floor, a full crew, a clone dragged, and just watching) and sends the files, to compare with `docs/perf/2026-12-11-nathan-*.json`.
-    - [ ] Next suspect if hitches remain (Claude Code, P3.5 Result, not approved): the item shelf's counts, the shop's costs, and the cog counters are rewritten every frame even on the Shop Floor (about 820 `tile-count` text changes a second with a full crew), so the page lays out every frame.  Writing only when the text changes is the likely fix.  The station pictures' drop-shadows (step 7) come after that.
+    - [x] Work order P3.6 (`docs/requests/2026-12-11-p3-6-calmer-drawing.md`): the belt and the hatch as a factory line (one item every 0.9 s, rares and new finds first), one shelf flash per row per 0.5 s, and text written only when it changes (hidden tabs and closed shelf groups wait until they show).  Approved by Nathan 2026-12-11 ("approved.").  Built by Claude Code (draft.129, 2026-12-11).
+    - [ ] Claudia's review of P3.6.
+    - [ ] Nathan records again on his Firefox after P3.6, with and without YouTube in another window.
+    - [ ] Next suspects if hitches remain (Claude Code, P3.6 Result, not approved): the header's "Made" and cog counters still change, and so lay out the page, nearly every frame at high production (they show live numbers); showing them a few times a second would remove most of what is left.  Then the station pictures' act swaps (about 24 class changes a second with a full crew) and their drop-shadows (P3.5 step 7).
     - [ ] A tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).  Venting takes 14 of 30 Steamy! hits or 18 of 30 Hiss! hits; `goodDrop` is the number to move if it feels stingy.
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
     - [ ] After 1.0: the sound band (Nathan, 2026-12-11: "slate a sound "band" fix for after 1").  Structured floor sounds in place of the random chatter budget; the Engineer's hiss is rarely heard until then (DESIGNS.md, "The sound band").

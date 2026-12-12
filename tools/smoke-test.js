@@ -3606,8 +3606,213 @@ async function perfCheck(browser, errors) {
   console.log(`perf: no button without ?debug=1; countdown, a clone drag recorded (${rep ? rep.pointer.held.events : '?'} held events), every section sane, ${name}; a second tap stops early`);
 }
 
+// The factory line and write-on-change (P3.6).  A full crew (120 of each gnome) on the Shop Floor: belt icons arrive
+// no closer than CONFIG.floor.beltGapSeconds apart, a forced legendary (sent with a common behind it) takes the next
+// spot, and a new shelf find the sample missed jumps the line too.  The same on The Machine view's hatch.  A burst of
+// flashes on one shelf row flashes it once.  The shelf counts, shop costs and owned counts, the Stats rows, and the
+// header show the right numbers after buys and item drops, paused so nothing moves under the reading; a buy made
+// while the Shop tab is closed shows the moment the tab opens; the gears turn again the frame The Machine shows.
+async function factoryCheck(browser, errors) {
+  const fail = m => errors.push('factory: ' + m);
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => fail(`page error: ${e.message}`));
+  page.on('console', m => { if (m.type() === 'error') fail(`console: ${m.text()}`); });
+  await page.goto(URL + '?debug=1');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const s = GW.game.s; s.cogs = 1e15; s.cogsSeen = 1e15;
+    GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; });
+    GW.CONFIG.producers.forEach(p => { for (let i = 0; i < 120; i++) GW.econ.buy(s, 'producer', p.id); });
+    GW.CONFIG.popup.minSeconds = GW.CONFIG.popup.maxSeconds = 1e6;   // no shiny or toast in the way
+    // Watch every icon that enters the belt or pops from the hatch.
+    window.__arrivals = [];
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+      if (n.classList && (n.classList.contains('belt-item') || n.classList.contains('pop-item'))) window.__arrivals.push({ t: document.timeline.currentTime, cls: n.className });   // the frame's clock, which the game's gap uses
+    }))).observe(document.getElementById('machine'), { childList: true, subtree: true });
+    // A test hook on the economy's tick: sends extra drawn items once production has made something.
+    window.__inject = null;
+    const tick = GW.econ.tick;
+    GW.econ.tick = function (s, dt, ev) { tick.apply(this, arguments); if (window.__inject && ev.itemsMade) { window.__inject(ev); window.__inject = null; } };
+  });
+  const rate = await page.evaluate(() => GW.econ.rates(GW.game.s).total / GW.econ.clicksPerItem(GW.game.s));
+  if (rate < 20) fail(`only ${rate.toFixed(1)} items a second; the check wants heavy production`);
+  const gap = await page.evaluate(() => GW.CONFIG.floor.beltGapSeconds * 1000);
+  const gapsOf = list => list.slice(1).map((a, i) => a.t - list[i].t);
+  const watch = async (view, cls, label) => {
+    await page.evaluate(() => { window.__arrivals = []; });
+    await page.waitForTimeout(5000);
+    const list = (await page.evaluate(() => window.__arrivals)).filter(a => a.cls.includes(cls));
+    const g = gapsOf(list), min = g.length ? Math.min(...g) : 0;
+    if (list.length < 4) fail(`${label}: only ${list.length} icons in 5 s`);
+    if (min < gap - 2) fail(`${label}: two icons ${min.toFixed(0)} ms apart (gap ${gap} ms)`);
+    if (list.length > 5000 / gap + 2) fail(`${label}: ${list.length} icons in 5 s`);
+    return { n: list.length, min };
+  };
+  const forced = async (cls, label) => {
+    await page.evaluate(() => {
+      window.__arrivals = [];
+      const C = GW.CONFIG, leg = C.items.find(i => i.tier === 'legendary'), com = C.items.find(i => i.tier === 'common');
+      window.__inject = ev => { ev.visualItems.push(leg, com); window.__injectedAt = document.timeline.currentTime; };
+    });
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(() => ({ list: window.__arrivals, at: window.__injectedAt }));
+    const next = r.list.filter(a => a.cls.includes(cls) && a.t >= r.at)[0];
+    if (!next || !next.cls.includes('tier-legendary')) fail(`${label}: the next icon after a forced legendary was ${next ? next.cls : 'none'}`);
+    else if (next.t - r.at > gap + 50) fail(`${label}: the legendary took ${(next.t - r.at).toFixed(0)} ms`);
+    return next ? Math.round(next.t - r.at) : -1;
+  };
+  await page.click('[data-view="floor"]');
+  await page.waitForTimeout(1000);
+  const belt = await watch('floor', 'belt-item', 'belt');
+  const legBelt = await forced('belt-item', 'belt');
+  // A new shelf find the sample did not draw: an unfound uncommon arrives as a new item only.
+  const fresh = await page.evaluate(() => {
+    const s = GW.game.s, it = GW.CONFIG.items.find(i => i.tier === 'uncommon' && !s.items[i.id] && !i.img);
+    if (!it) return null;
+    window.__arrivals = [];
+    window.__inject = ev => { ev.newItems.push(it); window.__injectedAt = document.timeline.currentTime; };
+    return it.id;
+  });
+  if (fresh) {
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(id => ({ list: window.__arrivals, at: window.__injectedAt, src: GW.CONFIG.items.find(i => i.id === id) }), fresh);
+    const next = r.list.filter(a => a.t >= r.at)[0];
+    if (!next || !next.cls.includes('tier-uncommon')) fail(`a new shelf find did not take the next spot (${next ? next.cls : 'none'})`);
+  }
+  await page.click('[data-view="machine"]');
+  await page.waitForTimeout(500);
+  const hatch = await watch('machine', 'pop-item', 'hatch');
+  const legHatch = await forced('pop-item', 'hatch');
+  // The gears were left alone on the Shop Floor and turn again the first frame The Machine shows.
+  await page.click('[data-view="floor"]');
+  const g0 = await page.evaluate(() => document.querySelector('#machine svg [transform^="rotate"]').getAttribute('transform'));
+  await page.waitForTimeout(600);
+  const g1 = await page.evaluate(() => document.querySelector('#machine svg [transform^="rotate"]').getAttribute('transform'));
+  if (g0 !== g1) fail('the gears were redrawn while out of sight');
+  await page.click('[data-view="machine"]');
+  await page.waitForTimeout(80);
+  const g2 = await page.evaluate(() => document.querySelector('#machine svg [transform^="rotate"]').getAttribute('transform'));
+  if (g2 === g1) fail('the gears did not turn when The Machine came back');
+  // A burst of flashes on one row flashes it once.
+  const flashes = await page.evaluate(async () => {
+    const id = Object.keys(GW.game.s.items).find(k => GW.game.s.items[k]);
+    const tile = document.querySelector('[data-item="' + id + '"]');
+    let n = 0;
+    // Count each change that turns the flash on: a record's new value is the next record's old value (or the class now).
+    const has = v => /(^| )flash( |$)/.test(v || '');
+    const mo = new MutationObserver(ms => ms.forEach((m, i) => { const now = i + 1 < ms.length ? ms[i + 1].oldValue : tile.className; if (!has(m.oldValue) && has(now)) n++; }));
+    mo.observe(tile, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    await new Promise(r => setTimeout(r, 600));
+    n = 0;
+    for (let i = 0; i < 6; i++) GW.ui.flashItem(id);
+    await new Promise(r => setTimeout(r, 50));
+    const burst = n;
+    await new Promise(r => setTimeout(r, GW.CONFIG.floor.shelfFlashSeconds * 1000 + 50));
+    GW.ui.flashItem(id);
+    await new Promise(r => setTimeout(r, 50));
+    mo.disconnect();
+    return { burst, later: n - burst };
+  });
+  if (flashes.burst !== 1 || flashes.later !== 1) fail(`six flashes at once flashed the row ${flashes.burst} times, one later ${flashes.later}`);
+  // The numbers, read while paused so nothing moves under them.
+  const numbers = async label => {
+    await page.click('#pauseBtn');
+    await page.waitForTimeout(400);
+    const bad = await page.evaluate(() => {
+      const s = GW.game.s, E = GW.econ, f = GW.util.fmt, out = [];
+      const eq = (what, got, want) => { if (got !== want) out.push(`${what}: shows "${got}", wants "${want}"`); };
+      eq('cogs', document.getElementById('cogs').textContent, f(s.cogs));
+      eq('per second', document.getElementById('cps').textContent, f(E.rates(s).total));
+      eq('items made', document.getElementById('itemsMade').textContent, f(s.itemsMade));
+      document.querySelectorAll('[data-shelf] details[open] .shelf-tile:not(.unknown)').forEach(t => !t.closest('[hidden]') && eq('shelf ' + t.dataset.item, t.querySelector('.tile-count').textContent, '×' + f(s.items[t.dataset.item])));
+      const found = GW.CONFIG.items.filter(i => s.items[i.id]).length;
+      document.querySelectorAll('[data-shelf] .shelf-foot').forEach(e => !e.closest('[hidden]') && eq('shelf foot', e.textContent, 'Found ' + found + ' of ' + GW.CONFIG.items.length));
+      if (!document.getElementById('shop').closest('[hidden]')) {
+        const rows = [...document.querySelectorAll('#shop .shop-row:not(.mega-row)')];
+        GW.CONFIG.producers.forEach(p => {
+          const row = rows.find(r => r.querySelector('.shop-name').textContent === p.name);
+          if (!row) return out.push('no shop row for ' + p.id);
+          eq(p.id + ' owned', row.querySelector('.shop-owned').textContent, 'Owned ' + s.producers[p.id]);
+          eq(p.id + ' cost', row.querySelector('.shop-cost').textContent, GW.CONFIG.currency.icon + ' ' + f(E.producerCost(s, p.id)));
+        });
+      }
+      return out;
+    });
+    bad.slice(0, 5).forEach(m => fail(`${label}: ${m}`));
+    await page.click('#pauseBtn');
+  };
+  await numbers('after item drops');
+  // A closed group's counts wait; the click that opens it shows them right, before the group opens.
+  const opened = await page.evaluate(() => {
+    const s = GW.game.s, f = GW.util.fmt, det = [...document.querySelectorAll('.shelf-col [data-shelf] details:not([open])')].find(d => !d.closest('[hidden]') && d.querySelector('.shelf-tile:not(.unknown)'));
+    if (!det) return null;
+    det.querySelector('summary').click();
+    const bad = [...det.querySelectorAll('.shelf-tile:not(.unknown)')].filter(t => t.querySelector('.tile-count').textContent !== '\u00D7' + f(s.items[t.dataset.item]));
+    return { group: det.dataset.group, open: det.open, bad: bad.length };
+  });
+  if (!opened) fail('no closed shelf group with found items to open');
+  else if (!opened.open || opened.bad) fail(`opening the ${opened.group} group showed ${opened.bad} wrong counts (open ${opened.open})`);
+  await page.waitForTimeout(300);
+  await numbers('with a group opened');
+  await page.locator('#shop .shop-row:not(.mega-row)').first().click();
+  await page.waitForTimeout(100);
+  await numbers('after a buy');
+  await page.click('[data-view="floor"]');
+  await page.waitForTimeout(300);
+  await numbers('after a view switch');
+  // A closed tab catches up the moment it opens.
+  await page.click('.tabs button[data-tab="stats"]');
+  await page.evaluate(() => { const s = GW.game.s; for (let i = 0; i < 3; i++) GW.econ.buy(s, 'producer', 'tiny'); });
+  await page.waitForTimeout(400);
+  const shopNow = await page.evaluate(() => { document.querySelector('.tabs button[data-tab="shop"]').click();
+    const row = [...document.querySelectorAll('#shop .shop-row')].find(r => r.querySelector('.shop-name').textContent === GW.CONFIG.producers[0].name);
+    return { shows: row.querySelector('.shop-owned').textContent, wants: 'Owned ' + GW.game.s.producers.tiny }; });
+  if (shopNow.shows !== shopNow.wants) fail(`the Shop tab opened showing "${shopNow.shows}", wants "${shopNow.wants}"`);
+  await page.click('#pauseBtn');
+  await page.waitForTimeout(300);
+  const stats = await page.evaluate(() => { document.querySelector('.tabs button[data-tab="stats"]').click();
+    const row = [...document.querySelectorAll('#stats tr')].find(r => r.cells[0] && r.cells[0].textContent === 'Items made');
+    return { shows: row && row.cells[1].textContent, wants: GW.util.fmt(GW.game.s.itemsMade) }; });
+  if (stats.shows !== stats.wants) fail(`the Stats tab opened showing items made "${stats.shows}", wants "${stats.wants}"`);
+  await page.click('#pauseBtn');
+  await page.click('.tabs button[data-tab="shop"]');
+  await page.waitForTimeout(400);
+  await numbers('back on the Shop tab');
+  await ctx.close();
+  // On a phone the shelf is a tab: closed, it waits; the tap that opens it shows the right group counts and footer.
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const pp = await pctx.newPage();
+  pp.on('pageerror', e => fail(`phone page error: ${e.message}`));
+  await pp.goto(URL);
+  await pp.waitForTimeout(500);
+  await pp.evaluate(() => { const s = GW.game.s; s.cogs = 1e15; s.cogsSeen = 1e15;
+    GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; });
+    GW.CONFIG.producers.forEach(p => { for (let i = 0; i < 120; i++) GW.econ.buy(s, 'producer', p.id); }); });
+  await pp.waitForTimeout(2000);
+  const tab = await pp.evaluate(() => {
+    document.querySelector('.tabs button[data-tab="shelf"]').click();
+    const s = GW.game.s, box = document.querySelector('[data-tabpanel="shelf"] [data-shelf]'), out = [];
+    const found = GW.CONFIG.items.filter(i => s.items[i.id]).length;
+    if (box.closest('[hidden]')) out.push('the shelf tab did not open');
+    const foot = box.querySelector('.shelf-foot').textContent;
+    if (foot !== 'Found ' + found + ' of ' + GW.CONFIG.items.length) out.push('footer "' + foot + '" with ' + found + ' found');
+    box.querySelectorAll('details').forEach(d => {
+      const items = GW.CONFIG.items.filter(i => i.group === d.dataset.group), have = items.filter(i => s.items[i.id]).length;
+      const got = d.querySelector('.shelf-gcount').textContent;
+      if (got !== have + ' / ' + items.length) out.push(d.dataset.group + ' shows "' + got + '", wants ' + have + ' / ' + items.length);
+    });
+    return { out, found };
+  });
+  tab.out.slice(0, 5).forEach(m => fail('phone shelf tab: ' + m));
+  if (tab.found < 10) fail(`phone: only ${tab.found} items found, the check wants a busy shelf`);
+  await pctx.close();
+  console.log(`factory: ${rate.toFixed(0)} items/s; belt ${belt.n} icons in 5 s (closest ${belt.min.toFixed(0)} ms), hatch ${hatch.n} (closest ${hatch.min.toFixed(0)} ms); `
+    + `a forced legendary came next (${legBelt} ms belt, ${legHatch} ms hatch)${fresh ? ', a new find too' : ''}; one flash per burst; numbers right after drops, a group opening (${opened && opened.group}), a buy, a view and tab switch; the phone's Shelf tab right as it opens (${tab.found} found)`);
+}
+
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines engineer pressure boiler live perf) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// tabs sideways lines engineer pressure boiler live perf factory) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
 // every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
 // basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -4914,6 +5119,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('boiler')) passes.push(['boiler taps', boilerCheck]);
   if (want('live')) passes.push(['shipping live', liveCheck]);
   if (want('perf')) passes.push(['perf recorder', perfCheck]);
+  if (want('factory')) passes.push(['factory line', factoryCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

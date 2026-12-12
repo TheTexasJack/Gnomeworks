@@ -69,3 +69,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.124](v0.2.0-draft.124.md) (2026-12-11): the hats no longer show the inside of the brim (Nathan's GIMP fix).
 - [v0.2.0-draft.127](v0.2.0-draft.127.md) (2026-12-11): a smoother Shop Floor: the belt and dragged clones (P3.5).
 - [v0.2.0-draft.128](v0.2.0-draft.128.md) (2026-12-11): tidier supply tile labels in the Shipping room.
+- [v0.2.0-draft.129](v0.2.0-draft.129.md) (2026-12-11): the belt runs like a factory line, rares first, and the game runs lighter (P3.6).

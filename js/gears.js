@@ -110,7 +110,8 @@ GW.gears = (function () {
   }
 
   function setRot(g) {
-    g.rot.setAttribute('transform', 'rotate(' + (deg(g.angle) - g.phase).toFixed(2) + ')');
+    var t = 'rotate(' + (deg(g.angle) - g.phase).toFixed(2) + ')';
+    if (g.shown !== t) { g.shown = t; g.rot.setAttribute('transform', t); }   // written only on change (P3.6)
   }
 
   // bigDeg is the display angle of the big gear in degrees.

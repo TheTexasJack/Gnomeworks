@@ -61,9 +61,10 @@ GW.mega = (function () {
     var cost = row.querySelector('.shop-cost'), own = row.querySelector('.shop-owned'), desc = row.querySelector('.mega-desc');
     var fill = row.querySelector('.shop-meter i'), badge = row.querySelector('.food-badge');
     var m = s.mega;
-    badge.hidden = !m.owned;
-    badge.textContent = '🍖' + m.food;
-    row.classList.remove('cant', 'ready', 'done');
+    var T = GW.ui.setText;   // writes only on change (P3.6)
+    GW.ui.setHidden(badge, !m.owned);
+    T(badge, '🍖' + m.food);
+    row.classList.remove('done');
     if (!m.owned) {
       var rq = reqs(s), allOk = rq.every(function (r) { return r.ok; });
       var html = 'Eats escaped clones and wild magic for you.<br>' + rq.map(function (r) {
@@ -74,20 +75,21 @@ GW.mega = (function () {
         html += '<br><span class="req">' + (cps > 0 ? 'Ready in about ' + U.fmtTime((M.cost - s.cogs) / cps) : 'Need more gnomes') + '</span>';
       }
       if (desc.innerHTML !== html) desc.innerHTML = html;
-      cost.textContent = C.currency.icon + ' ' + U.fmt(M.cost);
-      own.textContent = '';
+      T(cost, C.currency.icon + ' ' + U.fmt(M.cost));
+      T(own, '');
       var can = allOk && s.cogs >= M.cost;
-      row.classList.add(can ? 'ready' : 'cant');
-      fill.style.width = Math.min(100, s.cogs / M.cost * 100).toFixed(1) + '%';
+      row.classList.toggle('ready', can); row.classList.toggle('cant', !can);
+      GW.ui.setStyle(fill, 'width', Math.min(100, s.cogs / M.cost * 100).toFixed(1) + '%');
       return;
     }
     var wait = huntReadyIn(s), full = m.food >= M.maxFood;
     var d = 'Food ' + m.food + ' of ' + M.maxFood + '.  He spends it on events by himself.' + (hintsOn() && !full && wait <= 0 ? '  Tap here to go hunting.' : '');
     if (desc.textContent !== d) desc.textContent = d;
-    cost.textContent = full ? 'Stuffed' : wait > 0 ? 'Hunt in ' + U.fmtTime(wait) : '🏹 Go hunting!';
-    own.textContent = 'Owned';
-    row.classList.add(!full && wait <= 0 ? 'ready' : 'cant');
-    fill.style.width = full ? '100%' : (100 - Math.min(100, wait / M.huntCooldownSeconds * 100)).toFixed(1) + '%';
+    T(cost, full ? 'Stuffed' : wait > 0 ? 'Hunt in ' + U.fmtTime(wait) : '🏹 Go hunting!');
+    T(own, 'Owned');
+    var go = !full && wait <= 0;
+    row.classList.toggle('ready', go); row.classList.toggle('cant', !go);
+    GW.ui.setStyle(fill, 'width', full ? '100%' : (100 - Math.min(100, wait / M.huntCooldownSeconds * 100)).toFixed(1) + '%');
   }
 
   // ---------- poses on the Shop Floor ----------
