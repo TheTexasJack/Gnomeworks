@@ -1,0 +1,449 @@
+{
+  "about": "Gnomeworks perf recording.  Times are in milliseconds (ms) unless the name says otherwise.  No save data is included.",
+  "version": "0.2.0-draft.126",
+  "recorded": "2026-12-12T02:12:25.812Z",
+  "seconds": 15,
+  "frames": {
+    "about": "Each gap is the time between two screen updates (requestAnimationFrame).  At 60 fps a smooth gap is about 16.7 ms.  A dropped frame is a gap longer than 1.5 or 3 times the median gap.",
+    "count": 795,
+    "averageFps": 53.07,
+    "medianGapMs": 16.34,
+    "p95GapMs": 41.72,
+    "worstGapMs": 67.34,
+    "over1_5xMedian": 253,
+    "over3xMedian": 14
+  },
+  "gameWork": {
+    "about": "Time spent inside the game's own main loop (frame in js/main.js) each screen update.  The browser's own layout and painting come after and are not counted here.",
+    "frames": 796,
+    "medianMs": 1,
+    "p95Ms": 5,
+    "worstMs": 15
+  },
+  "longTasks": {
+    "about": "Main thread tasks of 50 ms or more.",
+    "supported": false,
+    "note": "not supported"
+  },
+  "pointer": {
+    "about": "Mouse or finger movement events (pointermove) anywhere on the page.  \"Held\" means while a clone is being dragged.  Coalesced counts the movements the browser bundled into those events.",
+    "eventsPerSecond": 25.66,
+    "medianGapMs": 22,
+    "coalescedPerSecond": 89.13,
+    "held": {
+      "seconds": 1.98,
+      "events": 76,
+      "eventsPerSecond": 38.37,
+      "medianGapMs": 18
+    }
+  },
+  "timeline": {
+    "about": "One line per second: screen updates in that second, the worst gap, pointer events, and whether a clone was held.",
+    "perSecond": [
+      {
+        "second": 0,
+        "frames": 70,
+        "worstGapMs": 36.66,
+        "pointerEvents": 16,
+        "cloneHeld": false
+      },
+      {
+        "second": 1,
+        "frames": 53,
+        "worstGapMs": 45.9,
+        "pointerEvents": 27,
+        "cloneHeld": false
+      },
+      {
+        "second": 2,
+        "frames": 51,
+        "worstGapMs": 45.9,
+        "pointerEvents": 29,
+        "cloneHeld": false
+      },
+      {
+        "second": 3,
+        "frames": 62,
+        "worstGapMs": 50.06,
+        "pointerEvents": 25,
+        "cloneHeld": false
+      },
+      {
+        "second": 4,
+        "frames": 58,
+        "worstGapMs": 45.64,
+        "pointerEvents": 2,
+        "cloneHeld": false
+      },
+      {
+        "second": 5,
+        "frames": 51,
+        "worstGapMs": 63.22,
+        "pointerEvents": 29,
+        "cloneHeld": false
+      },
+      {
+        "second": 6,
+        "frames": 48,
+        "worstGapMs": 45.8,
+        "pointerEvents": 21,
+        "cloneHeld": false
+      },
+      {
+        "second": 7,
+        "frames": 54,
+        "worstGapMs": 41.72,
+        "pointerEvents": 31,
+        "cloneHeld": false
+      },
+      {
+        "second": 8,
+        "frames": 54,
+        "worstGapMs": 46.72,
+        "pointerEvents": 20,
+        "cloneHeld": false
+      },
+      {
+        "second": 9,
+        "frames": 49,
+        "worstGapMs": 67.34,
+        "pointerEvents": 26,
+        "cloneHeld": false
+      },
+      {
+        "second": 10,
+        "frames": 50,
+        "worstGapMs": 53.92,
+        "pointerEvents": 31,
+        "cloneHeld": false
+      },
+      {
+        "second": 11,
+        "frames": 56,
+        "worstGapMs": 55.06,
+        "pointerEvents": 42,
+        "cloneHeld": true
+      },
+      {
+        "second": 12,
+        "frames": 49,
+        "worstGapMs": 45.88,
+        "pointerEvents": 23,
+        "cloneHeld": true
+      },
+      {
+        "second": 13,
+        "frames": 45,
+        "worstGapMs": 54.16,
+        "pointerEvents": 31,
+        "cloneHeld": false
+      },
+      {
+        "second": 14,
+        "frames": 45,
+        "worstGapMs": 62.16,
+        "pointerEvents": 32,
+        "cloneHeld": true
+      }
+    ]
+  },
+  "scene": {
+    "about": "Sampled once a second: the view, belt items and clones on screen, gnomes owned by type, and the number of page elements.",
+    "samples": [
+      {
+        "second": 0,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 0,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2789
+      },
+      {
+        "second": 1,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 0,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2789
+      },
+      {
+        "second": 2,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 0,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2787
+      },
+      {
+        "second": 3,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 0,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2786
+      },
+      {
+        "second": 4,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 0,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2787
+      },
+      {
+        "second": 5,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2803
+      },
+      {
+        "second": 6,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2804
+      },
+      {
+        "second": 7,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2803
+      },
+      {
+        "second": 8,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2805
+      },
+      {
+        "second": 9,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2807
+      },
+      {
+        "second": 10,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2809
+      },
+      {
+        "second": 11,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2812
+      },
+      {
+        "second": 12,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": true,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2810
+      },
+      {
+        "second": 13,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 4,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2812
+      },
+      {
+        "second": 14,
+        "view": "floor",
+        "paused": false,
+        "beltItems": 18,
+        "clones": 3,
+        "cloneHeld": false,
+        "gnomesOwned": {
+          "tiny": 178,
+          "tinier": 152,
+          "warrior": 135,
+          "cloner": 117,
+          "matryoshka": 99,
+          "wizard": 92,
+          "engineer": 77
+        },
+        "domElements": 2806
+      }
+    ]
+  },
+  "settings": {
+    "calmMotion": false,
+    "calmSwitch": false,
+    "deviceAsksReducedMotion": false,
+    "theme": "auto",
+    "night": true,
+    "chatter": true
+  },
+  "device": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "viewport": {
+      "width": 1920,
+      "height": 895
+    },
+    "devicePixelRatio": 1,
+    "refreshEstimateHz": 75.76,
+    "refreshEstimateNote": "From the median gap in the first second (the pointer moved, so all frames).",
+    "hardwareConcurrency": 32,
+    "gameVersion": "0.2.0-draft.126"
+  }
+}
