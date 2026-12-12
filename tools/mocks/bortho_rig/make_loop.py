@@ -4,7 +4,7 @@ import sys, os, subprocess
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import anim
 from PIL import Image
-VERSION = 'v0.1'
+VERSION = 'v0.2'
 out = sys.argv[1] if len(sys.argv) > 1 else 'tools/out'
 frames = [anim.render(i) for i in range(anim.N)]
 box = None

@@ -12,9 +12,9 @@ def frame(i):
     p = dict(REST)
     buzz = lambda k: ((3, -2) if k % 2 == 0 else (-3, 1))
     # 1. the key winds in four quarter-turn clicks, a shudder on each (0.3 to 1.1 s)
-    clicks = [0.3, 0.5, 0.7, 0.9]
+    clicks = [0.3, 0.5, 0.7, 0.9]   # four clicks: 45, 90, 135, 180 (which looks like 0)
     done = sum(1 for c in clicks if t >= c)
-    p['key_turn'] = done * 90
+    p['key_turn'] = done * 45   # each click is a quarter of the 180 cycle: 0, 45, 90, 135, then 0 again
     if any(abs(t - c) < 0.05 for c in clicks):
         p['shudder'] = buzz(i)
     # 2. the cog pops into his hand and goes up in ticks, one joint at a time (1.1 to 1.7 s)

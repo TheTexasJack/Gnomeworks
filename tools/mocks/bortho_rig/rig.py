@@ -121,25 +121,56 @@ def reach_stretch(shoulder, target, up, fo, bend=0.88):
     d = math.hypot(target[0] - shoulder[0], target[1] - shoulder[1])
     return max(0.0, d / bend - length(up) - length(fo))
 
+def _key_measure(img):
+    import numpy as np
+    a = np.array(img)[:, :, 3] > 100
+    ys, xs = np.where(a); x0, x1 = xs.min(), xs.max()
+    xm = int(x0 + 0.82 * (x1 - x0)); col = np.where(a[:, xm])[0]
+    th = col.max() - col.min(); axis = (col.max() + col.min()) / 2
+    for x in range(xm, x0, -1):
+        c = np.where(a[:, x])[0]
+        if len(c) and c.max() - c.min() > 1.5 * th:
+            return th, axis, x
+    return th, axis, xm
+
+def _key_views():
+    """The key turning about its shaft, in four views (Nathan, 2026-12-11: the turn cycles through about 170
+    degrees; the bow is symmetric, so 180 looks like 0 and the screw on the back never shows):
+    0 = Sheet 1's key; 45 = Mara's half turn; 90 = edge-on, the top view of her rotation sheet (the nub on top);
+    135 = her flipped view with the stray nub removed by Claudia (key_135_fixed.png).  Each is scaled so the shaft
+    is as thick as Sheet 1's, and cropped to the bow, the collar and a stub of shaft past the collar."""
+    srcs = {0: KEY, 45: Image.open(HERE + '/parts/key_045.png').convert('RGBA'),
+            90: Image.open(HERE + '/parts/key_sheet_mara.png').convert('RGBA').crop((67, 117, 1182, 319)),
+            135: Image.open(HERE + '/parts/key_135_fixed.png').convert('RGBA')}
+    th0, ax0, cr0 = _key_measure(KEY)
+    stub = 124                       # px of shaft shown past the collar, in Sheet 1's pixels
+    views = {}
+    for deg, im in srcs.items():
+        im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox())
+        th, ax, cr = _key_measure(im)
+        s = th0 / th * 0.95
+        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        ax, cr = ax * s, cr * s
+        end = round(cr + stub * 0.95)
+        views[deg] = (im.crop((0, 0, end, im.height)), (end, ax))
+    return views
+KEY_VIEWS = _key_views()
+
 def key_image(turn):
-    """The key seen from his side: only the bow, the collar and a stub of shaft show.  turn is degrees about the
-    shaft; the bow squashes as it turns edge-on (never below 12% so it never vanishes)."""
-    k = KEY.crop((0, 0, round(KEY.width * 0.72), KEY.height))
-    k = k.resize((round(k.width * 0.95), round(k.height * 0.95)), Image.LANCZOS)
-    sy = max(0.12, abs(math.cos(math.radians(turn))))
-    if sy < 0.999:
-        k = k.resize((k.width, max(2, round(k.height * sy))), Image.LANCZOS)
-    return k
+    """The key seen from his side at a turn in degrees: the nearest of the four views (turn mod 180).
+    Returns the picture and its anchor (the stub's end on the shaft's axis), which sits in his socket."""
+    deg = (round((turn % 180) / 45) * 45) % 180
+    return KEY_VIEWS[deg]
 
 def render(pose):
     """pose keys: near (3 angles) or near_target, far (3 angles) or far_target, near_hand, far_hand ('open'|'grip'),
     key_turn, cog (x, y) in body pixels or None, cog_angle, lit, puff (0..1), shudder (dx, dy) body pixels."""
     ch = round(CAB_SCALE * H)
     cab = CAB.resize((round(CAB.width * ch / CAB.height), ch), Image.LANCZOS)
-    W, HT = round(H * 2.0), ch + 300
+    W, HT = round(H * 2.0) + 200, ch + 300
     img = Image.new('RGBA', (W, HT), (0, 0, 0, 0))
     floor = HT - 20
-    bx, by = 260, floor - H
+    bx, by = 460, floor - H
     sx, sy = pose.get('shudder', (0, 0))
     cx = bx + round(H * CAB_X)
     img.alpha_composite(cab, (cx, floor - ch))
@@ -155,9 +186,9 @@ def render(pose):
         fang, fs = pose['far'], pose.get('far_stretch', 0)
     joints['far'] = draw_arm(img, O(FAR_SHOULDER), ['up_l', 'fo_l', fh], fang, fs)
     # the key in his socket, behind the body
-    k = key_image(pose.get('key_turn', 0))
+    k, (ex, ey) = key_image(pose.get('key_turn', 0))
     ks = O(KEY_SOCKET)
-    img.alpha_composite(k, (round(ks[0] + 25 - k.width), round(ks[1] - k.height / 2)))
+    img.alpha_composite(k, (round(ks[0] + 25 - ex), round(ks[1] - ey)))
     img.alpha_composite(BODY_LIT if pose.get('lit') else BODY, O((0, 0)))
     # the cog (in front of the body and the far hand, behind the near hand)
     if pose.get('cog') is not None:
