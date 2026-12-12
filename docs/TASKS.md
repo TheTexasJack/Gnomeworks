@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.126 (P3.4, the perf recorder, debug only; before it draft.125, P3.3, the boiler taps under Calm motion, and draft.124, the hat lip fix).  Next: the four producers' beat sheets (HANDOFF, "Tomorrow").  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.127 (P3.5, a smoother Shop Floor; before it draft.126, P3.4, the perf recorder, debug only, and draft.125, P3.3, the boiler taps under Calm motion, and draft.124, the hat lip fix).  Next: the four producers' beat sheets (HANDOFF, "Tomorrow").  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -48,9 +48,13 @@ Last updated 2026-12-11, at v0.2.0-draft.126 (P3.4, the perf recorder, debug onl
     - [x] Claudia's review of P3.3 (passes, 2026-12-11).  Nathan's Android test with reduced motion (2026-12-11): "it works great!"
     - [x] Work order P3.4 (`docs/requests/2026-12-11-p3-4-perf-recorder.md`): a debug-only perf recorder that downloads a JSON file, for the jerky clone drag and belt icons on desktop (Nathan, 2026-12-11).  Approved by Nathan 2026-12-11 ("approve").  Built by Claude Code (draft.126, 2026-12-11).
     - [x] Claudia's review of P3.4 (passes, 2026-12-11).  Next: Nathan records on his desktop, then P3.5, the fix.
-    - [ ] Small, debug only (Nathan, 2026-12-11): toasts and pop-ups sit behind the debug bar ("I'm not too worried about it now, bot something to note.").  Screenshot: `docs/art-style/references/bug-debug-bar-covers-toast-2026-12-11.png`.  Fold into P3.5.
-    - [ ] Watch: `boxes` failed once in a parallel full run during P3.4 and passed alone and on the rerun (a timing flake).
-    - [ ] Nathan records on his desktop browser with `?debug=1` (the Shop Floor, a full crew, dragging a clone) and sends the file to Claudia.  Then P3.5, the fix, from his numbers.
+    - [x] Small, debug only (Nathan, 2026-12-11): toasts and pop-ups sit behind the debug bar ("I'm not too worried about it now, bot something to note.").  Screenshot: `docs/art-style/references/bug-debug-bar-covers-toast-2026-12-11.png`.  Fixed in P3.5 (draft.127): with `?debug=1` the toast sits above the bar.
+    - [ ] Watch: `boxes` failed in a parallel full run during P3.4 and again during P3.5 ("an old save's rows load with box types ["plain"]"), passing alone both times (a timing flake in the check that reloads a second page after 400 ms).  Worth a housekeeping fix.
+    - [x] Nathan records on his desktop browser with `?debug=1` (the Shop Floor, a full crew, dragging a clone) and sends the file to Claudia.  Then P3.5, the fix, from his numbers.  Three recordings, 2026-12-11, in `docs/perf/`.
+    - [x] Work order P3.5 (`docs/requests/2026-12-11-p3-5-smooth-floor.md`): the belt items, the belt texture, a dragged clone, and the clone glows move on transform and opacity; the toast above the debug bar.  Approved by Nathan 2026-12-11 ("approve").  Built by Claude Code (draft.127, 2026-12-11).
+    - [ ] Claudia's review of P3.5.
+    - [ ] Nathan records again on his Firefox (`?debug=1`, the Shop Floor, a full crew, a clone dragged, and just watching) and sends the files, to compare with `docs/perf/2026-12-11-nathan-*.json`.
+    - [ ] Next suspect if hitches remain (Claude Code, P3.5 Result, not approved): the item shelf's counts, the shop's costs, and the cog counters are rewritten every frame even on the Shop Floor (about 820 `tile-count` text changes a second with a full crew), so the page lays out every frame.  Writing only when the text changes is the likely fix.  The station pictures' drop-shadows (step 7) come after that.
     - [ ] A tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).  Venting takes 14 of 30 Steamy! hits or 18 of 30 Hiss! hits; `goodDrop` is the number to move if it feels stingy.
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
     - [ ] After 1.0: the sound band (Nathan, 2026-12-11: "slate a sound "band" fix for after 1").  Structured floor sounds in place of the random chatter budget; the Engineer's hiss is rarely heard until then (DESIGNS.md, "The sound band").

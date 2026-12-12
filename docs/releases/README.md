@@ -67,3 +67,4 @@ For Gnomeworks: the project name is **Gnomeworks**, and the version is `GW.VERSI
 - [v0.2.0-draft.122](v0.2.0-draft.122.md) (2026-12-11): the Shipping room opens for everyone (`?ship=1` retired, so How to update returns); Pressure Spike every 5 to 7 minutes with no taps, the whistle, the words above the crew, Music volume (P3.1).  Combined with draft.121's note at Nathan's request (2026-12-11), so this is the one to post for both.
 - [v0.2.0-draft.123](v0.2.0-draft.123.md) (2026-12-11): nothing to post (a secret, Nathan).
 - [v0.2.0-draft.124](v0.2.0-draft.124.md) (2026-12-11): the hats no longer show the inside of the brim (Nathan's GIMP fix).
+- [v0.2.0-draft.127](v0.2.0-draft.127.md) (2026-12-11): a smoother Shop Floor: the belt and dragged clones (P3.5).

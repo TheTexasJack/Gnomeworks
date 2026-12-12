@@ -366,10 +366,11 @@ GW.ui = (function () {
     var belt = el('div', 'belt');
     belt.style.left = L.belt.left + '%'; belt.style.width = L.belt.width + '%';
     belt.style.top = L.belt.top + '%'; belt.style.height = L.belt.height + '%';
+    belt.appendChild(el('div', 'belt-strip'));   // the texture, sliding on transform (P3.5)
     floor.appendChild(belt);
     floor.style.setProperty('--ride-top', L.belt.ride + '%');
     floor.style.setProperty('--ride-from', L.belt.left + '%');
-    floor.style.setProperty('--ride-to', (L.belt.left + L.belt.width) + '%');
+    floor.style.setProperty('--ride-dist', L.belt.width + 'cqw');   // the ride on transform: the floor is the size container (P3.5)
     L.slots.forEach(function (xy) {
       var st = el('div', 'station'); st.style.left = xy[0] + '%'; st.style.bottom = (100 - xy[1]) + '%';
       var plate = el('div', 'plate', '???'); plate.style.left = xy[0] + '%'; plate.style.top = (xy[1] + L.plateDrop) + '%';

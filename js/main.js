@@ -654,5 +654,10 @@ window.GW = window.GW || {};
     bar.appendChild(pf);
     bar.appendChild(U.el('span', '', 'DEBUG'));
     document.body.appendChild(bar);
+    // Toasts sit above the bar (P3.5): --debug-bar-h is how far the bar's top is from the bottom of the window.
+    var barLift = function () { document.documentElement.style.setProperty('--debug-bar-h', Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + 'px'); };
+    barLift();
+    if (window.ResizeObserver) new ResizeObserver(barLift).observe(bar);
+    window.addEventListener('resize', barLift);
   }
 })();

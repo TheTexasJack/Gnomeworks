@@ -1,6 +1,6 @@
 # Work order: P3.5, a smoother Shop Floor (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-11, from Nathan's three perf recordings.  **Approved by:** Nathan, 2026-12-11 ("approve").
 **Model:** Opus 5.5
 
@@ -56,5 +56,57 @@ The game's own code is about 1 ms a frame, so the lost frames are the browser's 
 - The Result has before and after recordings.
 
 ## Result (filled in by Claude Code)
+
+Built 2026-12-11 as **v0.2.0-draft.127**, 20:17 to 20:37 (about 20 minutes, one full smoke run included).
+
+**What was built (Do 2 to 6):**
+
+- **Belt items** (`css/style.css`, `js/ui.js`): each item sits at the belt's left end (`left: var(--ride-from)`, as before) and `@keyframes ride` slides it from `translateX(0)` to `translateX(var(--ride-dist))`, with the `translate(-50%, -85%)` offset kept in the same transform.  `buildFloor` sets `--ride-dist` to the belt's width in `cqw` (the floor is the size container) and no longer sets the unused `--ride-to`.  Same 6 s, same fades (0 to 6%, 90 to 100%), same pause rule.
+- **Belt texture:** `.belt` now clips (`overflow: hidden`) a new `.belt-strip`, the same repeating gradient on a strip one tile (3.6cqw) wider than the belt, starting one tile left of it so the pattern lines up as before; `@keyframes belt` slides it `translateX(0)` to `translateX(3.6cqw)` every 1.1 s.  `body.paused .belt-strip` pauses it.
+- **A dragged clone** (`js/clones.js`): the grab places him with `left` and `top` as before and measures the drop spot once (`dropSpot()`).  Each `pointermove` stores the latest position and asks for one `requestAnimationFrame`; that frame sets `transform: translate(<dx>px, <dy>px) translate(-50%, -6%)` from where the grab began and checks the vat against the stored drop spot (`overSpot`), calling `markVat` only when the answer changes.  Before, every `pointermove` wrote `left` and `top` and measured the floor, the vat, and a clone (three forced layouts per event).  On release the transform is cleared, his spot is written back to `left` and `top` from the release point (from the last move on a `pointercancel`, which may carry no position), and a style flush settles that spot before the release styles, so the sploosh's shrink starts where it did.  The vat check on release, the sploosh, the drop, and the fall are the same code as before.  `.clone.held` has `will-change: transform`.
+- **The glows:** the arrow is two copies of its SVG: `.arrow-rest` carries the old resting glow, `.arrow-hot` (on top) the old held glow, each filter set once.  `#floor.dragging-clone` swaps them by opacity (before, holding a clone changed the filter).  The ready vat gets `.vat-glow`, a copy of its picture with the old green glow (made the first time by `markVat`, kept on the vat's current picture), over the plain picture; `.vat-ready` shows it and hides the plain one by opacity.  The old rule replaced the station's dark drop-shadow with the green glow on the ready vat, and this keeps that look.  The arrow's bob is still `transform`.  There is no glow pulse in the game to move to opacity: the glows switch on and off, and now they do it by opacity only.
+- **The toast above the debug bar** (`js/main.js`, `css/style.css`): with `?debug=1`, `--debug-bar-h` is set to the bar's top from the window's bottom (a `ResizeObserver` on the bar and window resize), and `#toast`'s `bottom` is `calc(18px + var(--debug-bar-h, 0px))`.  Without `?debug=1` the variable is unset and the toast is where it was.  At 1400 x 900 the toast's bottom is now 18 px above the bar (it overlapped it by 16 px); at 390 x 844, where the bar wraps to several rows, 18 px above it (it overlapped it by 88 px).  The pop-ups that cover the screen (the Pressure Spike stage, the map viewer, the tutorial pages) were already above the bar.  The Megagnome's hunt (z-index 50) still sits under the bar's corner, as before; it is debug only and I left it, so the bar's buttons stay reachable during a hunt.
+
+**Smoke checks (Do 9),** a Playwright script on both builds, before and after, at 1400 x 900 and 390 x 844, Night:
+
+| Check | Before (draft.126) | After (draft.127) |
+| --- | --- | --- |
+| A belt item's center, share of the belt, at 0, 3, and 6 s | 0, 0.50, 1.00 (wide); 0, 0.49, 0.99 (phone) | 0, 0.49, 0.99 (wide); 0, 0.49, 1.00 (phone) |
+| Opacity at 0, 0.5 to 5 s, 6 s | 0, 1, 0 | 0, 1, 0 |
+| Paused for 0.7 s: item and texture move | 0 px, no change | 0 px, no change |
+| A clone dragged over the arrow: vat ready, the arrow and vat glow | yes | yes, the same clone spot to the pixel (418 px wide, 546 px phone) |
+| Released there: splooshed and caught (toast) | 1 | 1 |
+| Released elsewhere: falls and carries on, no leftover transform | yes | yes |
+| Toast clear of the debug bar | no | yes |
+
+Screenshots of the floor with a clone held over the vat, before and after, match by eye on both layouts (the arrow's held glow, the vat's glow, the belt); the pixel differences are the live floor itself (the gnomes' poses, the random belt items, where the clones wander).  Calm motion keeps its own rules: `.clone.calm` and `html.calm .clone-arrow` are untouched, and there is no Calm rule for the belt, before or after.
+
+**Before and after recordings (Do 8),** headless Chromium from Playwright on Beast, as in P3.4's sample: 1920 x 895 (Nathan's size), Night, 120 of every gnome type (2,600 page elements), the Shop Floor, a Clone Attack on, a clone dragged for about 13 of the 15 s.  Beside the recorder's file, Chromium's own counters over the same window:
+
+| | Before (draft.126) | After (draft.127) |
+| --- | --- | --- |
+| Frames, fps, worst gap | 899, 60, 16.8 ms | 899, 60, 16.8 ms |
+| Frames over 1.5x the median | 0 | 0 |
+| The game's own work (median, worst) | 0.2 ms, 2.2 ms | 0.2 ms, 2.2 ms |
+| Layouts in the 15 s | 1,844 | 1,271 (31% fewer) |
+| Style recalculations | 3,222 | 2,587 (20% fewer) |
+| Layout time | 383 ms | 320 ms |
+
+**What the numbers can and cannot show:** headless Chromium paces frames on its own clock and paints nothing to a screen (Beast's display is not open to the `gwcode` user, so a headed run failed: "Missing X server"), so frames stay at 60 before and after.  The layout counts are real: the drag no longer lays the page out on every pointer event.  Nathan's Firefox recording is the real test (Do 8: he records again).  **One more finding for later (not approved, not built):** with the floor just watched and no clones, the page still lays out about 81 times a second before and after this change, because the game rewrites text every frame even on the Shop Floor: in 5 s with a full crew, 4,104 changes to the item shelf's counts (`tile-count`), 836 to the shop's costs, 418 to the shelf's group counts, 300 each to the cog, per-second, and items-made counters, and 1,200 `transform` writes to The Machine's gear SVG while it is out of sight.  Writing only when the text changes, and not animating the hidden gear, is the likely next fix if Nathan's recording still shows hitches.
+
+**Station drop-shadows (Do 7, report only, nothing changed):** 29 of the 30 station pictures with a full crew carry `filter: drop-shadow(0 .8cqh .7cqh ...)` (20 visible at once; the rest are the hidden action frames).  In Chromium a still picture's shadow is drawn once and kept, so I expect it costs little there; each act swap (`.part.act`, about 10 a second with a full crew) redraws that station's shadow.  Firefox on Linux draws filters on the graphics card each frame its area changes, so it may cost more there; I cannot measure Firefox on Beast.  My guess is it is the smaller cost next to the every-frame layout above.  Baking the shadows into the art would remove it, and that waits for Nathan's call.
+
+**Smoke test:** the full run (479 s) passed everything except `boxes` on desktop, "an old save's rows load with box types ["plain"]", the same flake as in P3.4's first run.  It passed alone (`ONLY=boxes`, 166 s).  That is twice now in a parallel full run, each time passing alone; it looks like a timing race in the check that reloads a second page after 400 ms, and it is worth a housekeeping fix.
+
+**Release note:** `docs/releases/v0.2.0-draft.127.md` (337 characters):
+
+```
+**Gnomeworks v0.2.0-draft.127** (2026-12-11)
+The Shop Floor runs smoother on desktop, with the same look and speeds.
+
+**Fixed**
+- Conveyor items glide across the belt, and the belt itself scrolls more smoothly.
+- A clone you drag in a Clone Attack follows your mouse or finger closely.  Thanks, Nathan, for the report and the recordings.
+```
 
 ## Review (Claudia)

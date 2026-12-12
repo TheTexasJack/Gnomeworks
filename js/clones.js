@@ -66,7 +66,9 @@ GW.clones = (function () {
       wanderEnds: performance.now() + (K.wanderSeconds + i * 0.8) * 1000, target: null, held: false, done: false,
       item: null, stolen: 0, grabPause: 0 };
     place(c);
-    // Drag to the vat.  Real pointers only.
+    // Drag to the vat.  Real pointers only.  While held the clone follows the pointer on transform, at most once a
+    // frame (the latest pointer wins), and the vat check uses the drop spot measured at the grab (P3.5); on release
+    // his final spot is written back to left and top as before.
     el.addEventListener('pointerdown', function (e) {
       e.stopPropagation();
       if (!e.isTrusted || c.done || !active || active.s.paused) return;
@@ -77,16 +79,27 @@ GW.clones = (function () {
       hint(true);
       placeArrow();
       moveTo(c, e);
+      c.drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, raf: 0, spot: dropSpot(), over: false };
     });
-    el.addEventListener('pointermove', function (e) { if (c.held) { moveTo(c, e); markVat(overVat(e)); } });
+    el.addEventListener('pointermove', function (e) {
+      if (!c.held || !c.drag) return;
+      c.drag.x = e.clientX; c.drag.y = e.clientY;
+      if (!c.drag.raf) c.drag.raf = requestAnimationFrame(function () { follow(c); });
+    });
     var up = function (e) {
       if (!c.held) return;
+      // the release spot: the pointer's, or on a cancel (which may carry no position) the last place it moved to
+      var at = e.type === 'pointercancel' && c.drag ? { clientX: c.drag.x, clientY: c.drag.y } : e;
+      if (c.drag) { cancelAnimationFrame(c.drag.raf); c.drag = null; }
+      c.el.style.transform = '';
+      moveTo(c, at);
+      void c.el.offsetWidth;   // settle his held spot on left and top before the release styles (the sploosh starts from it)
       c.held = false; el.classList.remove('held');
       document.getElementById('floor').classList.remove('dragging');
       markVat(false);
       document.getElementById('floor').classList.remove('dragging-clone');
       hint(false);
-      if (overVat(e)) sploosh(c); else drop(c);
+      if (overVat(at)) sploosh(c); else drop(c);
     };
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
@@ -95,6 +108,15 @@ GW.clones = (function () {
 
   function place(c) {
     c.el.style.left = c.x + '%'; c.el.style.top = c.y + '%';
+  }
+  function follow(c) {
+    var d = c.drag;
+    if (!d) return;
+    d.raf = 0;
+    if (!c.held) return;
+    c.el.style.transform = 'translate(' + (d.x - d.x0) + 'px, ' + (d.y - d.y0) + 'px) translate(-50%, -6%)';
+    var over = overSpot(d.spot, d.x, d.y);
+    if (over !== d.over) { d.over = over; markVat(over); }
   }
   function moveTo(c, e) {
     var r = document.getElementById('floor').getBoundingClientRect();
@@ -114,11 +136,11 @@ GW.clones = (function () {
     var hang = (one ? one.offsetHeight : fr.height * K.height * C.floor.layouts[layoutName()].scale / 100) * 1.12;   // held clone, hand to toes
     return { x: r.left + r.width / 2, y: r.top - hang * 0.9, w: r.width, hang: hang, fr: fr };
   }
-  function overVat(e) {
-    var d = dropSpot();
+  function overSpot(d, x, y) {
     if (!d) return false;
-    return Math.abs(e.clientX - d.x) < d.w * 0.65 && Math.abs(e.clientY - d.y) < d.hang * 0.6;
+    return Math.abs(x - d.x) < d.w * 0.65 && Math.abs(y - d.y) < d.hang * 0.6;
   }
+  function overVat(e) { return overSpot(dropSpot(), e.clientX, e.clientY); }
   function placeArrow() {
     var a = document.getElementById('cloneArrow'), d = dropSpot();
     if (!a || !d) return;
@@ -131,7 +153,9 @@ GW.clones = (function () {
     var a = document.getElementById('cloneArrow');
     if (on && !a) {
       a = U.el('div', 'clone-arrow'); a.id = 'cloneArrow';
-      a.innerHTML = '<svg viewBox="0 0 60 80" aria-hidden="true"><path d="M18 4h24v34h14L30 76 4 38h14z"/></svg><span>Drop here!</span>';
+      // two copies of the arrow, each with its glow set once; holding a clone swaps them by opacity (P3.5)
+      var svg = function (cls) { return '<svg class="' + cls + '" viewBox="0 0 60 80" aria-hidden="true"><path d="M18 4h24v34h14L30 76 4 38h14z"/></svg>'; };
+      a.innerHTML = svg('arrow-rest') + svg('arrow-hot') + '<span>Drop here!</span>';
       document.getElementById('floor').appendChild(a);
     }
     if (a) { a.hidden = !on; if (on) placeArrow(); }
@@ -151,9 +175,17 @@ GW.clones = (function () {
       ? '<b>Now drop him in the vat!</b><span>Let go on the green arrow</span>'
       : '<b>Clones are stealing your junk!</b><span>Grab a clone and drop him in the vat</span>';
   }
+  // The ready vat shows a glowing copy of its picture over it, by opacity only (P3.5).  The copy is made the first
+  // time and follows the vat's picture.
   function markVat(on) {
     var vat = document.querySelector('#floor .part-vat');
-    if (vat) vat.classList.toggle('vat-ready', !!on);
+    if (!vat) return;
+    if (on) {
+      var pic = vat.querySelector('.f-static'), g = vat.querySelector('.vat-glow');
+      if (!g) { g = U.el('img', 'vat-glow'); g.alt = ''; g.draggable = false; vat.appendChild(g); }
+      if (pic && g.getAttribute('src') !== pic.getAttribute('src')) g.src = pic.getAttribute('src');
+    }
+    vat.classList.toggle('vat-ready', !!on);
   }
 
   // ---------- the run ----------
