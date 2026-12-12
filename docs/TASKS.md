@@ -47,6 +47,9 @@ Last updated 2026-12-11, at v0.2.0-draft.126 (P3.4, the perf recorder, debug onl
     - [x] Work order P3.3 (`docs/requests/2026-12-11-p3-3-boiler-taps-under-calm.md`): under Calm only the boiler taps start the stage (Nathan, 2026-12-11: "I say under calm only the multiple hits sets it off."); no blowout shake under Calm.  Approved by Nathan 2026-12-11 ("That's fine. Approved").  Built by Claude Code (draft.125, 2026-12-11).
     - [x] Claudia's review of P3.3 (passes, 2026-12-11).  Nathan's Android test with reduced motion (2026-12-11): "it works great!"
     - [x] Work order P3.4 (`docs/requests/2026-12-11-p3-4-perf-recorder.md`): a debug-only perf recorder that downloads a JSON file, for the jerky clone drag and belt icons on desktop (Nathan, 2026-12-11).  Approved by Nathan 2026-12-11 ("approve").  Built by Claude Code (draft.126, 2026-12-11).
+    - [x] Claudia's review of P3.4 (passes, 2026-12-11).  Next: Nathan records on his desktop, then P3.5, the fix.
+    - [ ] Small, debug only (Nathan, 2026-12-11): toasts and pop-ups sit behind the debug bar ("I'm not too worried about it now, bot something to note.").  Screenshot: `docs/art-style/references/bug-debug-bar-covers-toast-2026-12-11.png`.  Fold into P3.5.
+    - [ ] Watch: `boxes` failed once in a parallel full run during P3.4 and passed alone and on the rerun (a timing flake).
     - [ ] Nathan records on his desktop browser with `?debug=1` (the Shop Floor, a full crew, dragging a clone) and sends the file to Claudia.  Then P3.5, the fix, from his numbers.
     - [ ] A tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).  Venting takes 14 of 30 Steamy! hits or 18 of 30 Hiss! hits; `goodDrop` is the number to move if it feels stingy.
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
