@@ -1,6 +1,6 @@
 # Work order: P3.5, a smoother Shop Floor (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.127; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11, from Nathan's three perf recordings.  **Approved by:** Nathan, 2026-12-11 ("approve").
 **Model:** Opus 5.5
 
@@ -110,3 +110,10 @@ The Shop Floor runs smoother on desktop, with the same look and speeds.
 ```
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; no run of my own (nothing looks different, and Claude Code compared before and after screenshots and pixel spots on both versions).  The drag follows on transform once a frame and writes left and top back before the sploosh or the drop; a cancel uses the last spot.  The vat check measures the drop spot once at the grab, which holds while nothing on the floor moves under a held clone.  The arrows swap two pre-glowed copies by opacity, and the ready vat shows a glowing copy by opacity.  The toast moves above the bar only with `?debug=1`.
+
+**Claude Code's next finding (not approved):** the Shop Floor still lays out about 81 times a second because shelf counts, shop prices, and cog counters are rewritten every frame (the shelf counts about 820 times a second).  Writing text only when it changes is the likely next fix; Nathan's Firefox recording decides.
+
+**Release note:** fine, with one edit (Claudia): "Thanks, Nathan, for the report and the recordings" comes out, since Nathan posts the note himself.
+
