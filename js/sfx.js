@@ -197,13 +197,25 @@ GW.sfx = (function () {
   }
 
   // Shop Floor chatter: one little noise per gnome type.  Shares a budget of about 2 a second.
-  function chatter(pid) {
+  // o = { file, vol } (P4, a loop part's sound file, Bortho's key and clunk): plays that file, decoded on this context
+  // (fetched on first ask; until it is decoded, or opened from disk, nothing plays and the budget is kept).
+  var chatterAsks = {}, chatterPlays = {};   // per sound (pid, or pid:file), for the smoke test
+  function chatter(pid, o) {
+    var key = o && o.file ? pid + ':' + o.file.replace(/^.*\//, '') : pid;
+    chatterAsks[key] = (chatterAsks[key] || 0) + 1;
     if (!ready() || !settings.chatter) return;
+    var buf = null;
+    if (o && o.file) {
+      buf = decoded(o.file);
+      if (!buf) { loadBuffer(o.file).catch(function () {}); return; }
+    }
     var now = performance.now();
     chatterBudget = Math.min(2, chatterBudget + (now - chatterRefill) / 1000 * 2);
     chatterRefill = now;
     if (chatterBudget < 1) return;
     chatterBudget -= 1;
+    chatterPlays[key] = (chatterPlays[key] || 0) + 1;
+    if (buf) { play(buf, ctx.currentTime, 0, o.vol); return; }
     var q = 0.55;
     switch (pid) {
       case 'tiny':
@@ -358,6 +370,8 @@ GW.sfx = (function () {
     set: function (k, v) { settings[k] = v; apply(); return settings; },
     tap: tap, drop: drop, buy: buy, nope: nope, click: click, shiny: shiny,
     sprocket: sprocket, superRare: superRare, legendary: legendary, pause: pause, chatter: chatter,
-    hiss: hiss, hisses: function () { return hisses; }   // hisses: asked-for boiler hisses, for the smoke test
+    hiss: hiss, hisses: function () { return hisses; },   // hisses: asked-for boiler hisses, for the smoke test
+    // For the smoke test (P4): chatter asked for and played, per sound.
+    chatterCounts: function () { return { asks: JSON.parse(JSON.stringify(chatterAsks)), plays: JSON.parse(JSON.stringify(chatterPlays)) }; }
   };
 })();

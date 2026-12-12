@@ -3996,7 +3996,7 @@ async function pagesCheck(browser, errors) {
 }
 
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines engineer pressure boiler live perf factory pages) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// tabs sideways lines engineer bortho pressure boiler live perf factory pages) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
 // every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
 // basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -4627,6 +4627,313 @@ async function engineerCheck(browser, errors) {
     }
   } finally { srv.close(); }
   console.log('engineer: shop at 12.5M and not before, slot 7 and his plate, the loop shows and starts over, paused rest, Calm stills only, line at 5/15/30/50 x16 on Engineers only, Stats row, old save, plates fit');
+}
+
+// Bortho (P4), at 1400 x 900 and 390 x 844 on touch, over http like engineerCheck (his loop takes the blob path and
+// his sound files decode).  He hides below 32B cogs seen and shows at it with his name, line, price, and badge.  One
+// bought: slot 10 shows him, his plate reads "Bortho ×1", the loop shows and starts over from its first frame back from
+// The Machine; paused the rest still, Calm only the two stills.  His key and clunk are asked for at their moments while
+// the loop shows (and on the Calm beat's clock), never paused.  His x2 line shows at 5/15/30/50 and not one before, and
+// gives exactly x16 on Borthos only.  The Stats row follows the Engineers', a save from before P4 loads with 0 Borthos,
+// every plate fits at counts 1 to 999K.  The cabinet: its tap area (reported; 44 px on the phone, clear of other
+// stations and plates), a real tap floats "It's working ok!" (44 px or taller), rattles, and puffs, makes no gear tap,
+// a second tap restarts the words (one copy), and under Calm only the words.  Screenshots: bortho-floor-, bortho-cabinet-
+// (desktop and phone, the area outlined on the cabinet shot), bortho-shop-desktop.png.
+const BORTHO_LINE = ['bortho_oil', 'bortho_spring', 'bortho_cogs', 'bortho_key'];
+async function borthoCheck(browser, errors) {
+  const fail = m => errors.push('bortho: ' + m);
+  const srv = await serveRoot(), BASE = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const sizes = [];
+  try {
+    for (const [name, viewport, touch] of [['desktop', { width: 1400, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]]) {
+      const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+      const page = await ctx.newPage();
+      page.on('pageerror', e => fail(`${name} page error: ${e.message}`));
+      page.on('console', m => { if (m.type() === 'error') fail(`${name} console: ${m.text()}`); });
+      await page.goto(BASE + '?debug=1');
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { GW.CONFIG.shipping.tutorial.pages.forEach(p => { GW.game.s.tutorial.seen[p.id] = true; }); });
+      const SLOT = await page.evaluate(() => GW.CONFIG.floor.stations.bortho.slot);
+      if (SLOT !== 10) fail(`${name}: his slot is ${SLOT}, wanted 10`);
+      const st = () => page.evaluate(slot => {
+        const wrap = document.querySelectorAll('#floor .station')[slot].querySelector('.part');
+        if (!wrap) return { none: true, hiring: document.querySelectorAll('#floor .station')[slot].classList.contains('hiring') };
+        const on = c => { const i = wrap.querySelector(c); return !!i && getComputedStyle(i).opacity === '1'; };
+        return { loop: on('.f-loop'), rest: on('.f-static'), act: on('.f-action'), src: (wrap.querySelector('.f-loop') || {}).src || '',
+          img: (wrap.querySelector('.f-static') || {}).src || '', hat: !!wrap.querySelector('.f-hat') };
+      }, SLOT);
+      const shown = o => ['loop', 'rest', 'act'].filter(k => o[k]).join('+') || 'nothing';
+      const waitFor = async (fn, ms) => { const t = Date.now(); for (;;) { const o = await st(); if (fn(o)) return o; if (Date.now() - t > ms) return o; await page.waitForTimeout(25); } };
+
+      // The shop: hidden one cog short of 32B seen, shown at it.
+      const shop = await page.evaluate(() => {
+        const s = GW.game.s, def = GW.CONFIG.producers.find(p => p.id === 'bortho'), out = {};
+        s.revealed = {}; s.cogsSeen = 31999999999; s.cogs = 0; out.before = GW.econ.isVisible(s, 'producer', def);
+        s.revealed = {}; s.cogsSeen = 32000000000; out.at = GW.econ.isVisible(s, 'producer', def);
+        GW.ui.updateShop(s);
+        const row = [...document.querySelectorAll('#shop .shop-row')].find(r => r.querySelector('.shop-name').textContent === 'Bortho');
+        if (!row) return out;
+        const ic = row.querySelector('.shop-icon');
+        Object.assign(out, { hidden: row.hidden, desc: row.querySelector('.shop-desc').textContent, cost: row.querySelector('.shop-cost').textContent,
+          icon: ic && ic.src.split('/').pop(), iconOk: !!ic && ic.complete && ic.naturalWidth > 0 });
+        return out;
+      });
+      if (shop.before) fail(`${name}: in the shop below 32B cogs seen`);
+      if (!shop.at || shop.hidden !== false) fail(`${name}: not in the shop at 32B cogs seen`);
+      if (shop.desc !== "Wind him up and he's Wackelwerk.") fail(`${name}: shop line reads "${shop.desc}"`);
+      if (!/51\.0B$/.test(shop.cost || '')) fail(`${name}: price reads "${shop.cost}"`);
+      if (shop.icon !== 'icon_bortho.webp' || !shop.iconOk) fail(`${name}: badge ${shop.icon} (loaded: ${shop.iconOk})`);
+      await page.waitForTimeout(300);
+
+      // One bought: slot 10, his plate, the loop showing, no hat.
+      await page.evaluate(() => { const s = GW.game.s; s.cogs = 51e9; GW.econ.buy(s, 'producer', 'bortho'); });
+      await page.click('[data-view="floor"]');
+      let o = await waitFor(x => x.loop, 3000);
+      const plate = await page.evaluate(slot => document.querySelectorAll('#floor .plate')[slot].textContent, SLOT);
+      if (o.none || o.hiring) fail(`${name}: slot 10 shows ${o.hiring ? 'Help Wanted' : 'nothing'} with one Bortho`);
+      if (plate !== 'Bortho ×1') fail(`${name}: plate reads "${plate}"`);
+      if (shown(o) !== 'loop') fail(`${name}: on the floor ${shown(o)} shows, wanted the loop`);
+      if (!/^blob:/.test(o.src)) fail(`${name}: the loop is not a blob URL over http (${o.src})`);
+      if (!/bortho_static\.webp$/.test(o.img)) fail(`${name}: his rest still is ${o.img}`);
+      if (o.hat) fail(`${name}: Bortho wears a hat`);
+
+      // His sounds while the loop shows: a real tap first (the gear) so the browser allows sound; then count the asks.
+      const asks = () => page.evaluate(() => { const a = GW.sfx.chatterCounts(); return { key: a.asks['bortho:key.mp3'] || 0, clunk: a.asks['bortho:clunk.mp3'] || 0,
+        pkey: a.plays['bortho:key.mp3'] || 0, pclunk: a.plays['bortho:clunk.mp3'] || 0 }; });
+      await page.click('[data-view="machine"]');
+      await page.waitForTimeout(200);
+      const gear = await page.evaluate(() => { const r = document.getElementById('machine').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height * 0.45 }; });
+      if (touch) await page.touchscreen.tap(gear.x, gear.y); else await page.mouse.click(gear.x, gear.y);
+      await page.click('[data-view="floor"]');
+      o = await waitFor(x => x.loop, 3000);
+      const s0 = await asks();
+      await page.waitForTimeout(3500 * 2 + 200);
+      const s1 = await asks();
+      if (s1.key - s0.key < 7 || s1.key - s0.key > 9) fail(`${name}: ${s1.key - s0.key} key clicks asked for in two passes, wanted 8`);
+      if (s1.clunk - s0.clunk < 2 || s1.clunk - s0.clunk > 3) fail(`${name}: ${s1.clunk - s0.clunk} clunks asked for in two passes, wanted 2`);
+      console.log(`bortho (${name}): sounds in two passes, asked key ${s1.key - s0.key}, clunk ${s1.clunk - s0.clunk}; played (budget and decoding) key ${s1.pkey - s0.pkey}, clunk ${s1.pclunk - s0.pclunk}`);
+
+      // Starts over: away to The Machine and back, the part matches his rest still; 1.2 s in (the cog lift) it does not.
+      const part = page.locator(`#floor .station >> nth=${SLOT}`).locator('.part');
+      const firstSrc = o.src;
+      await page.click('[data-view="machine"]');
+      await page.waitForTimeout(400);
+      o = await st();
+      if (o.loop) fail(`${name}: the loop still shows on The Machine`);
+      const a0 = await asks();
+      await page.waitForTimeout(1200);
+      const a1 = await asks();
+      if (a1.key !== a0.key || a1.clunk !== a0.clunk) fail(`${name}: his sounds were asked for on The Machine`);
+      await page.click('[data-view="floor"]');
+      o = await waitFor(x => x.loop, 3000);
+      const restart = await part.screenshot();
+      if (o.src === firstSrc) fail(`${name}: back on the floor the loop kept its old picture`);
+      // Most of his box is the cabinet, which never moves, so only his side of the box is compared, at four moments in
+      // (the key, the lift, the toss, the arm spin); the largest counts.
+      const mids = [];
+      for (const wait of [450, 600, 500, 600]) { await page.waitForTimeout(wait); mids.push(await part.screenshot()); }
+      await page.click('#pauseBtn');
+      await page.waitForTimeout(300);
+      o = await st();
+      if (shown(o) !== 'rest') fail(`${name}: paused ${shown(o)} shows, wanted the rest still`);
+      const p0 = await asks();
+      await page.evaluate(() => { document.getElementById('pauseOverlay').style.visibility = 'hidden'; });
+      const rest = await part.screenshot();
+      await page.evaluate(() => { document.getElementById('pauseOverlay').style.visibility = ''; });
+      const d = await page.evaluate(async shots => {
+        const load = b => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/png;base64,' + b; });
+        const imgs = await Promise.all(shots.map(load)), c = imgs.pop(), a = imgs.shift();
+        const px = i => { const cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height; const x = cv.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+        // Only his side of the box (left of the cabinet, CONFIG cabinet.x), where everything moves.
+        const W = c.width, cut = Math.round(W * GW.CONFIG.floor.stations.bortho.cabinet.x);
+        const R = px(c), diff = i => { const D = px(i); let n = 0, m = 0; for (let k = 0; k < D.length; k += 4) { if ((k / 4) % W >= cut) continue; m++; n += Math.abs(D[k] - R[k]) + Math.abs(D[k + 1] - R[k + 1]) + Math.abs(D[k + 2] - R[k + 2]); } return n / m / 3; };
+        const mids = imgs.map(diff);
+        return { restart: diff(a), mid: Math.max(...mids), mids };
+      }, [restart, ...mids, rest].map(b => b.toString('base64')));
+      console.log(`bortho (${name}): start-over, mean difference from the rest still: at the start ${d.restart.toFixed(2)}, later ${d.mids.map(x => x.toFixed(2)).join(', ')}`);
+      if (!(d.restart < 4 && d.mid > d.restart * 3)) fail(`${name}: the loop did not start over from its first frame (mean difference from the rest still: at the start ${d.restart.toFixed(2)}, later at most ${d.mid.toFixed(2)})`);
+      await page.waitForTimeout(1200);
+      const p1 = await asks();
+      if (p1.key !== p0.key || p1.clunk !== p0.clunk) fail(`${name}: his sounds were asked for while paused`);
+      await page.click('#resumeBtn');
+      o = await waitFor(x => x.loop, 3000);
+      if (shown(o) !== 'loop') fail(`${name}: unpaused ${shown(o)} shows, wanted the loop`);
+
+      // Calm: the loop never shows, both stills do, and his sounds keep their moments on the Calm clock.
+      await page.evaluate(() => GW.motion.set(true));
+      await page.waitForTimeout(150);
+      const c0 = await asks();
+      const seen = new Set();
+      for (let t = Date.now(); Date.now() - t < 7000;) { const x = await st(); seen.add(shown(x)); await page.waitForTimeout(60); }
+      const c1 = await asks();
+      if ([...seen].some(k => k.includes('loop'))) fail(`${name}: under Calm the loop showed`);
+      if (!seen.has('rest') || !seen.has('act')) fail(`${name}: under Calm only ${[...seen].join(', ')} showed in 7 s`);
+      if ([...seen].some(k => k !== 'rest' && k !== 'act')) fail(`${name}: under Calm ${[...seen].join(', ')} showed (one picture at a time)`);
+      if (c1.key - c0.key < 7 || c1.clunk - c0.clunk < 2) fail(`${name}: under Calm ${c1.key - c0.key} key clicks and ${c1.clunk - c0.clunk} clunks in 7 s, wanted 8 and 2`);
+      await page.evaluate(() => GW.motion.set(false));
+      o = await waitFor(x => x.loop, 3000);
+      if (shown(o) !== 'loop') fail(`${name}: Calm off, ${shown(o)} shows, wanted the loop`);
+
+      // His line: each at its count and not one before; all four x16 on Borthos only (the Wizard aura on).
+      const gates = await page.evaluate(ids => {
+        const s = GW.game.s, out = [], keep = s.producers.bortho;
+        ids.forEach(id => {
+          const def = GW.CONFIG.oneTime.find(u => u.id === id), n = def.unlock.count;
+          const seen = c => { s.revealed = {}; s.producers.bortho = c; return GW.econ.isVisible(s, 'oneTime', def); };
+          if (seen(n - 1) || !seen(n)) out.push(`${id} at ${n - 1}: ${seen(n - 1)}, at ${n}: ${seen(n)}`);
+          if (!def.mult || def.mult.producer !== 'bortho' || def.mult.x !== 2 || def.unlock.producer !== 'bortho') out.push(`${id} is not a x2 on bortho`);
+        });
+        const counts = ids.map(id => GW.CONFIG.oneTime.find(u => u.id === id).unlock.count).join('/');
+        if (counts !== '5/15/30/50') out.push(`counts ${counts}`);
+        s.revealed = {}; s.producers.bortho = keep;
+        return out;
+      }, BORTHO_LINE);
+      gates.forEach(g => fail(`${name}: unlock wrong, ${g}`));
+      const mult = await page.evaluate(ids => {
+        const s = GW.game.s, out = [];
+        s.cogs = 1e16; s.producers.bortho = 50; s.oneTime.wiz_not_cog = true;
+        const before = GW.econ.rates(s);
+        ids.forEach(id => { if (!GW.econ.buy(s, 'oneTime', id)) out.push(`could not buy ${id}`); });
+        const after = GW.econ.rates(s);
+        if (Math.abs(after.bortho / before.bortho - 16) > 1e-9) out.push(`bortho x${(after.bortho / before.bortho).toFixed(3)}, wanted x16`);
+        Object.keys(before).filter(k => k !== 'bortho' && k !== 'total').forEach(k => { if (after[k] !== before[k]) out.push(`${k} moved ${before[k]} -> ${after[k]}`); });
+        return out;
+      }, BORTHO_LINE);
+      mult.forEach(m => fail(`${name}: ${m}`));
+
+      // Stats: his clicks count, and the row follows the Engineers'.
+      const k0 = await page.evaluate(() => GW.game.s.clicks.bortho);
+      await page.waitForTimeout(800);
+      const stats = await page.evaluate(() => {
+        document.querySelector('[data-tab="stats"]').click();
+        const s = GW.game.s, row = [...document.querySelectorAll('#stats tr')].find(r => r.cells[0] && r.cells[0].textContent === 'Borthos');
+        const prev = row && row.previousElementSibling;
+        const out = { n: s.clicks.bortho, row: row ? row.cells[1].textContent : null, after: prev && prev.cells[0].textContent };
+        document.querySelector('[data-tab="shop"]').click();
+        return out;
+      });
+      if (!(stats.n > k0)) fail(`${name}: Bortho clicks did not grow (${k0} -> ${stats.n})`);
+      if (!stats.row || stats.row === '0') fail(`${name}: Stats row "Borthos" reads ${stats.row}`);
+      if (stats.after !== 'Gnome Engineers') fail(`${name}: the Stats row comes after "${stats.after}", wanted the Engineers`);
+
+      // Plates: every plate's text inside its plate at counts 1 to 999K.
+      const plates = await page.evaluate(() => {
+        const s = GW.game.s, keep = JSON.parse(JSON.stringify(s.producers)), out = { bad: [], min: 99, minText: '', bortho: [] };
+        const ids = GW.CONFIG.producers.map(p => p.id), slot = GW.CONFIG.floor.stations.bortho.slot;
+        s.mega.owned = true;
+        [1, 55, 100, 999, 1000, 55500, 100000, 999000].forEach(n => {
+          ids.forEach(id => { s.producers[id] = n; });
+          GW.ui.updateFloor(s);
+          document.querySelectorAll('#floor .plate').forEach((p, i) => {
+            const r = document.createRange(); r.selectNodeContents(p);
+            const need = r.getBoundingClientRect().width, room = p.getBoundingClientRect().width, px = parseFloat(getComputedStyle(p).fontSize);
+            if (need > room + 0.5) out.bad.push(`"${p.textContent}" ${need.toFixed(1)} px in ${room.toFixed(1)} px`);
+            if (px < out.min) { out.min = px; out.minText = p.textContent; }
+            if (i === slot) out.bortho.push(`${p.textContent} ${px.toFixed(1)}`);
+          });
+        });
+        Object.assign(s.producers, keep); GW.ui.updateFloor(s);
+        return out;
+      });
+      plates.bad.forEach(b => fail(`${name}: plate clips ${b}`));
+      console.log(`bortho (${name}): smallest plate font ${plates.min.toFixed(1)} px ("${plates.minText}"); his plate (px): ${plates.bortho.join(', ')}`);
+
+      // The cabinet: its area, then a real tap.
+      await page.evaluate(() => { const s = GW.game.s; s.mega.owned = true; GW.CONFIG.producers.forEach(p => { s.producers[p.id] = Math.max(s.producers[p.id], 12); }); s.pressure.due = 9999; });
+      await page.waitForTimeout(800);
+      const geo = await page.evaluate(slot => {
+        const R = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; };
+        const sts = [...document.querySelectorAll('#floor .station')], a = sts[slot].querySelector('.cabinet-tap');
+        return { area: a && R(a), station: R(sts[slot]), others: sts.filter((e, i) => i !== slot && e.children.length).map(R),
+          plates: [...document.querySelectorAll('#floor .plate')].map(R) };
+      }, SLOT);
+      const hit = (a, b) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
+      const A = geo.area;
+      if (!A) { fail(`${name}: no cabinet tap area`); await ctx.close(); continue; }
+      sizes.push(`${viewport.width} x ${viewport.height}: ${A.width.toFixed(0)} x ${A.height.toFixed(0)} px (station ${geo.station.width.toFixed(0)} x ${geo.station.height.toFixed(0)})`);
+      if (touch && (A.width < 43.5 || A.height < 43.5)) fail(`${name}: the cabinet area is ${A.width.toFixed(0)} x ${A.height.toFixed(0)} px, wanted 44 x 44`);
+      if (A.y + A.height > geo.station.y + geo.station.height + 0.5 || A.x + A.width > geo.station.x + geo.station.width + 0.5) fail(`${name}: the cabinet area runs outside his station`);
+      if (geo.others.some(x => hit(A, x))) fail(`${name}: the cabinet area covers another station`);
+      if (geo.plates.some(x => hit(A, x))) fail(`${name}: the cabinet area covers a plate`);
+      const tapCab = async () => { const x = A.x + A.width / 2, y = A.y + A.height / 2; if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
+      const bd = () => page.evaluate(() => Object.assign(GW.bortho.debug(), { gearTaps: GW.game.s.stats.taps || 0,
+        copies: document.querySelectorAll('.cab-words').length, h: (document.querySelector('.cab-words') || { offsetHeight: 0 }).offsetHeight,
+        puffEls: document.querySelectorAll('#floor .cab-puff').length }));
+      const b0 = await bd();
+      await tapCab();
+      await page.waitForTimeout(120);
+      const b1 = await bd();
+      if (!b1.words || b1.text !== "It's working ok!") fail(`${name}: a cabinet tap shows ${b1.words ? `"${b1.text}"` : 'no words'}`);
+      if (b1.rattles - b0.rattles !== 1 || b1.puffs - b0.puffs !== 1 || !b1.puffEls) fail(`${name}: a cabinet tap made ${b1.rattles - b0.rattles} rattles and ${b1.puffs - b0.puffs} puffs`);
+      if (b1.gearTaps !== b0.gearTaps) fail(`${name}: a cabinet tap counted as a gear tap`);
+      if (touch && b1.h < 44) fail(`${name}: the words are ${b1.h} px tall, wanted 44`);
+      const wb = await page.evaluate(() => { const r = document.querySelector('.cab-words').getBoundingClientRect(), f = document.getElementById('floor').getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, ft: f.top, w: innerWidth }; });
+      if (wb.l < 0 || wb.r > wb.w || wb.t < wb.ft - 0.5) fail(`${name}: the words sit outside the screen or above the Shop Floor`);
+      await page.evaluate(() => document.body.classList.add('boiler-debug'));
+      await page.screenshot({ path: path.join(OUT, `bortho-cabinet-${name}.png`) });
+      await page.evaluate(() => document.body.classList.remove('boiler-debug'));
+      // A second tap 1 s in restarts the words: one copy, still up 1.2 s later (2.2 s after the first tap).
+      await page.waitForTimeout(880);
+      await tapCab();
+      await page.waitForTimeout(1200);
+      const b2 = await bd();
+      if (!b2.words || b2.copies !== 1) fail(`${name}: a second tap ${b2.words ? 'stacked ' + b2.copies + ' copies' : 'did not restart the words'}`);
+      await page.waitForTimeout(600);
+      if ((await bd()).words) fail(`${name}: the words stayed past 1.5 s`);
+      // Under Calm: the words only.
+      await page.evaluate(() => GW.motion.set(true));
+      await page.waitForTimeout(150);
+      const b3 = await bd();
+      await tapCab();
+      await page.waitForTimeout(120);
+      const b4 = await bd();
+      if (!b4.words) fail(`${name}: under Calm a cabinet tap shows no words`);
+      if (b4.rattles !== b3.rattles || b4.puffs !== b3.puffs) fail(`${name}: under Calm a cabinet tap rattled or puffed`);
+      if (b4.gearTaps !== b3.gearTaps) fail(`${name}: under Calm a cabinet tap counted as a gear tap`);
+      await page.evaluate(() => GW.motion.set(false));
+      await page.waitForTimeout(1600);
+
+      // Screenshots: the floor with every gnome type and the Megagnome, and (desktop) his shop row and line.
+      await page.screenshot({ path: path.join(OUT, `bortho-floor-${name}.png`) });
+      if (name === 'desktop') {
+        await page.evaluate(ids => { const s = GW.game.s; ids.forEach(id => { delete s.oneTime[id]; }); s.cogs = 1e16; s.producers.bortho = 50; GW.ui.updateShop(s); }, BORTHO_LINE);
+        await page.click('[data-view="machine"]');
+        await page.waitForTimeout(500);
+        const clip = await page.evaluate(() => {
+          const rows = [...document.querySelectorAll('#shop .shop-row')], mine = r => { const n = r.querySelector('.shop-name').textContent, d = r.querySelector('.shop-desc').textContent; return n === 'Bortho' || /Bortho x2/.test(d); };
+          const css = document.createElement('style'); css.id = 'shotCss'; css.textContent = '#shop .shop-row.shot-out { display: none !important; }'; document.head.appendChild(css);
+          rows.forEach(r => { if (!mine(r)) r.classList.add('shot-out'); });
+          const own = rows.filter(r => !r.hidden && mine(r));
+          own[0].scrollIntoView({ block: 'start' });
+          const a = own[0].getBoundingClientRect(), b = own[own.length - 1].getBoundingClientRect();
+          return { x: Math.max(0, a.left - 8) + scrollX, y: Math.max(0, a.top - 40) + scrollY, width: a.width + 16, height: b.bottom - a.top + 48, n: own.length };
+        });
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(OUT, 'bortho-shop-desktop.png'), clip, fullPage: true });
+        await page.evaluate(() => { document.querySelectorAll('#shop .shot-out').forEach(r => r.classList.remove('shot-out')); document.getElementById('shotCss').remove(); });
+        if (clip.n !== 5) fail(`${name}: ${clip.n - 1} of his 4 upgrades in the shop at 50 owned`);
+      }
+
+      // A save from before P4 (no bortho keys) loads with 0 Borthos and no errors.
+      await page.evaluate(ids => {
+        const s = JSON.parse(JSON.stringify(GW.game.s));
+        delete s.producers.bortho; delete s.clicks.bortho; ids.forEach(id => delete s.oneTime[id]);
+        Object.keys(s.revealed).filter(k => /bortho/.test(k)).forEach(k => delete s.revealed[k]);
+        localStorage.setItem(GW.CONFIG.saveKey, JSON.stringify(s));
+        window.onbeforeunload = null;
+      }, BORTHO_LINE);
+      const p2 = await ctx.newPage();
+      p2.on('pageerror', e => fail(`${name} old save page error: ${e.message}`));
+      await p2.goto(BASE);
+      await p2.waitForTimeout(600);
+      const old = await p2.evaluate(() => ({ n: GW.game.s.producers.bortho, c: GW.game.s.clicks.bortho }));
+      if (old.n !== 0 || old.c !== 0) fail(`${name}: a save from before P4 loads with bortho ${JSON.stringify(old)}`);
+      await p2.evaluate(() => { localStorage.clear(); });
+      await ctx.close();
+    }
+  } finally { srv.close(); }
+  console.log('bortho: cabinet tap area ' + sizes.join('; '));
+  console.log('bortho: shop at 32B and not before, slot 10 and his plate, the loop shows and starts over, paused rest, Calm stills only, key and clunk at their moments (Calm too, never paused or away), line at 5/15/30/50 x16 on Borthos only, Stats row, old save, plates fit, cabinet words, rattle, puff, no gear tap (Calm: words only)');
 }
 
 // Pressure Spike (P3), at 1400 x 900 (over http: the song decoded on the AudioContext) and 390 x 844 on touch (opened
@@ -5299,6 +5606,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('tabs')) passes.push(['supplies tabs', tabsCheck]);
   if (want('lines')) passes.push(['producer lines', linesCheck]);
   if (want('engineer')) passes.push(['engineer', engineerCheck]);
+  if (want('bortho')) passes.push(['bortho', borthoCheck]);
   if (want('pressure')) passes.push(['pressure spike', pressureCheck]);
   if (want('boiler')) passes.push(['boiler taps', boilerCheck]);
   if (want('live')) passes.push(['shipping live', liveCheck]);

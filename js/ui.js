@@ -289,6 +289,7 @@ GW.ui = (function () {
       ['Matryoshka Gnomes', s.clicks.matryoshka || 0],
       ['Gnome Wizards', s.clicks.wizard || 0],
       ['Gnome Engineers', s.clicks.engineer || 0],
+      ['Borthos', s.clicks.bortho || 0],
       ['Total clicks', totalClicks],
       ['The machine', null],
       ['Items made', s.itemsMade],
@@ -480,6 +481,8 @@ GW.ui = (function () {
       });
       // The boiler's invisible tap area (P3.2, js/pressure.js listens for it; sized in css from CONFIG.pressure.boiler).
       if (pid === 'engineer') { var bt = el('div', 'boiler-tap'); bt.setAttribute('aria-hidden', 'true'); slot.st.appendChild(bt); }
+      // Bortho's cabinet tap area (P4, js/bortho.js listens for it; sized in css from CONFIG.floor.stations.bortho.cabinet).
+      if (cfg.cabinet) { var ct = el('div', 'cabinet-tap'); ct.setAttribute('aria-hidden', 'true'); slot.st.appendChild(ct); }
       anims[pid] = { parts: parts, next: performance.now() + Math.random() * 800 };
       slot.plate.textContent = pid === 'mega' ? cfg.label : cfg.label + ' \u00D7' + fmt(n);
       slot.plate.classList.remove('locked');
@@ -517,8 +520,17 @@ GW.ui = (function () {
   // ties it to the gnome count.  Each showing is a new blob URL of the one downloaded copy: the one way found that
   // restarts an animated picture from its first frame every time (Chromium, 2026-12-11: a new element or a changed
   // #fragment on the same address picked up mid-loop).  Opened from disk (no fetch), it falls back to the file itself.
-  // The hiss (sfx chatter) plays at CONFIG.floor.loop[name].hissAt into each loop, and every ms under Calm.
+  // Its sounds (loopCues) play at their moments into each pass: the hiss (sfx chatter) at CONFIG.floor.loop[name].hissAt,
+  // and each of its `sounds` files (P4, Bortho) at its `at`, all through the chatter switch and budget.  Under Calm they
+  // keep the same moments on a clock that starts when Calm shows him.
   var loops = {}, loopBlobs = {}, loopSeq = 0;
+  // A loop's cues, sorted by time: { at, file } (file null for the hiss).
+  function loopCues(T) {
+    var cues = (T.sounds || []).map(function (c) { return { at: c.at, file: c.file }; });
+    if (T.hissAt != null) cues.push({ at: T.hissAt, file: null });
+    return cues.sort(function (a, b) { return a.at - b.at; });
+  }
+  function cueStart(lp, t0) { lp.t0 = t0; lp.cue = 0; }
   function loopBlob(name) {
     if (!loopBlobs[name]) {
       loopBlobs[name] = window.fetch && location.protocol !== 'file:' ? fetch(crewImg(name)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
@@ -530,14 +542,14 @@ GW.ui = (function () {
     var lp = loops[pid];
     if (!lp || lp.name !== name) {
       if (lp) loopOff(lp);
-      lp = loops[pid] = { name: name, mode: 'off', img: null, url: null, seq: 0, hissAt: null };
+      lp = loops[pid] = { name: name, mode: 'off', img: null, url: null, seq: 0, t0: null, cue: 0, cues: loopCues(F.loop[name]) };
     }
     lp.wrap = wrap;
     if (lp.img) { wrap.appendChild(lp.img); wrap.classList.add('looping'); }   // a rebuilt station keeps the running loop
     loopBlob(name);
   }
   function loopOn(lp) {
-    var seq = lp.seq = ++loopSeq, T = F.loop[lp.name];
+    var seq = lp.seq = ++loopSeq;
     loopBlob(lp.name).then(function (blob) {
       if (lp.seq !== seq) return;
       var url = blob ? URL.createObjectURL(blob) : null;
@@ -547,7 +559,7 @@ GW.ui = (function () {
         if (lp.seq !== seq) { if (url) URL.revokeObjectURL(url); return; }
         lp.img = im; lp.url = url;
         lp.wrap.appendChild(im); lp.wrap.classList.add('looping');
-        lp.hissAt = performance.now() + T.hissAt;
+        cueStart(lp, performance.now());
       };
       if (im.decode) im.decode().then(show, show); else show();
     });
@@ -569,13 +581,18 @@ GW.ui = (function () {
       if (want !== lp.mode) {
         lp.mode = want;
         loopOff(lp);
-        lp.hissAt = want === 'calm' ? now + T.hissAt : null;
+        lp.t0 = want === 'calm' ? now : null;   // the loop's clock starts when its picture shows (loopOn)
+        lp.cue = 0;
         if (want === 'loop') loopOn(lp);
       }
-      if (lp.hissAt != null && now >= lp.hissAt) {
-        GW.sfx.chatter(pid);
-        lp.hissAt += T.ms;
-        if (lp.hissAt < now) lp.hissAt = now + T.ms;
+      if (lp.t0 == null || !lp.cues.length) return;
+      // Play every cue that is due; one more than a pass late (a hidden tab) is skipped, and the clock catches up.
+      if (now - lp.t0 > T.ms * 2) { lp.t0 += Math.floor((now - lp.t0) / T.ms) * T.ms - T.ms; lp.cue = 0; }
+      while (now >= lp.t0 + lp.cues[lp.cue].at) {
+        var c = lp.cues[lp.cue];
+        if (now - (lp.t0 + c.at) < T.ms) GW.sfx.chatter(pid, c.file && { file: c.file, vol: T.soundVolume });
+        lp.cue += 1;
+        if (lp.cue >= lp.cues.length) { lp.cue = 0; lp.t0 += T.ms; }
       }
     });
   }

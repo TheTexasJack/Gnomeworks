@@ -768,6 +768,8 @@ Slots by price, cheapest first, from the proposal's draft prices (pacing comes l
 
 ### Bortho: first of the four (2026-12-11)
 
+**Built (P4, draft.132, Claude Code 2026-12-12):** in the shop at 51B (unlock at 32B seen) with his four x2 upgrades, slot 10 with his loop, stills, key and clunk sounds, and the cabinet tap ("It's working ok!", a rattle, a puff; Calm: the words only), and a Stats row.  The work order's Result has the pacing table.  The cog match and any breakdown stay after 1.0.
+
 **Order:** Claudia's pick, Bortho first (Nathan's must, the cleanest paper doll, and his Mara request starts the queue).
 
 **Nathan's calls (2026-12-11):**

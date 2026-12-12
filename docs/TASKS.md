@@ -64,12 +64,14 @@ Last updated 2026-12-11, at v0.2.0-draft.131 (P3.8, the stop-and-go belt and the
     - [ ] Nathan records again on his Firefox after P3.6, with and without YouTube in another window.
     - [ ] Next suspects if hitches remain (Claude Code, P3.6 Result, not approved): the header's "Made" and cog counters still change, and so lay out the page, nearly every frame at high production (they show live numbers); showing them a few times a second would remove most of what is left.  Then the station pictures' act swaps (about 24 class changes a second with a full crew) and their drop-shadows (P3.5 step 7).
     - [x] Nathan's check of draft.131 (2026-12-11): "this is working.  Now, the jitter is not obvious.  The mouse movement still is a little rough when running youtube".  **Parked to the very end (Nathan):** "We'll leave this here and revisit at the very end of all future additions."  The header counter idea above waits for that pass.
-    - [ ] Work order P4, Bortho (`docs/requests/2026-12-12-producers-p4-bortho.md`): approved by Nathan 2026-12-12 ("approved.").
+    - [x] Work order P4, Bortho (`docs/requests/2026-12-12-producers-p4-bortho.md`): approved by Nathan 2026-12-12 ("approved.").  Built by Claude Code (draft.132, 2026-12-12): slot 10, his loop, key and clunk, the cabinet tap ("It's working ok!"), his x2 line, Stats.
+    - [ ] Claudia's review of P4.  The Result's pacing flag for her and Nathan: with no Bard or Farmer yet, Bortho makes 91% of gnome output at 10 and 98.5% at 50, and the run to Perpetual Key is about 22 hours in the simulation (3.5 before).
+    - [ ] Nathan: a listen to Bortho's key and clunk, and a look at him on his phone.
     - [ ] A tester run to tune `CONFIG.pressure` (the gauge numbers, the hit windows, the payouts).  Venting takes 14 of 30 Steamy! hits or 18 of 30 Hiss! hits; `goodDrop` is the number to move if it feels stingy.
     - [ ] Housekeeping, Claudia's draft (not approved): `js/motion.js` keeps the device's reduce-motion value from its change listener, so a change on the Shop Floor is noticed without a reload (found in P2's Result).
     - [ ] After 1.0: the sound band (Nathan, 2026-12-11: "slate a sound "band" fix for after 1").  Structured floor sounds in place of the random chatter budget; the Engineer's hiss is rarely heard until then (DESIGNS.md, "The sound band").
     - [ ] Optional, only if anyone minds: wider phone plates so long names like "Matryoshka ×55" keep full size (P2 review).
-    - [ ] Nathan: a blank gear circle for every new producer's badge; then Claudia rebuilds the Engineer's badge on it.
+    - [ ] Nathan: a blank gear circle for every new producer's badge; then Claudia rebuilds the Engineer's and Bortho's badges on it.
     - [x] Mara's badge icon for him: not used (Nathan, 2026-12-11, "like a cursed gnomish DALI"); P2 ships Claudia's stand-in.  Her own fix of the animation, if it comes back, is still open.
     - [x] The other four producers (Nathan, 2026-12-11: "They are approved."): Bortho, the Gnome Bard, the Shroom Farmer, and the Moonsmith.  Beat sheets v0.1 in DESIGNS.md, "The four 1.0 producers."
     - [ ] Whether the first seven get fuller animation too (after 1.0).
@@ -92,7 +94,7 @@ Everything else moves to the future and waits on coordination with Jarrett.
 | Security pass and Jarrett's guide | v0.5 | Planned |
 | Live on the Wix site | v1.0 | Planned |
 
-Game content right now: 7 gnome types (Tiny, Necromancer with skeleton crew, Warrior, Cloner, Matryoshka, Wizard, Engineer), the Megagnome's station, 4 empty stations, 148 collectibles (96 junk items in 8 groups of 12, 44 Tiny Monsters, 4 Number Twos, 4 Legendary Treasures), 6 hats, 2 events (Wild Magic, Clone Attack) plus shinies, the Megagnome and the hunt that feeds him, Day and Night themes.  Details: [EVENTS.md](EVENTS.md).  Unbuilt designs: [DESIGNS.md](DESIGNS.md).
+Game content right now: 8 gnome types (Tiny, Necromancer with skeleton crew, Warrior, Cloner, Matryoshka, Wizard, Engineer, Bortho), the Megagnome's station, 3 empty stations, 148 collectibles (96 junk items in 8 groups of 12, 44 Tiny Monsters, 4 Number Twos, 4 Legendary Treasures), 6 hats, 2 events (Wild Magic, Clone Attack) plus shinies, the Megagnome and the hunt that feeds him, Day and Night themes.  Details: [EVENTS.md](EVENTS.md).  Unbuilt designs: [DESIGNS.md](DESIGNS.md).
 
 ## Waiting on Jarrett
 
