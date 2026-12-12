@@ -90,7 +90,7 @@ async function restCheck(page, errors) {
 // DENIED gives no box, changing it to APPROVED brings one, and the board's slip shows the stamp.  The Packing Rules
 // bar shows with instructions off too.  Glitter fakes are off here (fakeCheck forces them).
 // Then a shelf with only 3 Toilet Paper gets one order for the 2 it can spare, and a shelf with only Toilets gets
-// one order that, packed with peanuts and stamped but no HEAVY sticker, reads "No HEAVY".
+// one order that, packed with peanuts and stamped but no HEAVY sticker, reads "No Heavy".
 async function packCheck(page, errors) {
   const fail = m => errors.push('packing: ' + m);
   const mid = async sel => { await toTab(page, sel); const b = await page.locator(sel).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
@@ -373,7 +373,7 @@ async function packCheck(page, errors) {
   try { await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 12000 }); } catch (e) { fail('no report card after the small shift'); return; }
   await page.keyboard.press('Escape');
   if (await page.evaluate(() => GW.game.s.items.tp) !== 3) fail('an unpacked order took Toilet Paper off the shelf');
-  // A Heavy box with peanuts and its stamp but no HEAVY sticker (1j): "No HEAVY".
+  // A Heavy box with peanuts and its stamp but no HEAVY sticker (1j): "No Heavy".
   await page.evaluate(() => GW.CONFIG.items.forEach(it => { GW.game.s.items[it.id] = it.id === 'toilet' ? 40 : 0; }));
   c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);
   await page.waitForFunction(() => GW.ship.tripState() === 'here', null, { timeout: 8000 });
@@ -393,7 +393,7 @@ async function packCheck(page, errors) {
   c = await mid('.ship-chain'); await page.mouse.click(c.x, c.y);   // the closed box left on the bench ships as it is (1n)
   try { await page.waitForFunction(() => GW.ship.cardOpen(), null, { timeout: 12000 }); } catch (e) { fail('no report card after the Toilet shift'); return; }
   const heavyWhy = await page.$$eval('.ship-card .card-why', els => els.map(e => e.textContent).join('|'));
-  if (heavyWhy !== 'No HEAVY') fail(`a Toilet left on the bench without its HEAVY sticker reads "${heavyWhy}", expected "No HEAVY"`);
+  if (heavyWhy !== 'No Heavy') fail(`a Toilet left on the bench without its HEAVY sticker reads "${heavyWhy}", expected "No Heavy"`);
   await page.keyboard.press('Escape');
   const notApproved = await page.evaluate(() => GW.CONFIG.shipping.score.notApproved.ours);   // the small shift went off unstamped (1m)
   const want = stonks0 + 3 * right - 3 * wrong + notApproved - wrong;
@@ -2022,14 +2022,14 @@ async function warnCheck(page, errors, name) {
   await closeCard();
 
   // The scoring table.
-  await trip('scissors', { want: 'wrong', why: 'No SHARP stamp', card: 'No SHARP stamp', after: () => shot('card-no-sharp') });
-  await trip('scissors', { bare: true, want: 'wrong', why: 'No SHARP stamp+No stamp', card: 'No SHARP stamp +1' });
-  await trip('battery', { want: 'wrong', why: 'No ELECTRONICS stamp', card: 'No ELECTRONICS stamp' });
+  await trip('scissors', { want: 'wrong', why: 'No Sharp', card: 'No Sharp', after: () => shot('card-no-sharp') });
+  await trip('scissors', { bare: true, want: 'wrong', why: 'No Sharp+No stamp', card: 'No Sharp +1' });
+  await trip('battery', { want: 'wrong', why: 'No Electronics', card: 'No Electronics' });
   await trip('battery', { marks: [ELEC], want: 'right', why: '', card: '', before: async () => {
     const s1 = await stamps(); if (!s1.electronics.shown || !near(s1.electronics.left, S0[0] - W.width / 2)) fail('ELECTRONICS alone is not in the corner slot: ' + JSON.stringify(s1.electronics));
     await shot('box-electronics'); await zoomShot(BOX, 'box-electronics'); } });
-  await trip('printer', { want: 'wrong', why: 'No HEAVY+No ELECTRONICS stamp', card: 'No HEAVY +1' });
-  await trip('printer', { marks: ['.supply-tile[data-supply="sticker:heavy"]'], want: 'wrong', why: 'No ELECTRONICS stamp', card: 'No ELECTRONICS stamp' });
+  await trip('printer', { want: 'wrong', why: 'No Heavy+No Electronics', card: 'No Heavy +1' });
+  await trip('printer', { marks: ['.supply-tile[data-supply="sticker:heavy"]'], want: 'wrong', why: 'No Electronics', card: 'No Electronics' });
   await trip('printer', { marks: ['.supply-tile[data-supply="sticker:heavy"]', ELEC, SHARP], want: 'right', why: '', card: '', before: async () => {
     const s2 = await stamps(), gap = s2.sharp.left - s2.electronics.right;   // two side by side: SHARP in the corner, FRAGILE's 2% gap (1.45% of the canvas)
     if (!near(s2.sharp.left, S0[0] - W.width / 2) || !near(s2.electronics.left, S1[0] - W.width / 2) || !near(s2.electronics.bottom, s2.sharp.bottom) || !near(gap, 0.02 * 290 / 4))
@@ -2838,7 +2838,7 @@ async function cueCheck(browser, errors) {
 // twice only shakes, an unordered item goes in at its tag's smallest count, the "+N" badge counts, a tap on the
 // picture opens the contents screen and a tap elsewhere closes the box, the ✕ takes an item out, and the last one out
 // closes the screen.  Scoring: everything ordered 15, one missing "Missing item", none "Wrong item", an extra ✔ with
-// the gray note and 14, an extra Toilet without HEAVY "No HEAVY"; the shelf drops by every shipped item.  The small
+// the gray note and 14, an extra Toilet without HEAVY "No Heavy"; the shelf drops by every shipped item.  The small
 // slip keeps SHIP TO 1 px above the town with 3 lines; the card fits "2 × Fire Extinguisher +2"; an old one-item
 // lastShift opens in the log.  Screenshots: 3a-<layout>-*.png.
 async function multiCheck(page, errors, name) {
@@ -3137,7 +3137,7 @@ async function multiCheck(page, errors, name) {
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
     await tap('.ship-clip-card'); } });
   await page.evaluate(keep => { GW.CONFIG.shipping.log.packing = keep; }, pk);
-  await trip(['socks', 'salt', 'toilet'], [FRAG], -3, 'No HEAVY', 'No HEAVY');
+  await trip(['socks', 'salt', 'toilet'], [FRAG], -3, 'No Heavy', 'No Heavy');
   await trip(['socks', 'salt', 'toilet'], [FRAG, 'sticker:heavy'], 14, '', 'gray:Extras in the box');
 
   // The log's lines across every item (40 logs each through the hand-off's own builder).
@@ -3154,7 +3154,7 @@ async function multiCheck(page, errors, name) {
 
   // The report card fits the longest item line.
   { await page.evaluate(() => { const d = GW.econ.itemDef, o = { place: { name: 'Grit Spit and Fellers', region: 'gnafrica' }, lines: [{ item: d('extinguisher'), qty: 2 }, { item: d('salt'), qty: 24 }, { item: d('socks'), qty: 500 }] };
-      GW.ship.testCard({ rows: [{ order: o, ok: false, why: ['Missing item', 'No HEAVY'] }, { order: o, ok: true, why: [], note: 'Extras in the box', extras: true }, { order: o, ok: true, why: [] }], change: 0, tnpChange: 0 }); });
+      GW.ship.testCard({ rows: [{ order: o, ok: false, why: ['Missing item', 'No Heavy'] }, { order: o, ok: true, why: [], note: 'Extras in the box', extras: true }, { order: o, ok: true, why: [] }], change: 0, tnpChange: 0 }); });
     await page.waitForTimeout(300);
     const c = await page.$$eval('.ship-card .card-line', e => e.map(x => ({ t: x.textContent, cut: x.scrollWidth > x.clientWidth + 0.5 })));
     if (!c.some(x => x.t === '2 × Fire Extinguisher +2') || c.some(x => x.cut)) fail('the card does not fit: ' + JSON.stringify(c.filter(x => x.cut)));
@@ -3483,7 +3483,7 @@ async function boxesCheck(page, errors, name) {
   await openSupplies(); await tap('.ship-tab[data-tab="rules"]');
   { const r = await page.$$eval('.ship-pane-rules .ship-rule', e => e.map(x => ({ t: x.textContent, box: x.classList.contains('ship-rule-box'), src: (x.querySelector('img') || {}).getAttribute && x.querySelector('img').getAttribute('src') })));
     const last = r[r.length - 1], prev = r[r.length - 2];
-    if (!last || !last.box || last.t !== 'Shipping to Gnafrica?  Use the cooler.' || last.src !== 'assets/packing/box_temp_closed.webp' || !/SHARP/.test(prev.t)) fail('the Rules tab: ' + JSON.stringify(r)); }
+    if (!last || !last.box || last.t !== 'Shipping to Gnafrica?  Use the cooler.' || last.src !== 'assets/packing/box_temp_closed.webp' || !/Sharp/.test(prev.t)) fail('the Rules tab: ' + JSON.stringify(r)); }
   { const sc = await page.$eval('.ship-menu-supplies .ship-menu-list', l => { l.scrollTop = l.scrollHeight; return l.scrollTop; });   // the cooler's line in view (a phone scrolls the Rules tab, 2i)
     console.log(`boxes (${name}): Rules tab ${sc > 0 ? 'scrolled ' + sc + ' px to its last line' : 'fits with no scrolling'}`); }
   await shot('rules-tab');

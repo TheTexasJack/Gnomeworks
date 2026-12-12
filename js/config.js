@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.127';
+GW.VERSION = '0.2.0-draft.128';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -605,8 +605,8 @@ GW.CONFIG = {
       // box shakes them off).  Adding one twice changes nothing, and a new item dropped in keeps them.  In the open
       // box they show as small pictures in its opening, each at its box type's `inside` spot (`boxes` below).
       inside: [
-        { id: 'peanuts', name: 'Packing Peanuts', img: 'assets/packing/supply_peanuts.webp' },
-        { id: 'bubble', name: 'Bubble Wrap', img: 'assets/packing/supply_bubble_wrap.webp' }
+        { id: 'peanuts', name: 'Packing peanuts', img: 'assets/packing/supply_peanuts.webp' },
+        { id: 'bubble', name: 'Bubble wrap', img: 'assets/packing/supply_bubble_wrap.webp' }
       ],
       // The box types (3c, work order approved by Nathan 2026-12-09; DESIGNS.md "Gnafrica," calls 4 and 5).  The bench
       // box always comes out as the first, the plain box.  From the save's `regions` reaching more than one type's
@@ -682,8 +682,8 @@ GW.CONFIG = {
       // falling to `to`), length (s), and loudness, and a short noise (`noiseHz`, `noiseDur`, `noiseVol`).
       stickers: {
         list: [
-          { id: 'fragile', name: 'FRAGILE', img: 'assets/packing/sticker_fragile.webp', need: 'breakable', reason: 'noFragile' },
-          { id: 'heavy', name: 'HEAVY', img: 'assets/packing/sticker_heavy.webp', need: 'heavy', reason: 'noHeavy' }
+          { id: 'fragile', name: 'Fragile', img: 'assets/packing/sticker_fragile.webp', need: 'breakable', reason: 'noFragile' },
+          { id: 'heavy', name: 'Heavy', img: 'assets/packing/sticker_heavy.webp', need: 'heavy', reason: 'noHeavy' }
         ],
         tilt: 0,
         pressMs: 180,
@@ -714,8 +714,8 @@ GW.CONFIG = {
       warn: {
         from: 2,
         list: [
-          { id: 'sharp', name: 'SHARP stamp', img: 'assets/packing/warn_sharp.webp', mark: 'sharp', reason: 'noSharp' },
-          { id: 'electronics', name: 'ELECTRONICS stamp', nameSize: 13, img: 'assets/packing/warn_electronics.webp', mark: 'electronics', reason: 'noElectronics' }
+          { id: 'sharp', name: 'Sharp', img: 'assets/packing/warn_sharp.webp', mark: 'sharp', reason: 'noSharp' },
+          { id: 'electronics', name: 'Electronics', nameSize: 13, img: 'assets/packing/warn_electronics.webp', mark: 'electronics', reason: 'noElectronics' }
         ],
         thump: { f: 150, to: 80, dur: 0.1, vol: 0.18, noiseHz: 500, noiseDur: 0.06, noiseVol: 0.12 }
       },
@@ -737,11 +737,11 @@ GW.CONFIG = {
         title: 'Packing Rules',
         rows: [
           { icon: 'peanuts', text: 'Every box: packing peanuts.' },
-          { icon: 'breakable', text: 'Breakable: bubble wrap and a FRAGILE sticker.' },
-          { icon: 'heavy', text: 'Heavy: a HEAVY sticker.' },
+          { icon: 'breakable', text: 'Breakable: bubble wrap and a Fragile sticker.' },
+          { icon: 'heavy', text: 'Heavy: a Heavy sticker.' },
           { icon: 'soft', text: 'Soft: nothing to worry about!' },
           // From pack.warn.from unlocked regions (2f, draft wording, Claudia): both warning stamp pictures.
-          { icon: 'warn', text: 'Sharp or electronic?  Stamp it SHARP or ELECTRONICS.', warn: true }
+          { icon: 'warn', text: 'Sharp or electronic?  Add the Sharp or Electronics sticker.', warn: true }
         ]
       },
       // The box shaking off something meant for the other side: `times` swings `pct` % of its width each way over
@@ -871,8 +871,8 @@ GW.CONFIG = {
       elf: { sentAway: { ours: 0, tnp: -5 }, shipped: { ours: -3, tnp: 10 } },
       perfectTnp: -5,
       reasons: { item: 'Wrong item', missing: 'Missing item', noStamp: 'No stamp', wrongStamp: 'Wrong stamp', notPacked: 'Not packed',
-        noPeanuts: 'No peanuts', noBubble: 'No bubble wrap', noFragile: 'No FRAGILE', noHeavy: 'No HEAVY',
-        noSharp: 'No SHARP stamp', noElectronics: 'No ELECTRONICS stamp',     // 2f
+        noPeanuts: 'No peanuts', noBubble: 'No bubble wrap', noFragile: 'No Fragile', noHeavy: 'No Heavy',
+        noSharp: 'No Sharp', noElectronics: 'No Electronics',     // 2f
         wrongBox: 'Wrong box',                                                // 3c
         deniedReal: 'Denied a real order', approvedFake: 'Approved a fake', missedFake: 'Missed a fake',
         notApproved: 'Not approved', shippedTnp: 'Shipped to TNP' },
@@ -1182,8 +1182,8 @@ GW.CONFIG = {
         // 2f: the warning stamp page (Claudia's words, approved by Nathan with work order 2f, 2026-12-09) took a new id,
         // so a save that saw 2c's safety sticker page ('gnohio') sees this one once; the old id is no page now.
         { id: 'gnohio-warn', region: 'gnohio', title: 'New in Gnohio: warning stamps!', pic: 'assets/tutorial/gnohio.webp',
-          alt: 'An open work order for Scissors, beside a closed box with the SHARP stamp on it.',
-          text: 'Anything sharp gets the SHARP stamp, and anything electronic gets the ELECTRONICS stamp.  Drag them onto the closed box.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region.' },
+          alt: 'An open work order for Scissors, beside a closed box with the Sharp sticker on it.',
+          text: 'Anything sharp gets the Sharp sticker, and anything electronic gets the Electronics sticker.  Drag them onto the closed box.  Orders show only the town now, so tap the map on the wall to find its region, and stamp the box for that region.' },
         // Gnafrica's page (3d): Claudia's words, approved by Nathan with work order 3d (2026-12-09); the alt is her draft.
         // Its picture is made by tools/tutorial-shots.js (node tools/tutorial-shots.js gnafrica).
         { id: 'gnafrica-cooler', region: 'gnafrica', title: 'New in Gnafrica: the cooler!', pic: 'assets/tutorial/gnafrica.webp',
