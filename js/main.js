@@ -301,9 +301,11 @@ window.GW = window.GW || {};
     saveTimer += dt;
     E.capAll(s);
     if (saveTimer > C.autosaveSeconds) { saveTimer = 0; GW.state.save(s); }
-    requestAnimationFrame(frame);
+    requestAnimationFrame(tick);
   }
-  requestAnimationFrame(frame);
+  // The perf recorder (P3.4) wraps the loop only with ?debug=1; it measures and changes nothing.
+  var tick = /[?&]debug=1/.test(window.location.search) ? GW.perf.wrap(frame) : frame;
+  requestAnimationFrame(tick);
 
   // ---------- clipboard: border-image sizes follow the panel width ----------
   U.$all('.side-col, .shelf-col').forEach(function (col) {
@@ -646,6 +648,10 @@ window.GW = window.GW || {};
     // The label follows the setting: back to "Next: elf" once a trip has used it, "Random" if its region is locked again.
     setInterval(function () { ne.textContent = GW.ship.debugElf() ? FD.elfOn : FD.elf; ntLabel(); }, 500);
     bar.appendChild(ne);
+    // The perf recorder (P3.4): a tap records CONFIG.debug.perf.seconds and downloads the numbers; a second tap stops early.
+    var pf = U.el('button', 'debug-perf', C.debug.perf.label);
+    pf.addEventListener('click', function () { GW.perf.toggle(pf); });
+    bar.appendChild(pf);
     bar.appendChild(U.el('span', '', 'DEBUG'));
     document.body.appendChild(bar);
   }

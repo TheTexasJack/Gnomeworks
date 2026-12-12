@@ -28,7 +28,7 @@ Handy address flags:
 
 | Flag | Effect |
 | --- | --- |
-| `?debug=1` | Testing bar: add 1K / 1M / 1B cogs, spawn a shiny, skip ahead an hour |
+| `?debug=1` | Testing bar: add 1K / 1M / 1B cogs, spawn a shiny, start Wild Magic, the Megagnome, a Clone Attack, or Pressure Spike (and pick its song), skip ahead an hour, unlock or reset regions, pick the next truck or an elf, and **Record perf** (P3.4): records 15 seconds of how smoothly the game runs and downloads `gnomeworks-perf-<version>-<date>-<time>.json` to send to Claudia (a second tap stops early) |
 | `?hat=witch` | Preview a hat (classic, valentine, clover, easter, witch, santa) |
 
 `?ship=1` is retired (draft.122, Nathan 2026-12-11): the Shipping view is live for every player.  A similar flag will come back for dev testing and release.

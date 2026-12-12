@@ -3510,8 +3510,104 @@ async function boxesCheck(page, errors, name) {
   console.log(`boxes (${name}): 1 and 2 regions plain only, a plain box on its own after each stamp and hand-off; 3 regions no box on its own, the hint, get a box (Cooler, Plain, springs back), Not packed; box row, swap keeps everything, closed shakes, same type nothing, next box plain, face fits, scoring 15/−3/−3/10/TNP x2, log lines, Rules line, old save`);
 }
 
+// The perf recorder (P3.4, js/perf.js), its own pass at 1400 x 900.  With ?debug=1 and CONFIG.debug.perf.seconds shortened
+// to 2: "Record perf" counts down, a clone is dragged while it records, and a JSON file is offered with every section
+// (frames, the game's own work, long tasks, pointer with the held drag, the timeline, the scene, settings, the device),
+// its name and numbers in sane ranges, under 50 KB; a second tap stops early and still saves.  Without ?debug=1 there
+// is no button and nothing records.
+async function perfCheck(browser, errors) {
+  const fail = m => errors.push('perf: ' + m);
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => fail(`page error: ${e.message}`));
+  page.on('console', m => { if (m.type() === 'error') fail(`console: ${m.text()}`); });
+  await page.goto(URL);
+  await page.waitForTimeout(400);
+  if (await page.$('.debug-perf')) fail('the Record perf button shows without ?debug=1');
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => GW.perf.recording() || GW.perf.last() !== null)) fail('something recorded without ?debug=1');
+  await page.goto(URL + '?debug=1');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const s = GW.game.s; s.cogs = 1e12; s.cogsSeen = 1e12;
+    GW.CONFIG.shipping.tutorial.pages.forEach(p => { s.tutorial.seen[p.id] = true; });
+    GW.CONFIG.producers.forEach(p => { for (let i = 0; i < 12; i++) GW.econ.buy(s, 'producer', p.id); });
+    GW.CONFIG.debug.perf.seconds = 2;
+  });
+  await page.click('[data-view="floor"]');
+  await page.waitForTimeout(800);
+  await page.click('.debug-bar button:has-text("Clones")');
+  await page.waitForTimeout(600);
+  const btn = page.locator('.debug-perf');
+  if (await btn.textContent() !== 'Record perf') fail('the button reads ' + await btn.textContent());
+  const dl = page.waitForEvent('download', { timeout: 8000 });
+  await btn.click();
+  await page.waitForTimeout(150);
+  const counting = await btn.textContent();
+  if (counting !== 'Recording… 2') fail('while recording the button reads ' + counting);
+  // Drag a clone while it records (whichever is on screen and not done).
+  const c = await page.evaluate(() => { const el = [...document.querySelectorAll('.clone')].find(e => e.offsetWidth); if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+  if (!c) fail('no clone to drag');
+  else {
+    await page.mouse.move(c.x, c.y); await page.mouse.down();
+    for (let i = 0; i < 40; i++) { await page.mouse.move(c.x + i * 3, c.y - i, { steps: 1 }); await page.waitForTimeout(16); }
+    await page.mouse.up();
+  }
+  let rep = null, name = '';
+  try {
+    const d = await dl;
+    name = d.suggestedFilename();
+    const text = fs.readFileSync(await d.path(), 'utf8');
+    if (text.length > 50000) fail(`the file is ${text.length} bytes`);
+    rep = JSON.parse(text);
+  } catch (e) { fail('no file offered: ' + e.message); }
+  await page.waitForTimeout(100);
+  const ver = await page.evaluate(() => GW.VERSION);
+  if (!new RegExp('^gnomeworks-perf-' + ver.replace(/\./g, '\\.') + '-\\d{8}-\\d{6}\\.json$').test(name)) fail('file name ' + name);
+  if (await btn.textContent() !== 'Record perf') fail('after recording the button reads ' + await btn.textContent());
+  const toast = await page.textContent('#toast');
+  if (toast !== 'Perf saved: ' + name) fail('toast: ' + toast);
+  if (rep) {
+    for (const k of ['frames', 'gameWork', 'longTasks', 'pointer', 'timeline', 'scene', 'settings', 'device']) if (!rep[k]) fail('missing section ' + k);
+    const f = rep.frames || {}, w = rep.gameWork || {}, p = rep.pointer || {}, dv = rep.device || {}, st = rep.settings || {};
+    const sane = (v, lo, hi, what) => { if (typeof v !== 'number' || !(v >= lo && v <= hi)) fail(`${what} ${v} outside ${lo} to ${hi}`); };
+    sane(rep.seconds, 1.8, 3.5, 'seconds');
+    sane(f.count, 20, 2000, 'frames.count'); sane(f.averageFps, 5, 500, 'frames.averageFps');
+    sane(f.medianGapMs, 1, 200, 'frames.medianGapMs'); sane(f.p95GapMs, f.medianGapMs, 2000, 'frames.p95GapMs'); sane(f.worstGapMs, f.p95GapMs, 5000, 'frames.worstGapMs');
+    sane(f.over1_5xMedian, 0, f.count, 'frames.over1_5xMedian'); sane(f.over3xMedian, 0, f.over1_5xMedian, 'frames.over3xMedian');
+    sane(w.medianMs, 0, 200, 'gameWork.medianMs'); sane(w.worstMs, w.medianMs, 5000, 'gameWork.worstMs');
+    if (rep.longTasks && rep.longTasks.supported !== true) fail('Chromium supports longtask but the file says ' + JSON.stringify(rep.longTasks));
+    sane(p.eventsPerSecond, 1, 1000, 'pointer.eventsPerSecond'); sane(p.held && p.held.events, 1, 1000, 'pointer.held.events');
+    sane(p.held && p.held.seconds, 0.05, 3, 'pointer.held.seconds');
+    const sc = rep.scene && rep.scene.samples || [];
+    if (sc.length < 2) fail('scene samples ' + sc.length);
+    else {
+      if (sc[0].view !== 'floor') fail('scene view ' + sc[0].view);
+      if (!(sc[0].clones >= 1)) fail('scene clones ' + sc[0].clones);
+      if (!(sc[0].domElements > 100)) fail('scene domElements ' + sc[0].domElements);
+      if (!(sc[0].gnomesOwned && sc[0].gnomesOwned.tiny >= 12)) fail('scene gnomesOwned ' + JSON.stringify(sc[0].gnomesOwned));
+      if (typeof sc[0].beltItems !== 'number') fail('scene beltItems');
+    }
+    for (const k of ['calmMotion', 'deviceAsksReducedMotion', 'night', 'chatter']) if (typeof st[k] !== 'boolean') fail('settings.' + k + ' ' + st[k]);
+    if (!st.theme || st.calmSwitch === undefined) fail('settings.theme ' + st.theme);
+    if (!dv.userAgent || dv.viewport.width !== 1400 || !(dv.devicePixelRatio > 0) || dv.gameVersion !== ver) fail('device ' + JSON.stringify(dv));
+    sane(dv.refreshEstimateHz, 5, 500, 'device.refreshEstimateHz');
+    if (JSON.stringify(rep).includes('"cogs"') || JSON.stringify(rep).includes('stonks')) fail('save data in the file');
+  }
+  // A second tap stops early and still saves.
+  const dl2 = page.waitForEvent('download', { timeout: 4000 });
+  await page.evaluate(() => { GW.CONFIG.debug.perf.seconds = 15; });
+  await btn.click(); await page.waitForTimeout(700); await btn.click();
+  try { await dl2; const r = await page.evaluate(() => GW.perf.last()); if (!(r.seconds < 1.5)) fail('stop early recorded ' + r.seconds + ' s'); }
+  catch (e) { fail('stopping early offered no file'); }
+  if (await page.evaluate(() => GW.perf.recording())) fail('still recording after the second tap');
+  await page.screenshot({ path: path.join(OUT, 'perf-toast-desktop.png') });
+  await ctx.close();
+  console.log(`perf: no button without ?debug=1; countdown, a clone drag recorded (${rep ? rep.pointer.held.events : '?'} held events), every section sane, ${name}; a second tap stops early`);
+}
+
 // ONLY=warn,fleet (names: rest pack polish leave fake elf tutorial region regionOrder fleet warn gnohio gnafrica unlock multi boxes calm phone
-// tabs sideways lines engineer pressure boiler live) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
+// tabs sideways lines engineer pressure boiler live perf) runs just those checks after the basic run, for working on one part; a full run (no ONLY) is what
 // every commit needs.  calm, phone (the 2g phone polish), sideways, tabs, lines, and engineer run as passes of their own beside the
 // basic run.
 const want = k => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
@@ -4817,6 +4913,7 @@ console.log = (...a) => { const buf = passLog.getStore(); if (buf) buf.push(a.jo
   if (want('pressure')) passes.push(['pressure spike', pressureCheck]);
   if (want('boiler')) passes.push(['boiler taps', boilerCheck]);
   if (want('live')) passes.push(['shipping live', liveCheck]);
+  if (want('perf')) passes.push(['perf recorder', perfCheck]);
   const run = ([label, fn]) => {
     const lines = [], errors = [], start = Date.now();
     return passLog.run(lines, async () => {

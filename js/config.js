@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.125';
+GW.VERSION = '0.2.0-draft.126';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -1687,5 +1687,13 @@ GW.CONFIG = {
     { id: 'w_stick',  name: 'Gnome on a Stick', desc: 'Swipes hit for 8, and the gnome on the stick clicks +1.', cost: 1500000, weapon: 8, stick: true, requires: 'w_staff' }
   ],
 
-  warrior: { baseWeapon: 3, baseWeaponName: 'Dagger' }
+  warrior: { baseWeapon: 3, baseWeaponName: 'Dagger' },
+
+  // The debug bar's tools (?debug=1 only).  perf = the perf recorder (P3.4, js/perf.js): seconds recorded per tap;
+  // refreshMinFrames = idle frames in the first second needed for the refresh estimate (else all of that second's);
+  // revokeMs = how long the downloaded file's blob link lives; the button's words and the toast ({n} seconds left, {file} the name).
+  debug: {
+    perf: { seconds: 15, refreshMinFrames: 10, revokeMs: 60000,
+      label: 'Record perf', recording: 'Recording\u2026 {n}', saved: 'Perf saved: {file}' }
+  }
 };

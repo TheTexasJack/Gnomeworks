@@ -1,6 +1,6 @@
 # Work order: P3.4, the perf recorder (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-11.  The recorder's design was approved by Nathan 2026-12-11 ("approve!").  **Approved by:** Nathan, 2026-12-11 ("approve").
 **Model:** Opus 5.5
 
@@ -50,5 +50,31 @@ A debug-only tool that records 15 seconds of how smoothly the game runs and down
 - Without `?debug=1` nothing changes.
 
 ## Result (filled in by Claude Code)
+
+Built 2026-12-11 as **v0.2.0-draft.126**, 19:47 to 20:10 (about 23 minutes, two full smoke runs included).
+
+**What was built:**
+
+- `js/perf.js` (new, `GW.perf`), loaded before `main.js`.  "Record perf" in the `?debug=1` bar records `CONFIG.debug.perf.seconds` (15; new `CONFIG.debug.perf` holds the seconds, the refresh estimate's frame minimum, the blob link's life, and the words).  The button counts down ("Recording… 12"); a second tap stops early and saves.
+- The file has every section in Do 3, each with an `about` line in plain words: `frames`, `gameWork`, `longTasks` (`supported: false, note: "not supported"` where missing), `pointer` (page-wide and `held`, plus the coalesced count), `timeline` (one line per second: frames, worst gap, pointer events, clone held; added so a hitch can be matched to the drag), `scene` (once a second), `settings`, `device`.  No save data.
+- Named `gnomeworks-perf-<version>-<YYYYMMDD-HHMMSS>.json`, about 11 KB for 15 s.  Downloads through a link, or opens in a new tab where the browser has no download link (a browser that silently blocks a download cannot be detected from the page).  Toast "Perf saved: <file name>".
+- **Off by default:** `main.js` hands its loop to `GW.perf.wrap(frame)` only with `?debug=1`; without it the loop is `frame` exactly as before.  With `?debug=1` and not recording, the wrap checks one flag.  No listener or observer exists until the tap.  Nothing that moves changed.
+- **Refresh estimate:** the median gap of the first second's frames when the pointer was still; if the pointer moved in that second, all of that second's frames (the file says which).
+- **Smoke test:** `perfCheck`, its own pass (`ONLY=perf`), as in Do 6, plus the stop-early tap.  Screenshot `perf-toast-desktop.png`.
+- Docs: CHANGELOG, ENVIRONMENT (the debug bar's buttons, all of them now), ARCHITECTURE (the file table), HANDOFF, TASKS.
+
+**Smoke test:** the full run passed (487 s).  The run before it had one failure in `boxes` on desktop ("an old save's rows load with box types [\"plain\"]"), a check that reloads a second page after 400 ms; it passed alone (`ONLY=boxes`) and in the next full run, so it looks like a timing flake under load, unrelated to this change.  Worth watching.
+
+**Sample recording on Beast** (headless Chromium from Playwright, 1400 x 900, the Shop Floor with 70 of every gnome type, Clone Attack on, a clone dragged for 8 of the 15 seconds):
+
+- Frames: 899, 60 fps average, median 16.7 ms, 95th percentile 16.7, worst 16.8, 0 over 1.5x or 3x the median.
+- The game's own work: median 0.2 ms, 95th percentile 1.0, worst 3.9.
+- Long tasks: supported, 0.
+- Pointer: 44.9 events a second over the page; held 8.2 s, 480 events, 58.8 a second, median gap 16.9 ms.
+- Scene: the floor, 18 belt items, 4 clones, 2,623 page elements.  Refresh estimate 59.9 Hz; 32 threads.
+
+**Caveat:** headless Chromium paces frames on its own clock and paints nothing to a screen, so it cannot show the jerkiness Nathan sees; these numbers only prove the recorder works.  The diagnosis needs Nathan's own recording from his desktop browser: open the live game with `?debug=1`, go to the Shop Floor, start a Clone Attack with the debug bar's "Clones," tap "Record perf," and drag clones (and watch the belt) until it saves.  The low game-work numbers do already point toward Claudia's suspects (layout and paint from `left` and `top`, outside `frame`) rather than the game's own code.
+
+**Release note:** `docs/releases/v0.2.0-draft.126.md`: "No public note: this version adds only a debug tool.  Nothing to post."
 
 ## Review (Claudia)
