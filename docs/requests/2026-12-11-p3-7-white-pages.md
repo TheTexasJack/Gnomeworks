@@ -1,7 +1,7 @@
 # Work order: P3.7, the White Pages (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-11.  Claudia's six drafts were approved by Nathan 2026-12-11 ("Approved").  **Approved by:** (not yet)
+**Status:** Approved (queued after P3.6)
+**Written by:** Claudia, 2026-12-11.  Claudia's six drafts were approved by Nathan 2026-12-11 ("Approved").  **Approved by:** Nathan, 2026-12-11 ("approved.").
 **Model:** Opus 5.5
 
 ## Goal
