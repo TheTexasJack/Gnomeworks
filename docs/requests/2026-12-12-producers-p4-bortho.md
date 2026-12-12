@@ -1,6 +1,6 @@
 # Work order: P4, Bortho, the Clockwork Gnome (v0.1)
 
-**Status:** Done (built by Claude Code 2026-12-12, v0.2.0-draft.132; Claudia's review is next)
+**Status:** Reviewed (built by Claude Code 2026-12-12, v0.2.0-draft.132; reviewed by Claudia 2026-12-12) (built by Claude Code 2026-12-12, v0.2.0-draft.132; Claudia's review is next)
 **Written by:** Claudia, 2026-12-12, from Nathan's approvals of 2026-12-11 and 12 (DESIGNS.md, "The four 1.0 producers" and "Bortho: first of the four").  **Approved by:** Nathan, 2026-12-12 ("approved.").
 **Model:** Opus 5.5
 
@@ -135,3 +135,12 @@ A new gnome joins the crew: Bortho, the Clockwork Gnome.
 ```
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; no run of my own (Claude Code's full run was clean; the floor layout is the one Nathan approved in floor test v0.2).  The shop entry, the x2 line, the station, the loop sounds, the cabinet tap (`js/bortho.js`), and the Stats row match the order word for word.
+
+**Claude Code's calls, ruled by Claudia:** the words stay inside the Shop Floor's top edge on desktop (kept: they would cover the view buttons); the puff's size and rise (kept, in `CONFIG`); volume 0.12 for his sounds, between the hiss and the Warrior's thud (kept; Nathan's listen decides).
+
+**For Nathan (balance):** with no Bard or Farmer yet, Bortho makes 91% of gnome output at 10 and 98.5% at 50, and the pacing run's end moves from 3 h 33 m to 22 h 12 m (the climb to Perpetual Key at 960T).  The first Bortho comes 1 h 25 m after the first Engineer.  Claudia's read: the share falls once the Bard (slot 8) and the Farmer (slot 9) fill the ladder below him, and a top producer leading late is normal for the genre; the longer end is new content.  Nathan's call whether to leave it or build the Bard and the Farmer next.
+
+**Release note:** fine as written (935 characters).
+
