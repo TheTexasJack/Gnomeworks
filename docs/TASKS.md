@@ -1,6 +1,6 @@
 # Tasks and status
 
-Last updated 2026-12-11, at v0.2.0-draft.130 (P3.7, the White Pages tab in the computer; before it draft.129, P3.6, calmer drawing: the factory line and text only when it changes; before it draft.128, the shipping label cleanup, and draft.127, P3.5, a smoother Shop Floor; before it draft.126, P3.4, the perf recorder, debug only, and draft.125, P3.3, the boiler taps under Calm motion, and draft.124, the hat lip fix).  Next: the four producers' beat sheets (HANDOFF, "Tomorrow").  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
+Last updated 2026-12-11, at v0.2.0-draft.131 (P3.8, the stop-and-go belt and the full item mix; before it draft.130, P3.7, the White Pages tab in the computer; before it draft.129, P3.6, calmer drawing: the factory line and text only when it changes; before it draft.128, the shipping label cleanup, and draft.127, P3.5, a smoother Shop Floor; before it draft.126, P3.4, the perf recorder, debug only, and draft.125, P3.3, the boiler taps under Calm motion, and draft.124, the hat lip fix).  Next: the four producers' beat sheets (HANDOFF, "Tomorrow").  The Packing Line, with Gnomerica, Gnohio, and Gnafrica, is live for every player; `?ship=1` is retired.  The 1.0 producers have started: the Gnome Engineer is in the game.  HANDOFF's "Start here, new thread" has the next steps.
 
 ## The 1.0 line (Nathan, 2026-12-07)
 
@@ -57,8 +57,9 @@ Last updated 2026-12-11, at v0.2.0-draft.130 (P3.7, the White Pages tab in the c
     - [x] Work order P3.6 (`docs/requests/2026-12-11-p3-6-calmer-drawing.md`): the belt and the hatch as a factory line (one item every 0.9 s, rares and new finds first), one shelf flash per row per 0.5 s, and text written only when it changes (hidden tabs and closed shelf groups wait until they show).  Approved by Nathan 2026-12-11 ("approved.").  Built by Claude Code (draft.129, 2026-12-11).
     - [x] Claudia's review of P3.6 (passes, 2026-12-11).
     - [x] Work order P3.7 (`docs/requests/2026-12-11-p3-7-white-pages.md`), from tester feedback about the map: the computer's White Pages tab, every place on the map with its region and a fixed, fiction-safe number (`tools/whitepages.js`), People "Coming soon."  Approved by Nathan 2026-12-11 ("approved.").  Built by Claude Code (draft.130, 2026-12-11).  Unnamed map places show as "Unnamed town (Region)" (Nathan's pick during the build).
-    - [ ] Claudia's review of P3.7.
-    - [ ] Work order P3.8 (`docs/requests/2026-12-11-p3-8-stop-and-go-belt.md`), approved, queued after P3.7.
+    - [x] Claudia's review of P3.7 (passes, 2026-12-11).
+    - [x] Work order P3.8 (`docs/requests/2026-12-11-p3-8-stop-and-go-belt.md`), from Nathan on draft.129 (only Tiny Monsters, a constant flow): the full item mix again, and a stop-and-go belt (appear, hold 1 s, slide one slot).  Approved by Nathan 2026-12-11 ("approved.").  Built by Claude Code (draft.131, 2026-12-11).
+    - [ ] Claudia's review of P3.8.
     - [ ] Later White Pages content passes (Nathan, parked): People (named gnomes, monsters, creatures) and made-up businesses (hotels, restaurants, tour guides, lawn service).  DESIGNS.md, "White Pages."
     - [ ] Nathan records again on his Firefox after P3.6, with and without YouTube in another window.
     - [ ] Next suspects if hitches remain (Claude Code, P3.6 Result, not approved): the header's "Made" and cog counters still change, and so lay out the page, nearly every frame at high production (they show live numbers); showing them a few times a second would remove most of what is left.  Then the station pictures' act swaps (about 24 class changes a second with a full crew) and their drop-shadows (P3.5 step 7).

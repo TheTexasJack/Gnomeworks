@@ -412,11 +412,15 @@ GW.ui = (function () {
     var belt = el('div', 'belt');
     belt.style.left = L.belt.left + '%'; belt.style.width = L.belt.width + '%';
     belt.style.top = L.belt.top + '%'; belt.style.height = L.belt.height + '%';
-    belt.appendChild(el('div', 'belt-strip'));   // the texture, sliding on transform (P3.5)
+    beltReset();
+    var strip = el('div', 'belt-strip');   // the texture, moving on transform (P3.5), one slot per step (P3.8)
+    var reach = L.belt.width / F.belt.slots + F.belt.tile;   // room for one slot's slide from any stripe offset
+    strip.style.left = (-reach) + 'cqw'; strip.style.width = 'calc(100% + ' + reach + 'cqw)';
+    belt.appendChild(strip);
     floor.appendChild(belt);
+    BT.strip = strip; BT.tex = 0;
     floor.style.setProperty('--ride-top', L.belt.ride + '%');
     floor.style.setProperty('--ride-from', L.belt.left + '%');
-    floor.style.setProperty('--ride-dist', L.belt.width + 'cqw');   // the ride on transform: the floor is the size container (P3.5)
     L.slots.forEach(function (xy) {
       var st = el('div', 'station'); st.style.left = xy[0] + '%'; st.style.bottom = (100 - xy[1]) + '%';
       var plate = el('div', 'plate', '???'); plate.style.left = xy[0] + '%'; plate.style.top = (xy[1] + L.plateDrop) + '%';
@@ -609,6 +613,7 @@ GW.ui = (function () {
   var anims = {};
   function animateFloor(now, s) {
     syncLoops(now, s);
+    beltTick(now, s);
     if (s.view !== 'floor' || s.paused) return;
     var calm = GW.calm();   // calm motion (device or Info tab switch): frame swaps only, slower, no squash
     var r = E.rates(s), A = F.anim;
@@ -696,13 +701,84 @@ GW.ui = (function () {
     slot.plate.classList.add('locked');
   }
 
+  // ---------- the stop-and-go belt (P3.8) ----------
+  // CONFIG.floor.belt.slots slots along the belt.  An item appears in the first slot (a quick fade in), the belt
+  // holds holdSeconds, then every item and the texture slide one slot right in slideSeconds; the item in the last
+  // slot fades out as it slides off.  With the first slot free and nothing waiting the belt stays still (idle).
+  // Under Calm motion nothing slides: items fade out and back in one slot along, and the texture holds still.
+  // The belt keeps its own clock, which stops while paused (its animations pause with it).  Everything moves on
+  // transform and opacity (Web Animations), so nothing changes layout during a slide.  Off the Shop Floor the belt
+  // is cleared.
+  var BT = { items: [], phase: 'idle', clock: 0, end: 0, last: null, anims: [], held: false, strip: null, tex: 0 };
+  function beltStep() { return layout().belt.width / F.belt.slots; }
+  function beltTf(i) { return 'translateX(' + ((i + 0.5) * beltStep()).toFixed(3) + 'cqw) translate(-50%, -85%)'; }
+  function stripTf(x) { return 'translateX(' + x.toFixed(3) + 'cqw)'; }
+  function beltAnim(e, frames, ms, opts) {
+    var a = e.animate(frames, Object.assign({ duration: ms, fill: 'forwards' }, opts || {}));
+    if (BT.held) a.pause();
+    BT.anims.push(a);
+    return a;
+  }
+  function beltReset() {
+    BT.anims.forEach(function (a) { a.cancel(); });
+    BT.items.forEach(function (it) { it.el.remove(); });
+    BT.anims = []; BT.items = []; BT.phase = 'idle'; BT.held = false;
+  }
+  function beltReady() {
+    return GW.game.s.view === 'floor' && !GW.game.s.paused && BT.phase === 'idle' && !!$('#floor .belt-items');
+  }
   function beltItem(item) {
     var box = $('#floor .belt-items');
     if (!box) return;
     var p = el('div', 'belt-item tier-' + item.tier);
     p.appendChild(itemIcon(item));
+    p.style.transform = beltTf(0);
     box.appendChild(p);
-    setTimeout(function () { p.remove(); }, 6200);
+    BT.items.push({ el: p, i: 0 });
+    beltAnim(p, [{ opacity: 0 }, { opacity: 1 }], F.belt.fadeSeconds * 1000, { fill: 'none' });
+    BT.phase = 'hold'; BT.end = BT.clock + F.belt.holdSeconds * 1000;
+  }
+  function beltSlide() {
+    var ms = F.belt.slideSeconds * 1000, calm = GW.calm(), last = F.belt.slots - 1;
+    BT.anims = [];
+    BT.items.forEach(function (it) {
+      var a = beltTf(it.i), b = beltTf(it.i + 1), off = it.i >= last;
+      if (calm) beltAnim(it.el, off ? [{ opacity: 1 }, { opacity: 0 }]
+        : [{ opacity: 1, transform: a }, { opacity: 0, transform: a, offset: 0.5 }, { opacity: 0, transform: b, offset: 0.5 }, { opacity: 1, transform: b }], ms);
+      else beltAnim(it.el, off ? [{ transform: a, opacity: 1 }, { transform: b, opacity: 0 }] : [{ transform: a }, { transform: b }], ms, { easing: 'ease-in-out' });
+    });
+    if (!calm && BT.strip) {
+      var to = BT.tex + beltStep();
+      beltAnim(BT.strip, [{ transform: stripTf(BT.tex) }, { transform: stripTf(to) }], ms, { easing: 'ease-in-out' });
+      BT.tex = to % F.belt.tile;   // the stripes repeat every tile, so the wrap is invisible
+    }
+    BT.phase = 'slide'; BT.end = BT.clock + ms;
+  }
+  function beltSettle() {
+    BT.items = BT.items.filter(function (it) {
+      it.i += 1;
+      if (it.i >= F.belt.slots) { it.el.remove(); return false; }
+      it.el.style.transform = beltTf(it.i);
+      return true;
+    });
+    if (BT.strip) BT.strip.style.transform = stripTf(BT.tex);
+    BT.anims.forEach(function (a) { a.cancel(); });
+    BT.anims = [];
+    BT.phase = 'idle';
+  }
+  function beltInfo() {   // for the smoke test
+    return { phase: BT.phase, clock: BT.clock, items: BT.items.map(function (it) { return it.i; }), tex: BT.tex, anims: BT.anims.length };
+  }
+  function beltTick(now, s) {
+    if (s.view !== 'floor') { if (BT.items.length || BT.phase !== 'idle') beltReset(); BT.last = null; return; }
+    var hold = !!s.paused;
+    if (hold !== BT.held) { BT.held = hold; BT.anims.forEach(function (a) { if (hold) a.pause(); else a.play(); }); }
+    var dt = BT.last === null ? 0 : Math.max(0, Math.min(now - BT.last, 250));
+    BT.last = now;
+    if (hold) return;
+    BT.clock += dt;
+    if (BT.phase === 'hold' && BT.clock >= BT.end) beltSlide();
+    else if (BT.phase === 'slide' && BT.clock >= BT.end) beltSettle();
   }
 
   // ---------- effects ----------
@@ -795,6 +871,6 @@ GW.ui = (function () {
     init: init, updateShop: updateShop, updateFloor: updateFloor, animateFloor: animateFloor, updateStats: updateStats, updateCrew: updateCrew, updateHeader: updateHeader,
     floorLayout: layout,
     rebuildFloor: function () { buildFloor(); updateFloor(GW.game.s); },
-    buildShelf: buildShelf, flashItem: flashShelf, setText: setText, setHidden: setHidden, setStyle: setStyle, floatText: floatText, popItem: popItem, toast: toast, itemIcon: itemIcon
+    buildShelf: buildShelf, flashItem: flashShelf, setText: setText, setHidden: setHidden, setStyle: setStyle, floatText: floatText, popItem: popItem, beltReady: beltReady, beltInfo: beltInfo, toast: toast, itemIcon: itemIcon
   };
 })();

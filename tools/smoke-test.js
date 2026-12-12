@@ -3606,9 +3606,12 @@ async function perfCheck(browser, errors) {
   console.log(`perf: no button without ?debug=1; countdown, a clone drag recorded (${rep ? rep.pointer.held.events : '?'} held events), every section sane, ${name}; a second tap stops early`);
 }
 
-// The factory line and write-on-change (P3.6).  A full crew (120 of each gnome) on the Shop Floor: belt icons arrive
-// no closer than CONFIG.floor.beltGapSeconds apart, a forced legendary (sent with a common behind it) takes the next
-// spot, and a new shelf find the sample missed jumps the line too.  The same on The Machine view's hatch.  A burst of
+// The factory line and write-on-change (P3.6, P3.8).  A full crew (120 of each gnome) on the Shop Floor: over 20 steps
+// the stop-and-go belt shows several tiers (not only rare ones), items appear only in the first slot and move one
+// slot per step, holds measure CONFIG.floor.belt.holdSeconds and slides slideSeconds; with no production the belt
+// holds still; under Calm nothing slides; paused, nothing moves.  A forced legendary (sent with a common behind it)
+// takes the next step, and a new shelf find the sample missed jumps the line too.  The hatch pops no closer than
+// CONFIG.machine.popGapSeconds apart, and a forced legendary takes its next spot.  A burst of
 // flashes on one shelf row flashes it once.  The shelf counts, shop costs and owned counts, the Stats rows, and the
 // header show the right numbers after buys and item drops, paused so nothing moves under the reading; a buy made
 // while the Shop tab is closed shows the moment the tab opens; the gears turn again the frame The Machine shows.
@@ -3633,11 +3636,26 @@ async function factoryCheck(browser, errors) {
     // A test hook on the economy's tick: sends extra drawn items once production has made something.
     window.__inject = null;
     const tick = GW.econ.tick;
-    GW.econ.tick = function (s, dt, ev) { tick.apply(this, arguments); if (window.__inject && ev.itemsMade) { window.__inject(ev); window.__inject = null; } };
+    GW.econ.tick = function (s, dt, ev) {
+      tick.apply(this, arguments);
+      if (window.__mute) { ev.itemsMade = 0; ev.visualItems.length = 0; ev.newItems.length = 0; }   // no production drawn
+      if (window.__inject && ev.itemsMade) { window.__inject(ev); window.__inject = null; }
+    };
+    // Every frame, the belt's phase changes with the frame's clock and its slots.
+    window.__steps = [];
+    let lastPhase = null;
+    const look = () => {
+      const b = GW.ui.beltInfo();
+      if (b.phase !== lastPhase) { window.__steps.push({ t: document.timeline.currentTime, phase: b.phase, items: b.items }); lastPhase = b.phase; }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
   });
   const rate = await page.evaluate(() => GW.econ.rates(GW.game.s).total / GW.econ.clicksPerItem(GW.game.s));
   if (rate < 20) fail(`only ${rate.toFixed(1)} items a second; the check wants heavy production`);
-  const gap = await page.evaluate(() => GW.CONFIG.floor.beltGapSeconds * 1000);
+  const gap = await page.evaluate(() => GW.CONFIG.machine.popGapSeconds * 1000);
+  const BC = await page.evaluate(() => GW.CONFIG.floor.belt);
+  const holdMs = BC.holdSeconds * 1000, slideMs = BC.slideSeconds * 1000;
   const gapsOf = list => list.slice(1).map((a, i) => a.t - list[i].t);
   const watch = async (view, cls, label) => {
     await page.evaluate(() => { window.__arrivals = []; });
@@ -3659,13 +3677,88 @@ async function factoryCheck(browser, errors) {
     const r = await page.evaluate(() => ({ list: window.__arrivals, at: window.__injectedAt }));
     const next = r.list.filter(a => a.cls.includes(cls) && a.t >= r.at)[0];
     if (!next || !next.cls.includes('tier-legendary')) fail(`${label}: the next icon after a forced legendary was ${next ? next.cls : 'none'}`);
-    else if (next.t - r.at > gap + 50) fail(`${label}: the legendary took ${(next.t - r.at).toFixed(0)} ms`);
+    else if (next.t - r.at > (cls === 'belt-item' ? holdMs + slideMs : gap) + 50) fail(`${label}: the legendary took ${(next.t - r.at).toFixed(0)} ms`);
     return next ? Math.round(next.t - r.at) : -1;
   };
   await page.click('[data-view="floor"]');
   await page.waitForTimeout(1000);
-  const belt = await watch('floor', 'belt-item', 'belt');
+  // 20 steps of the stop-and-go belt (P3.8).
+  const belt = await (async () => {
+    await page.evaluate(() => { window.__arrivals = []; window.__steps = []; });
+    await page.waitForTimeout((holdMs + slideMs) * 20 + 400);
+    const r = await page.evaluate(() => ({ arr: window.__arrivals.filter(a => a.cls.includes('belt-item')), steps: window.__steps }));
+    const tiers = {};
+    r.arr.forEach(a => { const m = a.cls.match(/tier-(\w+)/); if (m) tiers[m[1]] = (tiers[m[1]] || 0) + 1; });
+    const names = Object.keys(tiers);
+    if (r.arr.length < 18) fail(`belt: only ${r.arr.length} items placed over 20 steps`);
+    if (names.length < 2 || names.every(n => n === 'rare')) fail(`belt: the mix over 20 steps was ${JSON.stringify(tiers)}`);
+    const holds = [], slides = [];
+    let bad = '';
+    for (let i = 1; i < r.steps.length; i++) {
+      const a = r.steps[i - 1], b = r.steps[i];
+      if (a.phase === 'hold' && b.phase === 'slide') holds.push(b.t - a.t);
+      if (a.phase === 'slide' && b.phase === 'idle') {
+        slides.push(b.t - a.t);
+        const want = a.items.map(x => x + 1).filter(x => x < BC.slots);
+        if (JSON.stringify(b.items) !== JSON.stringify(want)) bad = bad || `a slide moved ${JSON.stringify(a.items)} to ${JSON.stringify(b.items)}`;
+      }
+      if (b.phase === 'hold') {
+        const prev = a.items, now = b.items;
+        if (now.length !== prev.length + 1 || now[now.length - 1] !== 0 || now.slice(0, -1).some(x => x === 0)) bad = bad || `an item was placed as ${JSON.stringify(prev)} to ${JSON.stringify(now)}`;
+      }
+    }
+    if (bad) fail('belt: ' + bad);
+    const off = (list, want) => list.filter(x => Math.abs(x - want) > 60);
+    if (holds.length < 15 || off(holds, holdMs).length) fail(`belt: holds ${holds.map(x => x.toFixed(0)).join(', ')} (want ${holdMs} ms)`);
+    if (slides.length < 15 || off(slides, slideMs).length) fail(`belt: slides ${slides.map(x => x.toFixed(0)).join(', ')} (want ${slideMs} ms)`);
+    const avg = l => l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0;
+    return { n: r.arr.length, tiers, hold: avg(holds), slide: avg(slides), steps: slides.length };
+  })();
   const legBelt = await forced('belt-item', 'belt');
+  // The belt's look right now: every item's transform and the texture's.
+  const beltLook = () => page.evaluate(() => ({
+    phase: GW.ui.beltInfo().phase,
+    items: [...document.querySelectorAll('#floor .belt-item')].map(e => getComputedStyle(e).transform).join('|'),
+    strip: getComputedStyle(document.querySelector('#floor .belt-strip')).transform,
+    stripAnims: document.querySelector('#floor .belt-strip').getAnimations().length
+  }));
+  // Paused mid-step: nothing moves.
+  await page.evaluate(async () => {
+    while (GW.ui.beltInfo().phase !== 'slide') await new Promise(r => requestAnimationFrame(r));
+    // pause the first moment the slide is seen (frames run slowly under this much production)
+    if (!GW.game.s.paused) document.getElementById('pauseBtn').click();
+  });
+  await page.waitForTimeout(100);   // the belt stops on the next frame
+  const p0 = await beltLook();
+  await page.waitForTimeout(1500);
+  const p1 = await beltLook();
+  if (p0.phase !== 'slide' || JSON.stringify(p0) !== JSON.stringify(p1)) fail(`belt: paused mid-slide, it moved (${JSON.stringify(p0)} to ${JSON.stringify(p1)}, paused ${await page.evaluate(() => GW.game.s.paused)})`);
+  await page.evaluate(() => { if (GW.game.s.paused) document.getElementById('pauseBtn').click(); });
+  await page.waitForTimeout(600);
+  if ((await beltLook()).phase === 'slide') fail('belt: the slide did not finish after resuming');
+  // No production: the belt holds still.
+  await page.evaluate(() => { window.__mute = true; });
+  await page.waitForTimeout((holdMs + slideMs) * 2.5);   // an item already waiting may still take one step
+  const q0 = await beltLook();
+  await page.waitForTimeout(2000);
+  const q1 = await beltLook();
+  if (q0.phase !== 'idle' || JSON.stringify(q0) !== JSON.stringify(q1)) fail(`belt: with no production it moved (${q0.phase} to ${q1.phase})`);
+  await page.evaluate(() => { window.__mute = false; });
+  // Under Calm nothing slides: items keep their place until the fade swap, and the texture holds still.
+  const calm = await page.evaluate(async () => {
+    GW.motion.set(true);
+    const wait = f => new Promise(r => { const go = () => f() ? r() : requestAnimationFrame(go); go(); });
+    await wait(() => GW.ui.beltInfo().phase === 'hold');
+    await wait(() => GW.ui.beltInfo().phase === 'slide');
+    const pos = () => [...document.querySelectorAll('#floor .belt-item')].map(e => Math.round(e.getBoundingClientRect().left));
+    const strip = document.querySelector('#floor .belt-strip');
+    const a = pos(), s0 = getComputedStyle(strip).transform;
+    await new Promise(r => setTimeout(r, GW.CONFIG.floor.belt.slideSeconds * 1000 * 0.35));
+    const b = pos(), s1 = getComputedStyle(strip).transform;
+    GW.motion.set(false);
+    return { moved: JSON.stringify(a) !== JSON.stringify(b), strip: s0 !== s1 || strip.getAnimations().length > 0, n: a.length };
+  });
+  if (calm.moved || calm.strip) fail(`belt: under Calm something slid (${JSON.stringify(calm)})`);
   // A new shelf find the sample did not draw: an unfound uncommon arrives as a new item only.
   const fresh = await page.evaluate(() => {
     const s = GW.game.s, it = GW.CONFIG.items.find(i => i.tier === 'uncommon' && !s.items[i.id] && !i.img);
@@ -3807,7 +3900,7 @@ async function factoryCheck(browser, errors) {
   tab.out.slice(0, 5).forEach(m => fail('phone shelf tab: ' + m));
   if (tab.found < 10) fail(`phone: only ${tab.found} items found, the check wants a busy shelf`);
   await pctx.close();
-  console.log(`factory: ${rate.toFixed(0)} items/s; belt ${belt.n} icons in 5 s (closest ${belt.min.toFixed(0)} ms), hatch ${hatch.n} (closest ${hatch.min.toFixed(0)} ms); `
+  console.log(`factory: ${rate.toFixed(0)} items/s; belt ${belt.n} items over ${belt.steps} steps (${Object.entries(belt.tiers).map(e => e.join(' ')).join(', ')}), holds ${belt.hold.toFixed(0)} ms, slides ${belt.slide.toFixed(0)} ms, still with no production, paused, and under Calm; hatch ${hatch.n} (closest ${hatch.min.toFixed(0)} ms); `
     + `a forced legendary came next (${legBelt} ms belt, ${legHatch} ms hatch)${fresh ? ', a new find too' : ''}; one flash per burst; numbers right after drops, a group opening (${opened && opened.group}), a buy, a view and tab switch; the phone's Shelf tab right as it opens (${tab.found} found)`);
 }
 

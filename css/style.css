@@ -723,20 +723,15 @@ body.boiler-debug .station .boiler-tap { outline: 2px dashed #ff2bd6; outline-of
 }
 .plate.locked { opacity: .55; }
 .belt { position: absolute; pointer-events: none; overflow: hidden; }
-/* P3.5: the belt's texture sits on a strip one tile (3.6cqw) wider than the belt that slides one tile and repeats,
-   so it moves on the graphics card (transform) in place of repainting the belt every frame.  Same speed, same look. */
+/* P3.5, P3.8: the belt's texture sits on a strip wider than the belt (js/ui.js sets its left and width: one slot plus one
+   stripe tile) that moves one slot per step on transform, then holds still with the items. */
 .belt-strip { position: absolute; top: 0; bottom: 0; left: -3.6cqw; width: calc(100% + 3.6cqw);
-  background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 .3cqw, transparent .3cqw 3.6cqw);
-  animation: belt 1.1s linear infinite; }
-@keyframes belt { from { transform: translateX(0); } to { transform: translateX(3.6cqw); } }
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 .3cqw, transparent .3cqw 3.6cqw); will-change: transform; }
 .belt-items { position: absolute; inset: 0; pointer-events: none; }
-/* each item starts at the belt's left end and slides the belt's width (--ride-dist, set by js/ui.js) on transform (P3.5) */
-.belt-item { position: absolute; top: var(--ride-top); left: var(--ride-from); transform: translate(-50%, -85%); animation: ride 6s linear forwards; }
+/* P3.8: each item sits at the belt's left end and js/ui.js moves it slot to slot on transform (the stop-and-go belt) */
+.belt-item { position: absolute; top: var(--ride-top); left: var(--ride-from); transform: translate(-50%, -85%); will-change: transform, opacity; }
 .belt-item .item-icon { width: 6.5cqmin; height: 6.5cqmin; font-size: 5cqmin; }
 .belt-item.tier-rare .item-icon { filter: drop-shadow(0 0 6px #6fa8ff); }
-@keyframes ride { 0% { transform: translateX(0) translate(-50%, -85%); opacity: 0; } 6% { opacity: 1; } 90% { opacity: 1; }
-  100% { transform: translateX(var(--ride-dist)) translate(-50%, -85%); opacity: 0; } }
-body.paused .belt-strip, body.paused .belt-item { animation-play-state: paused; }
 .crew-thumb { height: 40px; width: 40px; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
 .crew-group { gap: 6px; padding: 3px 12px 3px 3px; border-radius: 30px; background: rgba(0,0,0,.28); border: 1px solid var(--brass-dark); }
 .shop-icon { width: 46px; height: 46px; flex: none; align-self: center; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }

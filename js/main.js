@@ -157,12 +157,14 @@ window.GW = window.GW || {};
   machine.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   // ---------- item events ----------
-  // The factory line (P3.6): one icon enters the belt (or pops from the hatch) at most every gap seconds.  One item
-  // waits for the next spot; a newer one takes its place unless the waiting one is rarer.  Super rares, legendaries,
-  // and new shelf finds outrank ordinary items, so they take the next spot.  Items not drawn still count (they were
-  // added in the economy already); they only join the "+N items" float.  Nothing here touches the math.
+  // The factory line (P3.6, P3.8): one item waits for the next spot on the belt (or the hatch); a newer one takes its
+  // place unless the waiting one outranks it.  Common, uncommon, and rare are all ordinary (P3.8), so the belt shows
+  // the full mix; super rares, legendaries, and new shelf finds outrank them and take the next spot.  The belt takes
+  // an item whenever its first slot is free (UI.beltReady, the stop-and-go belt); the hatch pops one at most every
+  // popGapSeconds.  Items not drawn still count (they were added in the economy already); they only join the
+  // "+N items" float.  Nothing here touches the math.
   var line = { waiting: null, rank: -1, nextAt: 0 }, extraItems = 0, shelfDirty = false;
-  var TIER_RANK = { common: 0, uncommon: 1, rare: 2, superrare: 3, legendary: 4 };
+  var TIER_RANK = { common: 0, uncommon: 0, rare: 0, superrare: 3, legendary: 4 };
 
   function lineRank(it, isNew) {
     var r = TIER_RANK[it.tier] || 0;
@@ -170,7 +172,7 @@ window.GW = window.GW || {};
   }
   function lineOffer(it, isNew) {
     var r = lineRank(it, isNew);
-    if (line.waiting && r < line.rank) { extraItems += 1; return; }   // a rarer one waiting is never replaced
+    if (line.waiting && r < line.rank) { extraItems += 1; return; }   // a higher rank waiting is never replaced
     if (line.waiting) extraItems += 1;
     line.waiting = it; line.rank = r;
   }
@@ -187,10 +189,12 @@ window.GW = window.GW || {};
   }
 
   function drainPops(now) {
-    if (!line.waiting || now < line.nextAt) return;
+    if (!line.waiting) return;
+    if (s.view === 'floor') { if (!UI.beltReady()) return; }   // the belt's first slot is free during a hold
+    else if (now < line.nextAt) return;
     var it = line.waiting;
     line.waiting = null; line.rank = -1;
-    line.nextAt = now + (s.view === 'floor' ? C.floor.beltGapSeconds : C.machine.popGapSeconds) * 1000;
+    if (s.view !== 'floor') line.nextAt = now + C.machine.popGapSeconds * 1000;
     UI.popItem(it); SFX.drop(it.tier, s.view === 'floor');
   }
 

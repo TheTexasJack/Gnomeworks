@@ -3,7 +3,7 @@
    Change a value, reload the page, done.  Bump GW.VERSION on every change. */
 window.GW = window.GW || {};
 
-GW.VERSION = '0.2.0-draft.130';
+GW.VERSION = '0.2.0-draft.131';
 
 GW.CONFIG = {
   // Shop branding.  Leave logo null until the shop's new logo is final.
@@ -1571,9 +1571,11 @@ GW.CONFIG = {
   // The Shop Floor: where each gnome type works.  slot = station number (0 to 11, bottom row first).
   // parts are drawn left to right, h = height as a percent of the floor.
   floor: {
-    // The belt's factory line (P3.6): a new icon enters the belt at most every beltGapSeconds; items made in between
-    // still count and are not drawn.  Each shelf row flashes at most once per shelfFlashSeconds.
-    beltGapSeconds: 0.9,
+    // The stop-and-go belt (P3.8): slots evenly spaced slots along the belt.  An item waiting in the factory line
+    // appears in the first slot, the belt holds holdSeconds, then everything slides one slot right in slideSeconds.
+    // With nothing waiting the belt stays still.  Items made in between still count and are not drawn.  tile = the
+    // texture's stripe spacing in cqw (P3.5).  Each shelf row flashes at most once per shelfFlashSeconds.
+    belt: { slots: 7, holdSeconds: 1.0, slideSeconds: 0.35, fadeSeconds: 0.15, tile: 3.6 },
     shelfFlashSeconds: 0.5,
     // Two backgrounds: wide for desktop, tall for phones.  slots are [x %, feet line %].
     layouts: {
