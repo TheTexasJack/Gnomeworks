@@ -1,6 +1,6 @@
 # Work order: P3.4, the perf recorder (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.126; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11.  The recorder's design was approved by Nathan 2026-12-11 ("approve!").  **Approved by:** Nathan, 2026-12-11 ("approve").
 **Model:** Opus 5.5
 
@@ -78,3 +78,8 @@ Built 2026-12-11 as **v0.2.0-draft.126**, 19:47 to 20:10 (about 23 minutes, two 
 **Release note:** `docs/releases/v0.2.0-draft.126.md`: "No public note: this version adds only a debug tool.  Nothing to post."
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; no run of my own.  `main.js` hands its loop to `GW.perf.wrap` only with `?debug=1`, and the wrap is one flag check when not recording.  The drag is detected through the existing `dragging-clone` class, so `clones.js` is untouched.  The `boxes` failure in the first full run passed alone and in the second full run, so it is logged as a parallel-run flake.  The toast under the debug bar is a known issue (Nathan's screenshot), now in TASKS.
+
+**For P3.5, a third suspect (Claudia):** while a clone is held, `#floor.dragging-clone .clone-arrow svg` gets two large `drop-shadow` filters with a faster animation (css/style.css near line 1135).  Big blurred filters repaint every frame, and Firefox on Linux (Nathan's browser) pays heavily for them.  Nathan's process list (2026-12-11) shows the machine nearly idle, so the jerkiness is not system load.
+
