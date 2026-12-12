@@ -1,7 +1,7 @@
 # Work order: P3.8, the stop-and-go belt and the item mix (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-11.  Claudia's eight drafts were approved by Nathan 2026-12-11 ("approved").  **Approved by:** (not yet)
+**Status:** Approved (queued after P3.7)
+**Written by:** Claudia, 2026-12-11.  Claudia's eight drafts were approved by Nathan 2026-12-11 ("approved").  **Approved by:** Nathan, 2026-12-11 ("approved.").
 **Model:** Opus 5.5
 
 ## Goal
