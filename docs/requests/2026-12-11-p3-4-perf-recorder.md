@@ -1,7 +1,7 @@
 # Work order: P3.4, the perf recorder (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-11.  The recorder's design was approved by Nathan 2026-12-11 ("approve!").  **Approved by:** (not yet)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11.  The recorder's design was approved by Nathan 2026-12-11 ("approve!").  **Approved by:** Nathan, 2026-12-11 ("approve").
 **Model:** Opus 5.5
 
 ## Goal
