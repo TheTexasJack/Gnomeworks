@@ -1,6 +1,6 @@
 # Work order: P3.3, the boiler taps work under Calm motion (v0.1)
 
-**Status:** Approved
+**Status:** Done
 **Written by:** Claudia, 2026-12-11, from Nathan's phone test.  **Approved by:** Nathan, 2026-12-11 ("That's fine. Approved").
 **Model:** Opus 5.5
 
@@ -42,5 +42,16 @@ His phone test of draft.124: "Clicking the broiler over and over does make the h
 - A blowout under Calm does not shake the screen.
 
 ## Result (filled in by Claude Code)
+
+**Built 2026-12-11, about 18:40 to 18:55 CST (about 15 minutes, plus an 8 minute full smoke test), as v0.2.0-draft.125.**
+
+- **The taps under Calm:** the Calm early return in `boilerTap` (`js/pressure.js`) is gone.  Under Calm the taps count and open the stage exactly as with Calm off (10 Engineers, nothing else open, 20 real taps each within 1 s, the robot check, the whistle, straight to the stage).  The puff is skipped under Calm; the hiss plays as before.  The comment above the boiler code now gives Nathan's call.
+- **Timed spikes and `debugStart`:** unchanged.  Under Calm they still vent on their own with the toast and no words.
+- **The stage under Calm:** `finish` skips `pz-shake` under Calm; the BLOWOUT! card, the pan crash, and the dark puff stay.  **What I found moving the whole screen:** only the blowout shake.  Everything else on the stage moves inside it: the rising arrows (the game itself), the needle, the target flash (brightness only), the hit and dark puffs (local, over a target or the gauge), and the close fade (opacity only, no movement).  The stage opens with no animation.  Nothing else changed.
+- **Smoke test:** `boilerCheck`'s old Calm case (hiss only, nothing starts) is replaced by one that runs after the second boiler run, on both sizes: under Calm 20 taps about 0.3 s apart open the stage, with the whistle and at least 10 hisses asked for, no words, and no puffs; a blowout under Calm adds no `pz-shake`; a timed spike under Calm (`due` set to 0) vents on its own with the calm toast, no words, no stage, and the timer reset.  A Calm-off blowout is now checked to shake, so the Calm check proves something.
+- **Full smoke test:** all clear (487 s).  Boiler pass: `boiler (desktop): ... 20 taps open the stage (spread 0.070), blowout shakes, timer 381 s, again at once, Calm: taps open the stage, no puff, no shake, timed spike vents`; the phone line reads the same (spread 0.066, timer 396 s).
+- **Docs:** CHANGELOG, DESIGNS ("The boiler taps," Calm motion, with Nathan's words), EVENTS (Pressure Spike's heading, second way in, and Calm motion rows), HANDOFF, TASKS (P3.3 checked, Claudia's review of P3.3 added).
+- **Release note:** `docs/releases/v0.2.0-draft.125.md` holds one line: "No public note: this version changes only the secret (Nathan, 2026-12-11).  Nothing to post."
+- Not checked on a real phone; Nathan's Android with reduced motion is the test that matters.
 
 ## Review (Claudia)

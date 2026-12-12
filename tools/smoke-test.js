@@ -4513,6 +4513,12 @@ async function boilerCheck(browser, errors) {
       await Promise.all(sent);
     };
     const settle = () => page.waitForTimeout(250);
+    // Fill the gauge at once and report whether the BLOWOUT! card's box shook (null: no card).
+    const blowout = async () => {
+      await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 50; });
+      const ok = await page.waitForFunction(() => { const c = document.querySelector('.pz-card.blowout'); return c && !c.hidden; }, null, { timeout: 15000 }).then(() => true).catch(() => false);
+      return ok ? page.evaluate(() => !!document.querySelector('.pz-box.pz-shake')) : null;
+    };
 
     // The area: over the boiler in his station; on a phone grown toward 44 x 44, clear of other stations and plates.
     const geo = await page.evaluate(() => {
@@ -4574,19 +4580,6 @@ async function boilerCheck(browser, errors) {
     const robotSpread = d.boiler.spread;
     await page.waitForTimeout(1200);
 
-    // Under Calm: the hiss only.
-    await page.evaluate(() => GW.motion.set(true));
-    await page.waitForTimeout(200);
-    const c0 = await page.evaluate(() => GW.sfx.hisses());
-    let calmPuff = 0;
-    for (let i = 0; i < 20; i++) { if (i) await page.waitForTimeout(240 + Math.random() * 120); await tapOnce(); calmPuff += await page.evaluate(() => document.querySelectorAll('#floor .boiler-puff').length); }
-    await settle();
-    d = await dbg();
-    if (d.run || d.float || calmPuff) fail(`${name}: under Calm ${d.run ? 'the stage opened' : d.float ? 'the words floated' : calmPuff + ' puffs showed'}`);
-    if (await page.evaluate(() => GW.sfx.hisses()) - c0 < 10) fail(`${name}: under Calm the hiss went quiet`);
-    await page.evaluate(() => GW.motion.set(false));
-    await page.waitForTimeout(1200);
-
     // While the words float: nothing new starts.
     await page.click('.debug-bar button:has-text("Pressure Spike")');
     await page.waitForTimeout(300);
@@ -4611,8 +4604,9 @@ async function boilerCheck(browser, errors) {
     if (t1.taps !== t0.taps) fail(`${name}: the boiler run's taps counted as gear taps`);
     const humanSpread = d.boiler.spread;
     if (name === 'phone') await page.screenshot({ path: path.join(OUT, 'boiler-stage-phone.png') });
-    // End it fast (the gauge climbs at once), then the timer is due 5 to 7 minutes out.
-    await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 50; });
+    // End it fast (the gauge climbs at once): a blowout, with the shake.  Then the timer is due 5 to 7 minutes out.
+    const shook = await blowout();
+    if (shook !== true) fail(`${name}: a blowout with Calm off ${shook === null ? 'never showed its card' : 'did not shake'}`);
     await page.waitForFunction(() => !GW.pressure.isActive() && !document.querySelector('.pz'), null, { timeout: 15000 }).catch(() => fail(`${name}: the boiler's stage did not close`));
     await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 0.015; });
     const due = await page.evaluate(() => GW.game.s.pressure.due);
@@ -4625,7 +4619,37 @@ async function boilerCheck(browser, errors) {
     await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 50; });
     await page.waitForFunction(() => !GW.pressure.isActive(), null, { timeout: 15000 }).catch(() => fail(`${name}: the second stage did not close`));
     await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 0.015; });
-    console.log(`boiler (${name}): area ${A.width.toFixed(0)} x ${A.height.toFixed(0)} px, 9 puff, 1.2 s gap, robot (spread ${robotSpread && robotSpread.toFixed(4)}), Calm, words up, 20 taps open the stage (spread ${humanSpread && humanSpread.toFixed(3)}), timer ${Math.round(due)} s, again at once`);
+
+    // Under Calm (P3.3): 20 taps open the stage the same (the hiss and the whistle, no words, no puff), a blowout does
+    // not shake, and a timed spike still vents on its own with no words.
+    await page.evaluate(() => GW.motion.set(true));
+    await page.waitForTimeout(1200);
+    await hold();
+    const c0 = await page.evaluate(() => GW.sfx.hisses());
+    let calmPuff = 0;
+    for (let i = 0; i < 20; i++) { if (i) await page.waitForTimeout(240 + Math.random() * 120); await tapOnce(); calmPuff += await page.evaluate(() => document.querySelectorAll('#floor .boiler-puff').length); }
+    await page.waitForTimeout(150);
+    d = await dbg();
+    const cw = await page.evaluate(() => !!document.querySelector('.pz-float') && !document.querySelector('.pz-float').hidden);
+    if (!d.run || d.boiler.starts !== 3) fail(`${name}: under Calm 20 taps 0.3 s apart did not open the stage (count ${d.boiler.count}, spread ${d.boiler.spread})`);
+    if (d.float || cw) fail(`${name}: under Calm the boiler showed the floating words`);
+    if (calmPuff) fail(`${name}: under Calm ${calmPuff} puffs showed`);
+    if (!d.sounds.includes('whistle')) fail(`${name}: under Calm no whistle on the 20th tap`);
+    if (await page.evaluate(() => GW.sfx.hisses()) - c0 < 10) fail(`${name}: under Calm the hiss went quiet`);
+    const calmShook = await blowout();
+    if (calmShook !== false) fail(`${name}: a blowout under Calm ${calmShook === null ? 'never showed its card' : 'shook the screen'}`);
+    await page.waitForFunction(() => !GW.pressure.isActive() && !document.querySelector('.pz'), null, { timeout: 15000 }).catch(() => fail(`${name}: the Calm stage did not close`));
+    await page.evaluate(() => { GW.CONFIG.pressure.creepPerSecond = 0.015; });
+    await page.evaluate(() => { GW.game.s.pressure.due = 0; });
+    await page.waitForTimeout(600);
+    d = await dbg();
+    const spike = await page.evaluate(() => ({ due: GW.game.s.pressure.due, words: !!document.querySelector('.pz-float') && !document.querySelector('.pz-float').hidden,
+      stage: !!document.querySelector('.pz'), toast: document.getElementById('toast').textContent, want: GW.CONFIG.pressure.words.calmToast }));
+    if (d.float || d.run || spike.words || spike.stage) fail(`${name}: a timed spike under Calm ${d.run || spike.stage ? 'opened the stage' : 'showed the words'}`);
+    if (!(spike.due >= 295)) fail(`${name}: a timed spike under Calm did not vent on its own (due ${spike.due})`);
+    if (spike.toast !== spike.want) fail(`${name}: a timed spike under Calm showed no toast (${spike.toast})`);
+    await page.evaluate(() => GW.motion.set(false));
+    console.log(`boiler (${name}): area ${A.width.toFixed(0)} x ${A.height.toFixed(0)} px, 9 puff, 1.2 s gap, robot (spread ${robotSpread && robotSpread.toFixed(4)}), words up, 20 taps open the stage (spread ${humanSpread && humanSpread.toFixed(3)}), blowout shakes, timer ${Math.round(due)} s, again at once, Calm: taps open the stage, no puff, no shake, timed spike vents`);
     await ctx.close();
   }
   console.log('boiler: tap area ' + sizes.join('; '));

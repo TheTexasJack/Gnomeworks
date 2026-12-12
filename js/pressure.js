@@ -464,8 +464,10 @@ GW.pressure = (function () {
       sound('blowout', P.sounds.blowout, P.sounds.blowoutVolume);
       card.querySelector('b').textContent = W.blowout;
       card.querySelector('span').textContent = amt > 0 ? W.blowCard.replace('{amt}', C.currency.icon + ' ' + U.fmt(amt)) : W.blowCardNone;
-      run.box.classList.add('pz-shake');
-      run.box.style.animationDuration = P.shakeSeconds + 's';
+      if (!GW.calm()) {   // no shake under Calm (P3.3); the card, the sound, and the dark puff stay
+        run.box.classList.add('pz-shake');
+        run.box.style.animationDuration = P.shakeSeconds + 's';
+      }
       puff(0, true);
     }
     run.amount = vented ? amt : -amt;
@@ -496,7 +498,8 @@ GW.pressure = (function () {
   // Engineers, nothing paused, resting, floating, playing, or open); otherwise the taps only puff and hiss.  Taps too
   // even to be a person (the gear's spread math over the count's gaps) start the count over.  Boiler taps are their
   // own: no cogs, and the gear's cap, robot check, and Taking a Break never see them (stopped here, before main.js).
-  // Calm motion: the hiss only.  No cooldown (Nathan).
+  // Calm motion (P3.3, Nathan): the taps count and open the stage the same, with no puff; timed spikes still vent on
+  // their own under Calm, so the taps are the only way in.  No cooldown (Nathan).
   var B = P.boiler, boiler = { times: [], song: null, hissAt: -Infinity, starts: 0, spread: null };
   (function () {
     var st = document.documentElement.style;
@@ -535,8 +538,7 @@ GW.pressure = (function () {
     var s = GW.game.s, now = performance.now();
     if (s.paused || GW.game.resting() || s.view !== 'floor') return;
     if (now - boiler.hissAt >= B.hissGapSeconds * 1000) { boiler.hissAt = now; GW.sfx.hiss(); }
-    if (GW.calm()) { boiler.times = []; return; }   // every spike vents on its own under Calm
-    boilerPuff(area.parentNode);
+    if (!GW.calm()) boilerPuff(area.parentNode);   // under Calm the taps still count (P3.3), with no puff
     if (!unlocked(s) || float || run || !clear(s)) { boiler.times = []; return; }
     var t = boiler.times;
     if (t.length && now - t[t.length - 1] > B.gapSeconds * 1000) t.length = 0;

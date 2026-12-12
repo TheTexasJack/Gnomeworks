@@ -708,7 +708,7 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 - **The timer:** a boiler spike restarts the 5 to 7 minute timer, so a timed one doesn't land right after it.
 - ~~**Farming (Claudia's flag):** a 2 minute cooldown.~~  **No cooldown (Nathan, 2026-12-11).**
 - **Each tap:** a small steam puff and the code-made hiss, so the boiler feels alive and a player knows the taps land.  Calm motion keeps the hiss and drops the puff.
-- **Calm motion:** under Calm every spike vents on its own, so the boiler taps start nothing.
+- **Calm motion (Nathan, 2026-12-11; built in draft.125, P3.3):** "I say under calm only the multiple hits sets it off."  Under Calm, timed spikes still vent on their own with no words, and 20 boiler taps open the stage exactly as with Calm off (the player asked for it).  The stage plays as built, except the blowout does not shake the screen.  Before P3.3 the taps started nothing under Calm (Nathan's phone test of draft.124: "Clicking the broiler over and over does make the hiss, but no pressure game.").  Work order: `docs/requests/2026-12-11-p3-3-boiler-taps-under-calm.md`.
 - **Boiler taps are their own:** they make no cogs and never count toward the gear's tap cap, robot check, or Taking a Break.  The tap area is invisible, over the boiler from the gauge to the stack, grown toward 44 x 44 px on touch screens (47 x 40 px on a 1400 x 900 desktop, 44 x 44 on a 390 x 844 phone).
 - **How players find out:** a full secret, with no hint anywhere, the release note included (Nathan, 2026-12-11).
 
