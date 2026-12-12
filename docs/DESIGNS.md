@@ -751,6 +751,8 @@ Each step about 13 times the cost, 6 times the rate, and 2.3 times the payback, 
 
 **Baked (Claudia, 2026-12-12, `tools/mocks/bortho_rig/bake_game.py`):** `assets/crew/bortho_loop.webp` (240 x 252, 35 frames, 245 KB), `bortho_static.webp` (22 KB), `bortho_action.webp` (23 KB), `assets/icons/icon_bortho.webp` (16 KB).  One crop box for the three crew files, so a swap never shifts him.  The box is taller than he is (the cog's arc and the 360), so his station height is **25.55** (desktop) to make his body as tall as the Engineer's 17.  Not loaded by the game until P4.
 
+**His sounds (Nathan, 2026-12-12: "for his tick tick clunk you are free to use elevenlabs.")**  ElevenLabs flow `ENgJGGJbGijEtG4qwGrm` ("Gnomeworks: Bortho clockwork sounds", `eleven_text_to_sound_v3`, 8 credits a take): the key click ("Single wind-up toy key turning one click, small brass ratchet tick-tick, crisp metallic, close-mic") and the funnel clunk ("Small brass cog dropping into a metal funnel, one hollow clunk with a short rattle, cartoon clockwork machine"), four takes each.  Nathan picks and downloads (the cloud session cannot reach ElevenLabs' file host); Claudia trims and levels them like Pressure Spike's sounds.
+
 **Bortho's numbers approved (Nathan, 2026-12-11):** "his cog numbers are approved."  The other three stay drafts until each is built.  Bortho ships before the Bard and the Farmer, so his work order runs `node tools/pacing.js` with him in and reports the gap from the Engineer (20M) to him (51B).
 
 ### Beat sheets v0.1 (Claudia's drafts, none approved)
