@@ -35,6 +35,15 @@ KEY_SOCKET = (47, 707)      # body pixels: the ring low on his back
 CAB_SCALE = 1.3             # cabinet height in his heights (Nathan: "I like a.")
 CAB_X = 0.38                # cabinet's left edge from his left edge, in his heights
 FUNNEL = (429, 140)         # cabinet pixels: the funnel's mouth
+HAT = {'cx': 295, 'brim': 128, 'w': 450}   # body pixels: a seasonal hat's bottom center and width on his dome
+HATS = ['classic', 'valentine', 'clover', 'easter', 'witch', 'santa']
+
+def hat_image(name):
+    """A seasonal hat from Nathan's masters (art-masters/hats/), cropped like the game copies, at HAT's width."""
+    import os
+    root = os.path.abspath(os.path.join(HERE, '../../..'))
+    g = Image.open(os.path.join(root, 'assets/hats/hat_%s.webp' % name)).convert('RGBA')
+    return g.resize((HAT['w'], round(g.height * HAT['w'] / g.width)), Image.LANCZOS)
 
 def _piece(name, ang):
     box, (px, py), (cx, cy) = PIECES[name]
@@ -190,6 +199,9 @@ def render(pose):
     ks = O(KEY_SOCKET)
     img.alpha_composite(k, (round(ks[0] + 25 - ex), round(ks[1] - ey)))
     img.alpha_composite(BODY_LIT if pose.get('lit') else BODY, O((0, 0)))
+    if pose.get('hat'):          # the seasonal hat rides his dome with every shudder (drawn under the near arm)
+        h = hat_image(pose['hat']); hp = O((HAT['cx'], HAT['brim']))
+        img.alpha_composite(h, (round(hp[0] - h.width / 2), round(hp[1] - h.height)))
     # the cog (in front of the body and the far hand, behind the near hand)
     if pose.get('cog') is not None:
         c = COG.resize((330, 330), Image.LANCZOS).rotate(-pose.get('cog_angle', 0), resample=Image.BICUBIC)
