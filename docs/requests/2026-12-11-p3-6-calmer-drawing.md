@@ -1,7 +1,7 @@
 # Work order: P3.6, calmer drawing: the factory line and text only when it changes (v0.1)
 
-**Status:** Draft (waiting on Nathan's approval)
-**Written by:** Claudia, 2026-12-11.  The five drafts and the bundled text fix were approved by Nathan 2026-12-11 ("Approved.").  **Approved by:** (not yet)
+**Status:** Approved
+**Written by:** Claudia, 2026-12-11.  The five drafts and the bundled text fix were approved by Nathan 2026-12-11 ("Approved.").  **Approved by:** Nathan, 2026-12-11 ("approved.", with Claudia's two additions: a new shelf find jumps the line, and hidden panels may skip updates until shown).
 **Model:** Opus 5.5
 
 ## Goal
