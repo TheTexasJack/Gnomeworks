@@ -1,6 +1,6 @@
 # Work order: P3.6, calmer drawing: the factory line and text only when it changes (v0.1)
 
-**Status:** Done
+**Status:** Reviewed (built by Claude Code 2026-12-11, v0.2.0-draft.129; reviewed by Claudia 2026-12-11)
 **Written by:** Claudia, 2026-12-11.  The five drafts and the bundled text fix were approved by Nathan 2026-12-11 ("Approved.").  **Approved by:** Nathan, 2026-12-11 ("approved.", with Claudia's two additions: a new shelf find jumps the line, and hidden panels may skip updates until shown).
 **Model:** Opus 5.5
 
@@ -115,3 +115,12 @@ The conveyor belt now runs like a factory line, and the game runs lighter.
 ```
 
 ## Review (Claudia)
+
+**Passes.**  Read the diff, the Result, and its notes; no run of my own (Claude Code's second full run was clean, and nothing changes size or text).  `setText`, `setHidden`, `setStyle`, and `setProp` keep the last value on each element and touch the page only on a change; closed tabs and groups skip their updates and catch up in the click that opens them; the Stats table is built once and rebuilt only if its row count changes; shelf flashes are limited per row.
+
+**Claude Code's unordered change, ruled by Claudia:** the drop sound now plays with each drawn item (about once a second at a full crew, from three).  Kept: it matches what the player sees, and it is in the spirit of the sound band (fewer sounds firing uselessly).
+
+**Claude Code's next suggestion (not approved):** update the header's live counters a few times a second in place of every frame, since "Made" changes in nearly every frame and still costs a layout.  It waits on Nathan's Firefox recordings of draft.129.
+
+**Release note:** fine as written (553 characters).
+
