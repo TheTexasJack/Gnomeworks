@@ -734,6 +734,19 @@ The Engineer is the first of the 1.0 producers and the pilot for fuller producer
 
 **Which four (Nathan, 2026-12-11):** "Bortho is a must, that's a request.  Gnome Bard might be good ... Shroom farmer might be interesting ... And Moonsmith is a must."  Then: "They are approved."  The Golem Pilot sits out of 1.0 (Expeditions stays future).  For 1.0 each is a plain producer with a station loop; their mini-games are parked below.  Each goes down CommandCenter's Animation Parts Pipeline (paper doll only), and the eval of the Engineer pilot is `docs/EVAL-ENGINEER-PILOT.md`.
 
+### The price ladder (2026-12-11)
+
+Each step about 13 times the cost, 6 times the rate, and 2.3 times the payback, like the first seven.  The old proposal's prices assumed the Airship Captain; with him cut they would leave a jump of about 200 times, so Claudia redrew them.
+
+| Slot | Producer | Cost | Clicks per second | Unlock (cogs seen) | x2 line (at 5, 15, 30, 50) |
+| --- | --- | --- | --- | --- | --- |
+| 8 | Gnome Bard | 260M | 45,000 | 160M | drafted when built |
+| 9 | Shroom Farmer | 3.6B | 280,000 | 2.25B | drafted when built |
+| 10 | Bortho | 51B | 1.7M | 32B | 640B, 6.4T, 77T, 960T |
+| 11 | Moonsmith | 750B | 11M | 470B | drafted when built |
+
+**Bortho's numbers approved (Nathan, 2026-12-11):** "his cog numbers are approved."  The other three stay drafts until each is built.  Bortho ships before the Bard and the Farmer, so his work order runs `node tools/pacing.js` with him in and reports the gap from the Engineer (20M) to him (51B).
+
 ### Beat sheets v0.1 (Claudia's drafts, none approved)
 
 Slots by price, cheapest first, from the proposal's draft prices (pacing comes later).  Every beat must read at 65 px tall.  Each faces screen-right, so his near arm is his right.
